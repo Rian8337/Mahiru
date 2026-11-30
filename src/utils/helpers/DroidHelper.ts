@@ -134,6 +134,55 @@ export abstract class DroidHelper {
     }
 
     /**
+     * Retrieves the IDs of the top scores on a beatmap.
+     *
+     * The mods of the scores are not read, so scores with invalid mods are included. Use this
+     * instead of {@link getBeatmapLeaderboard} when every score must be acted on.
+     *
+     * In debug mode, the osu!droid API will be requested. Otherwise, the official database will be queried.
+     *
+     * @param hash The MD5 hash of the beatmap.
+     * @returns The IDs of at most 100 scores, ordered by score.
+     */
+    static async getBeatmapScoreIds(hash: string): Promise<number[]> {
+        if (Config.isDebug) {
+            const result = await new DroidAPIRequestBuilder()
+                .setEndpoint("scoresearchv2.php")
+                .addParameter("hash", hash)
+                .addParameter("page", 0)
+                .addParameter("order", "score")
+                .sendRequest();
+
+            if (result.statusCode !== 200) {
+                throw new Error("Droid API request failed");
+            }
+
+            let response: APIScore[];
+
+            try {
+                response = JSON.parse(
+                    result.data.toString("utf-8"),
+                ) as APIScore[];
+            } catch {
+                throw new Error("Failed to parse JSON response");
+            }
+
+            return response.map((v) => v.id);
+        }
+
+        const scoreQuery = await officialPool.query<RowDataPacket[]>(
+            `SELECT score.id as id
+                FROM ${constructOfficialDatabaseTable(OfficialDatabaseTables.score)} score, ${constructOfficialDatabaseTable(OfficialDatabaseTables.user)} user
+                WHERE score.hash = ? AND score.score > 0 AND user.id = score.uid ORDER BY score.total_score DESC LIMIT 100;`,
+            [hash],
+        );
+
+        return (scoreQuery[0] as Pick<OfficialDatabaseScore, "id">[]).map(
+            (v) => v.id,
+        );
+    }
+
+    /**
      * Retrieves the global leaderboard.
      *
      * In debug mode, the osu!droid API will be requested. Otherwise, the official database will be queried.
