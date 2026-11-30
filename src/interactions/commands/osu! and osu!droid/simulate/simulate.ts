@@ -10,9 +10,9 @@ import {
     Accuracy,
     BeatmapDifficulty,
     Circle,
-    DroidHitWindow,
     DroidLegacyScoreMultiplierCalculator,
     HitResult,
+    HitWindowFactory,
     MapInfo,
     ModCustomSpeed,
     ModDifficultyAdjust,
@@ -21,7 +21,6 @@ import {
     ModHidden,
     ModPrecise,
     ModUtil,
-    PreciseDroidHitWindow,
     ScoreRank,
     Slider,
     SliderNestedHitObject,
@@ -319,9 +318,10 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
         false,
     );
 
-    const realHitWindow = realMods.has(ModPrecise)
-        ? new PreciseDroidHitWindow(realDifficulty.od)
-        : new DroidHitWindow(realDifficulty.od);
+    const realHitWindow = HitWindowFactory.createDroid(
+        realDifficulty.od,
+        realMods.has(ModPrecise),
+    );
 
     const realHitWindow300 = realHitWindow.greatWindow;
     const realHitWindow100 = realHitWindow.okWindow;
@@ -336,9 +336,10 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
         false,
     );
 
-    const simulatedHitWindow = simulatedMods.has(ModPrecise)
-        ? new PreciseDroidHitWindow(simulatedDifficulty.od)
-        : new DroidHitWindow(simulatedDifficulty.od);
+    const simulatedHitWindow = HitWindowFactory.createDroid(
+        simulatedDifficulty.od,
+        simulatedMods.has(ModPrecise),
+    );
 
     const simulatedHitWindow300 = simulatedHitWindow.greatWindow;
     const simulatedHitWindow100 = simulatedHitWindow.okWindow;
