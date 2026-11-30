@@ -37,6 +37,7 @@ import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { ArrayHelper } from "@utils/helpers/ArrayHelper";
 import { BeatmapDifficultyHelper } from "@utils/helpers/BeatmapDifficultyHelper";
+import { ChallengeRankHelper } from "@utils/helpers/ChallengeRankHelper";
 import { DateTimeFormatHelper } from "@utils/helpers/DateTimeFormatHelper";
 import { DroidHelper } from "@utils/helpers/DroidHelper";
 import { LocaleHelper } from "@utils/helpers/LocaleHelper";
@@ -851,9 +852,10 @@ export class Challenge extends Manager {
                                     ? scoreOrReplay.data!.rank
                                     : scoreOrReplay.mark;
 
-                        bonusComplete =
-                            this.getRankTier(rank) >=
-                            this.getRankTier(<string>tier.value);
+                        bonusComplete = ChallengeRankHelper.isRequirementMet(
+                            rank,
+                            tier.value,
+                        );
                         break;
                     }
 
@@ -1224,9 +1226,9 @@ export class Challenge extends Manager {
                             ? scoreOrReplay.data!.rank
                             : scoreOrReplay.mark;
 
-                return (
-                    this.getRankTier(rank) >=
-                    this.getRankTier(this.pass.value as string)
+                return ChallengeRankHelper.isRequirementMet(
+                    rank,
+                    this.pass.value,
                 );
             }
             case "dpp":
@@ -1389,35 +1391,6 @@ export class Challenge extends Manager {
                     localization.getTranslation("maxURDescription"),
                     bold(value.toString()),
                 );
-        }
-    }
-
-    /**
-     * Gets the tier of a rank.
-     *
-     * @param rank The rank.
-     * @returns The tier of the rank.
-     */
-    private getRankTier(rank: string): number {
-        switch (rank.toUpperCase()) {
-            case "D":
-                return 1;
-            case "C":
-                return 2;
-            case "B":
-                return 3;
-            case "A":
-                return 4;
-            case "S":
-                return 5;
-            case "SH":
-                return 6;
-            case "X":
-                return 7;
-            case "XH":
-                return 8;
-            default:
-                return 0;
         }
     }
 
