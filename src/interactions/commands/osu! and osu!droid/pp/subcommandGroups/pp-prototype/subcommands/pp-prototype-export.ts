@@ -5,6 +5,7 @@ import { AttachmentBuilder, inlineCode } from "discord.js";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { SlashSubcommand } from "structures/core/SlashSubcommand";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
+import { ModValidationHelper } from "@utils/helpers/ModValidationHelper";
 import { PPLocalization } from "@localization/interactions/commands/osu!droid Elaina PP Project/pp/PPLocalization";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
 import { Constants } from "@core/Constants";
@@ -123,7 +124,19 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     csvString +=
         '"Map Name",Mods,Combo,Accuracy,Misses,"Live PP","Local PP",Diff\n';
 
-    for (const pp of ppInfo.pp.values()) {
+    // Entries without mods are valid. Stored entries may lack them despite their type.
+    const entries = [...ppInfo.pp.values()].filter(
+        (entry) =>
+            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+            !entry.mods ||
+            ModValidationHelper.hasValidMods(
+                entry.mods,
+                "prototype pp entry",
+                entry,
+            ),
+    );
+
+    for (const pp of entries) {
         const modstring = pp.mods
             ? ModUtil.modsToOrderedString(
                   ModUtil.deserializeMods(pp.mods),

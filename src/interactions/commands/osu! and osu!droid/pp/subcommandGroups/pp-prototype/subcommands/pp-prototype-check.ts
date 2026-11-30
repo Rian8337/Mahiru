@@ -12,6 +12,7 @@ import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { DateTimeFormatHelper } from "@utils/helpers/DateTimeFormatHelper";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 import { LocaleHelper } from "@utils/helpers/LocaleHelper";
+import { ModValidationHelper } from "@utils/helpers/ModValidationHelper";
 import { StringHelper } from "@utils/helpers/StringHelper";
 import { ProfileManager } from "@utils/managers/ProfileManager";
 import { bold, GuildMember, hyperlink, inlineCode, time } from "discord.js";
@@ -160,7 +161,17 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
             )}`,
     );
 
-    const entries = [...ppInfo.pp.values()];
+    // Entries without mods are valid. Stored entries may lack them despite their type.
+    const entries = [...ppInfo.pp.values()].filter(
+        (entry) =>
+            // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+            !entry.mods ||
+            ModValidationHelper.hasValidMods(
+                entry.mods,
+                "prototype pp entry",
+                entry,
+            ),
+    );
 
     const onPageChange: OnButtonPageChange = async (_, page) => {
         for (let i = 5 * (page - 1); i < 5 + 5 * (page - 1); ++i) {
@@ -192,7 +203,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
         { embeds: [embed] },
         [interaction.user.id],
         Math.max(interaction.options.getInteger("page") ?? 1, 1),
-        Math.ceil(ppInfo.pp.size / 5),
+        Math.ceil(entries.length / 5),
         120,
         onPageChange,
     );

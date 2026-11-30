@@ -75,7 +75,16 @@ export const run: SlashSubcommand<true>["run"] = async (
 
     const { data } = replayAnalyzer;
 
-    if (!data?.isReplayV3()) {
+    // The analyzer leaves the data empty for replays that it cannot read.
+    if (!data) {
+        return InteractionHelper.reply(interaction, {
+            content: MessageCreator.createReject(
+                localization.getTranslation("replayInvalid"),
+            ),
+        });
+    }
+
+    if (!data.isReplayV3()) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
                 localization.getTranslation("replayTooOld"),

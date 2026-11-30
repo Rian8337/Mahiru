@@ -1,6 +1,7 @@
 import { DanCourseLeaderboardScore } from "@database/utils/aliceDb/DanCourseLeaderboardScore";
 import { DatabaseDanCourseLeaderboardScore } from "@structures/database/aliceDb/DatabaseDanCourseLeaderboardScore";
 import { DatabaseDanCourseScore } from "@structures/database/aliceDb/DatabaseDanCourseScore";
+import { ModValidationHelper } from "@utils/helpers/ModValidationHelper";
 import { DatabaseCollectionManager } from "../DatabaseCollectionManager";
 
 /**
@@ -56,7 +57,9 @@ export class DanCourseLeaderboardScoreCollectionManager extends DatabaseCollecti
             .limit(amountPerPage)
             .toArray();
 
-        return scores.map((v) => new DanCourseLeaderboardScore(v));
+        return scores
+            .filter((v) => this.hasValidMods(v))
+            .map((v) => new DanCourseLeaderboardScore(v));
     }
 
     /**
@@ -66,10 +69,20 @@ export class DanCourseLeaderboardScoreCollectionManager extends DatabaseCollecti
      * @param hash The hash of the player.
      * @returns The score of the player, `null` if not found.
      */
-    getScore(
+    async getScore(
         uid: number,
         hash: string,
     ): Promise<DanCourseLeaderboardScore | null> {
-        return this.getOne({ uid: uid, hash: hash });
+        const score = await this.getOne({ uid: uid, hash: hash });
+
+        return score && this.hasValidMods(score) ? score : null;
+    }
+
+    private hasValidMods(score: DatabaseDanCourseScore): boolean {
+        return ModValidationHelper.hasValidMods(
+            score.mods,
+            "dan course leaderboard score",
+            score,
+        );
     }
 }
