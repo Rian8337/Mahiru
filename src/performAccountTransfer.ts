@@ -7,6 +7,7 @@ import {
 } from "@database/official/OfficialDatabaseTables";
 import { OfficialDatabaseBestScore } from "@database/official/schema/OfficialDatabaseBestScore";
 import { OfficialDatabaseScore } from "@database/official/schema/OfficialDatabaseScore";
+import { PlayerTotalsCalculator } from "@rian8337/osu-droid-utilities";
 import { RowDataPacket } from "mysql2";
 
 function getScores(
@@ -280,7 +281,7 @@ DatabaseManager.init().then(async () => {
         const topScores = await officialPool
             .query<
                 RowDataPacket[]
-            >(`SELECT pp, accuracy FROM ${bestScoreTable} WHERE uid = ? ORDER BY pp DESC LIMIT 100`, [transfer.transferUid])
+            >(`SELECT pp, accuracy FROM ${bestScoreTable} WHERE uid = ? ORDER BY pp DESC LIMIT ${PlayerTotalsCalculator.countedScores.toString()}`, [transfer.transferUid])
             .then(
                 (res) =>
                     res[0] as Pick<
@@ -289,24 +290,8 @@ DatabaseManager.init().then(async () => {
                     >[],
             );
 
-        let totalPP = 0;
-        let accuracy = 0;
-        let accuracyWeight = 0;
-
-        for (let i = 0; i < topScores.length; ++i) {
-            const score = topScores[i];
-            const weight = Math.pow(0.95, i);
-
-            totalPP += score.pp * weight;
-            accuracy += score.accuracy * weight;
-            accuracyWeight += weight;
-        }
-
-        if (accuracy > 0) {
-            accuracy /= accuracyWeight;
-        } else {
-            accuracy = 1;
-        }
+        const { pp: totalPP, accuracy } =
+            PlayerTotalsCalculator.calculate(topScores);
 
         const connection = await officialPool.getConnection();
 
