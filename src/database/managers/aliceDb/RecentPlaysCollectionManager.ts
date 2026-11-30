@@ -3,6 +3,7 @@ import { DatabaseCollectionManager } from "../DatabaseCollectionManager";
 import { RecentPlay } from "@database/utils/aliceDb/RecentPlay";
 import { FindOptions } from "mongodb";
 import { Collection } from "discord.js";
+import { ModValidationHelper } from "@utils/helpers/ModValidationHelper";
 
 /**
  * A manager for the `recentplays` collection.
@@ -53,7 +54,9 @@ export class RecentPlaysCollectionManager extends DatabaseCollectionManager<
             .limit(limit)
             .toArray();
 
-        return recentPlays.map((v) => new RecentPlay(v));
+        return recentPlays
+            .filter((v) => this.hasValidMods(v))
+            .map((v) => new RecentPlay(v));
     }
 
     /**
@@ -82,7 +85,7 @@ export class RecentPlaysCollectionManager extends DatabaseCollectionManager<
 
         const collection: Collection<number, RecentPlay> = new Collection();
 
-        for (const play of recentPlays) {
+        for (const play of recentPlays.filter((v) => this.hasValidMods(v))) {
             if (
                 !collection.has(play.uid) ||
                 collection.get(play.uid)!.date.getTime() <= play.date.getTime()
@@ -92,6 +95,10 @@ export class RecentPlaysCollectionManager extends DatabaseCollectionManager<
         }
 
         return collection;
+    }
+
+    private hasValidMods(play: DatabaseRecentPlay): boolean {
+        return ModValidationHelper.hasValidMods(play.mods, "recent play", play);
     }
 
     protected override processFindOptions(

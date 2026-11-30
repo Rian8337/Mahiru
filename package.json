@@ -18,9 +18,9 @@
     "update-osu-libraries-release": "pnpm i @rian8337/osu-base @rian8337/osu-difficulty-calculator @rian8337/osu-droid-replay-analyzer @rian8337/osu-droid-utilities @rian8337/osu-rebalance-difficulty-calculator @rian8337/osu-strain-graph-generator",
     "use-local-osu-module": "pnpm i ../osu-droid-module/packages/osu-base ../osu-droid-module/packages/osu-difficulty-calculator ../osu-droid-module/packages/osu-droid-replay-analyzer ../osu-droid-module/packages/osu-droid-utilities ../osu-droid-module/packages/osu-rebalance-difficulty-calculator ../osu-droid-module/packages/osu-strain-graph-generator"
   },
-  "packageManager": "pnpm@11.5.2",
+  "packageManager": "pnpm@12.23.0",
   "engines": {
-    "node": ">=18.x"
+    "node": ">=22"
   },
   "keywords": [
     "discordjs",
@@ -52,11 +52,11 @@
     "@discordjs/opus": "^0.10.0",
     "@discordjs/voice": "^0.18.0",
     "@google/genai": "^1.52.0",
-    "@rian8337/osu-base": "4.0.0-beta.102",
-    "@rian8337/osu-difficulty-calculator": "4.0.0-beta.102",
-    "@rian8337/osu-droid-replay-analyzer": "4.0.0-beta.102",
-    "@rian8337/osu-droid-utilities": "4.0.0-beta.102",
-    "@rian8337/osu-rebalance-difficulty-calculator": "4.0.0-beta.102",
+    "@rian8337/osu-base": "4.0.0-beta.104",
+    "@rian8337/osu-difficulty-calculator": "4.0.0-beta.104",
+    "@rian8337/osu-droid-replay-analyzer": "4.0.0-beta.104",
+    "@rian8337/osu-droid-utilities": "4.0.0-beta.104",
+    "@rian8337/osu-rebalance-difficulty-calculator": "4.0.0-beta.104",
     "adm-zip": "^0.5.17",
     "bufferutil": "^4.1.0",
     "canvas": "^3.2.3",

@@ -7,7 +7,11 @@ import {
     IDroidDifficultyAttributes,
     IOsuDifficultyAttributes,
 } from "@rian8337/osu-difficulty-calculator";
-import { Player, Score } from "@rian8337/osu-droid-utilities";
+import {
+    Player,
+    PlayerTotalsCalculator,
+    Score,
+} from "@rian8337/osu-droid-utilities";
 import {
     IDroidDifficultyAttributes as IRebalanceDroidDifficultyAttributes,
     IOsuDifficultyAttributes as IRebalanceOsuDifficultyAttributes,
@@ -66,7 +70,8 @@ export abstract class PPHelper {
                             } ${Symbols.missIcon} | ${underscore(
                                 `${(score.pp ?? 0).toFixed(2)} pp`,
                             )} (Net pp: ${(
-                                (score.pp ?? 0) * Math.pow(0.95, i)
+                                (score.pp ?? 0) *
+                                PlayerTotalsCalculator.getWeight(i)
                             ).toFixed(2)} pp)`,
                     });
                 } else {
@@ -142,57 +147,6 @@ export abstract class PPHelper {
             combo: params.combo,
             miss: accuracy.nmiss,
         };
-    }
-
-    /**
-     * Calculates the weighted accuracy of a dpp list.
-     *
-     * @param dppList The list.
-     * @returns The weighted accuracy of the list.
-     */
-    static calculateWeightedAccuracy(
-        dppList: Collection<string, PPEntry>,
-    ): number {
-        if (dppList.size === 0) {
-            return 0;
-        }
-
-        let accSum: number = 0;
-        let weight: number = 0;
-        let i: number = 0;
-
-        for (const pp of dppList.values()) {
-            accSum += pp.accuracy * Math.pow(0.95, i);
-            weight += Math.pow(0.95, i);
-            ++i;
-        }
-
-        return accSum / weight;
-    }
-
-    /**
-     * Calculates the final performance points from a list of score pp values.
-     *
-     * @param values The list of score pp values.
-     * @returns The final performance points.
-     */
-    static calculateFinalPerformancePoints(values: (number | null)[]): number {
-        let total = 0;
-
-        const sortedScores = values.slice().sort((a, b) => (b ?? 0) - (a ?? 0));
-
-        for (let i = 0; i < sortedScores.length; ++i) {
-            const weight = Math.pow(0.95, i);
-
-            if (weight === 0) {
-                // Avoid unnecessary iterations.
-                break;
-            }
-
-            total += (sortedScores[i] ?? 0) * weight;
-        }
-
-        return total;
     }
 
     /**

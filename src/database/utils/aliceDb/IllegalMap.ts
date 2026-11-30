@@ -3,7 +3,6 @@ import { OperationResult } from "structures/core/OperationResult";
 import { DatabaseIllegalMap } from "structures/database/aliceDb/DatabaseIllegalMap";
 import { Manager } from "@utils/base/Manager";
 import { DroidAPIRequestBuilder } from "@rian8337/osu-base";
-import { Score } from "@rian8337/osu-droid-utilities";
 import { ObjectId } from "mongodb";
 import { DroidHelper } from "@utils/helpers/DroidHelper";
 
@@ -30,16 +29,17 @@ export class IllegalMap extends Manager implements DatabaseIllegalMap {
      * Scans for scores in this beatmap and deletes them if available.
      */
     async scanAndDelete(): Promise<OperationResult> {
-        let scores: Score[];
+        let scoreIds: number[];
 
+        // Only the IDs are needed, so scores with invalid mods are wiped as well.
         while (
-            (scores = await DroidHelper.getBeatmapLeaderboard(this.hash))
+            (scoreIds = await DroidHelper.getBeatmapScoreIds(this.hash))
                 .length > 0
         ) {
-            for (const score of scores) {
+            for (const scoreId of scoreIds) {
                 await new DroidAPIRequestBuilder()
                     .setEndpoint("single_score_wipe.php")
-                    .addParameter("scoreid", score.id)
+                    .addParameter("scoreid", scoreId)
                     .sendRequest();
             }
         }

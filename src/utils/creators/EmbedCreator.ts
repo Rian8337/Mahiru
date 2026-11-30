@@ -17,14 +17,13 @@ import {
 import {
     Accuracy,
     BeatmapDifficulty,
-    DroidHitWindow,
     HitResult,
     HitWindow,
+    HitWindowFactory,
     MapInfo,
     ModPrecise,
     ModUtil,
     Modes,
-    PreciseDroidHitWindow,
     Precision,
 } from "@rian8337/osu-base";
 import {
@@ -781,9 +780,10 @@ export abstract class EmbedCreator {
         beatmapInformation +=
             inlineCode(difficultyInformation.trimEnd()) + "\n" + arrow + " ";
 
-        const hitWindow = mods.has(ModPrecise)
-            ? new PreciseDroidHitWindow(nonRateModifiedDifficulty.od)
-            : new DroidHitWindow(nonRateModifiedDifficulty.od);
+        const hitWindow = HitWindowFactory.createDroid(
+            nonRateModifiedDifficulty.od,
+            mods.has(ModPrecise),
+        );
 
         beatmapInformation += `${EmoteManager.getHitResultEmote(HitResult.Great)} ${inlineCode(`±${NumberHelper.round(hitWindow.greatWindow / rate, 2).toString()}ms`)} `;
         beatmapInformation += `${EmoteManager.getHitResultEmote(HitResult.Good)} ${inlineCode(`±${NumberHelper.round(hitWindow.okWindow / rate, 2).toString()}ms`)} `;

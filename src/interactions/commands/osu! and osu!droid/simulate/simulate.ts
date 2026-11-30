@@ -10,19 +10,16 @@ import {
     Accuracy,
     BeatmapDifficulty,
     Circle,
-    DroidHitWindow,
     DroidLegacyScoreMultiplierCalculator,
+    DroidScoreRankCalculator,
     HitResult,
+    HitWindowFactory,
     MapInfo,
     ModCustomSpeed,
     ModDifficultyAdjust,
     Modes,
-    ModFlashlight,
-    ModHidden,
     ModPrecise,
     ModUtil,
-    PreciseDroidHitWindow,
-    ScoreRank,
     Slider,
     SliderNestedHitObject,
     SliderTick,
@@ -319,9 +316,10 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
         false,
     );
 
-    const realHitWindow = realMods.has(ModPrecise)
-        ? new PreciseDroidHitWindow(realDifficulty.od)
-        : new DroidHitWindow(realDifficulty.od);
+    const realHitWindow = HitWindowFactory.createDroid(
+        realDifficulty.od,
+        realMods.has(ModPrecise),
+    );
 
     const realHitWindow300 = realHitWindow.greatWindow;
     const realHitWindow100 = realHitWindow.okWindow;
@@ -336,9 +334,10 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
         false,
     );
 
-    const simulatedHitWindow = simulatedMods.has(ModPrecise)
-        ? new PreciseDroidHitWindow(simulatedDifficulty.od)
-        : new DroidHitWindow(simulatedDifficulty.od);
+    const simulatedHitWindow = HitWindowFactory.createDroid(
+        simulatedDifficulty.od,
+        simulatedMods.has(ModPrecise),
+    );
 
     const simulatedHitWindow300 = simulatedHitWindow.greatWindow;
     const simulatedHitWindow100 = simulatedHitWindow.okWindow;
@@ -540,34 +539,10 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
     );
 
     // Reprocess rank.
-    let newRank: ScoreRank;
-    const isHidden =
-        simulatedMods.has(ModHidden) || simulatedMods.has(ModFlashlight);
-    const hit300Ratio = simulatedAccuracy.n300 / beatmap.objects;
-
-    switch (true) {
-        case simulatedAccuracy.value === 1:
-            newRank = isHidden ? "XH" : "X";
-            break;
-        case hit300Ratio > 0.9 &&
-            simulatedAccuracy.n50 / beatmap.objects < 0.01 &&
-            simulatedAccuracy.nmiss === 0:
-            newRank = isHidden ? "SH" : "S";
-            break;
-        case (hit300Ratio > 0.8 && simulatedAccuracy.nmiss === 0) ||
-            hit300Ratio > 0.9:
-            newRank = "A";
-            break;
-        case (hit300Ratio > 0.7 && simulatedAccuracy.nmiss === 0) ||
-            hit300Ratio > 0.8:
-            newRank = "B";
-            break;
-        case hit300Ratio > 0.6:
-            newRank = "C";
-            break;
-        default:
-            newRank = "D";
-    }
+    const newRank = DroidScoreRankCalculator.calculate(
+        simulatedAccuracy,
+        simulatedMods,
+    );
 
     // Assign calculated properties to the score object and construct calculation.
     let calcParams: PerformanceCalculationParameters;

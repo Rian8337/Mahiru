@@ -9,6 +9,7 @@ import { Player } from "@rian8337/osu-droid-utilities";
 import { ScoreHelper } from "@utils/helpers/ScoreHelper";
 import { DroidHelper } from "@utils/helpers/DroidHelper";
 import { ProfileManager } from "@utils/managers/ProfileManager";
+import { consola } from "consola";
 
 export const run: EventUtil["run"] = async (client) => {
     const channel = <TextChannel>(
@@ -31,37 +32,44 @@ export const run: EventUtil["run"] = async (client) => {
             );
 
         for (const trackedPlayer of trackedPlayers.values()) {
-            const player = await DroidHelper.getPlayer(trackedPlayer.uid);
+            try {
+                const player = await DroidHelper.getPlayer(trackedPlayer.uid);
 
-            if (!player) {
-                continue;
-            }
-
-            const currentTime = new Date();
-
-            const recentPlays = await ScoreHelper.getRecentScores(
-                trackedPlayer.uid,
-                player instanceof Player
-                    ? player.recentPlays
-                    : await DroidHelper.getRecentScores(trackedPlayer.uid)
-            );
-
-            for (const score of recentPlays) {
-                if (currentTime.getTime() - score.date.getTime() > 600 * 1000) {
-                    break;
+                if (!player) {
+                    continue;
                 }
 
-                channel.send({
-                    content: MessageCreator.createAccept(
-                        `Recent play for ${hyperlink(player.username, hideLinkEmbed(ProfileManager.getProfileLink(player.id)))}:`
-                    ),
-                    embeds: [
-                        await EmbedCreator.createRecentPlayEmbed(
-                            score,
-                            8311585
+                const currentTime = new Date();
+
+                const recentPlays = await ScoreHelper.getRecentScores(
+                    trackedPlayer.uid,
+                    player instanceof Player
+                        ? player.recentPlays
+                        : await DroidHelper.getRecentScores(trackedPlayer.uid)
+                );
+
+                for (const score of recentPlays) {
+                    if (currentTime.getTime() - score.date.getTime() > 600 * 1000) {
+                        break;
+                    }
+
+                    channel.send({
+                        content: MessageCreator.createAccept(
+                            `Recent play for ${hyperlink(player.username, hideLinkEmbed(ProfileManager.getProfileLink(player.id)))}:`
                         ),
-                    ],
-                });
+                        embeds: [
+                            await EmbedCreator.createRecentPlayEmbed(
+                                score,
+                                8311585
+                            ),
+                        ],
+                    });
+                }
+            } catch (e) {
+                consola.error(
+                    `Player tracking failed for uid ${trackedPlayer.uid.toString()}:`,
+                    e,
+                );
             }
         }
     }, 600 * 1000);

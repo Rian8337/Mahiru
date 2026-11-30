@@ -3,11 +3,14 @@ import { DatabaseManager } from "@database/DatabaseManager";
 import { OfficialDatabaseUser } from "@database/official/schema/OfficialDatabaseUser";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
 import { PPLocalization } from "@localization/interactions/commands/osu!droid Elaina PP Project/pp/PPLocalization";
-import { Player, Score } from "@rian8337/osu-droid-utilities";
+import {
+    Player,
+    PlayerTotalsCalculator,
+    Score,
+} from "@rian8337/osu-droid-utilities";
 import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
-import { PPHelper } from "@utils/helpers/PPHelper";
 import { DroidHelper } from "@utils/helpers/DroidHelper";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 import { LocaleHelper } from "@utils/helpers/LocaleHelper";
@@ -114,7 +117,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     }
 
     // Maximum plays is 100, so if the insertion index is 100, it means the pp value is too low.
-    if (playIndex === 100) {
+    if (playIndex === PlayerTotalsCalculator.countedScores) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createAccept(
                 localization.getTranslation("whatIfScoreNotEntered"),
@@ -153,8 +156,8 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
         }),
     );
 
-    const totalPP = PPHelper.calculateFinalPerformancePoints(
-        topScores.map((s) => s.pp),
+    const { pp: totalPP } = PlayerTotalsCalculator.calculate(
+        topScores.map((s) => ({ pp: s.pp ?? 0, accuracy: s.accuracy.value })),
     );
 
     InteractionHelper.reply(interaction, {
@@ -162,7 +165,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
             localization.getTranslation("whatIfScoreEntered"),
             NumberHelper.round(ppValue, 2).toLocaleString(BCP47),
             NumberHelper.round(
-                ppValue * Math.pow(0.95, playIndex),
+                ppValue * PlayerTotalsCalculator.getWeight(playIndex),
                 2,
             ).toLocaleString(BCP47),
             player.username,

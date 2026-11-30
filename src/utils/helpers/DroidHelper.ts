@@ -16,10 +16,13 @@ import {
     ModDifficultyAdjust,
     ModMap,
     ModUtil,
+    ModValidationError,
     SerializedMod,
 } from "@rian8337/osu-base";
 import { APIScore, Player, Score } from "@rian8337/osu-droid-utilities";
 import { OnlinePlayerRank } from "@structures/utils/OnlinePlayerRank";
+import { ModValidationHelper } from "@utils/helpers/ModValidationHelper";
+import { consola } from "consola";
 import { ApplicationCommandOptionChoiceData } from "discord.js";
 import { readFile, stat } from "fs/promises";
 import { RowDataPacket } from "mysql2";
@@ -76,7 +79,10 @@ export abstract class DroidHelper {
                 throw new Error("Failed to parse JSON response");
             }
 
-            return response.map((v) => new Score(v));
+            return ModValidationHelper.keepValidRows(
+                response,
+                `beatmap leaderboard score on ${hash}`,
+            ).map((v) => new Score(v));
         }
 
         const leaderboardQuery = await officialPool.query<RowDataPacket[]>(
@@ -109,9 +115,10 @@ export abstract class DroidHelper {
 
         // The query automatically converts TIMESTAMP columns to Date objects, but API returns a seconds
         // unix epoch timestamp. As such, we need to convert the converted Date object to its seconds counterpart.
-        return (
+        return ModValidationHelper.keepValidRows(
             leaderboardQuery[0] as (OfficialDatabaseScore &
-                Pick<OfficialDatabaseUser, "username">)[]
+                Pick<OfficialDatabaseUser, "username">)[],
+            `beatmap leaderboard score on ${hash}`,
         ).map((v) => {
             return new Score({
                 ...v,
@@ -124,6 +131,55 @@ export abstract class DroidHelper {
                 ppMultiplier: v.pp_multiplier,
             });
         });
+    }
+
+    /**
+     * Retrieves the IDs of the top scores on a beatmap.
+     *
+     * The mods of the scores are not read, so scores with invalid mods are included. Use this
+     * instead of {@link getBeatmapLeaderboard} when every score must be acted on.
+     *
+     * In debug mode, the osu!droid API will be requested. Otherwise, the official database will be queried.
+     *
+     * @param hash The MD5 hash of the beatmap.
+     * @returns The IDs of at most 100 scores, ordered by score.
+     */
+    static async getBeatmapScoreIds(hash: string): Promise<number[]> {
+        if (Config.isDebug) {
+            const result = await new DroidAPIRequestBuilder()
+                .setEndpoint("scoresearchv2.php")
+                .addParameter("hash", hash)
+                .addParameter("page", 0)
+                .addParameter("order", "score")
+                .sendRequest();
+
+            if (result.statusCode !== 200) {
+                throw new Error("Droid API request failed");
+            }
+
+            let response: APIScore[];
+
+            try {
+                response = JSON.parse(
+                    result.data.toString("utf-8"),
+                ) as APIScore[];
+            } catch {
+                throw new Error("Failed to parse JSON response");
+            }
+
+            return response.map((v) => v.id);
+        }
+
+        const scoreQuery = await officialPool.query<RowDataPacket[]>(
+            `SELECT score.id as id
+                FROM ${constructOfficialDatabaseTable(OfficialDatabaseTables.score)} score, ${constructOfficialDatabaseTable(OfficialDatabaseTables.user)} user
+                WHERE score.hash = ? AND score.score > 0 AND user.id = score.uid ORDER BY score.total_score DESC LIMIT 100;`,
+            [hash],
+        );
+
+        return (scoreQuery[0] as Pick<OfficialDatabaseScore, "id">[]).map(
+            (v) => v.id,
+        );
     }
 
     /**
@@ -208,7 +264,10 @@ export abstract class DroidHelper {
             [uid, amount, offset],
         );
 
-        return scoreQuery[0] as OfficialDatabaseScore[];
+        return ModValidationHelper.keepValidRows(
+            scoreQuery[0] as OfficialDatabaseScore[],
+            `recent score of uid ${uid.toString()}`,
+        );
     }
 
     /**
@@ -245,7 +304,10 @@ export abstract class DroidHelper {
                 throw new Error("Failed to parse JSON response");
             }
 
-            return response.map((v) => new Score(v));
+            return ModValidationHelper.keepValidRows(
+                response,
+                `top score of uid ${uid.toString()}`,
+            ).map((v) => new Score(v));
         }
 
         const scoreQuery = await officialPool.query<RowDataPacket[]>(
@@ -271,7 +333,10 @@ export abstract class DroidHelper {
             [uid, amount],
         );
 
-        return (scoreQuery[0] as APIScore[]).map((v) => new Score(v));
+        return ModValidationHelper.keepValidRows(
+            scoreQuery[0] as APIScore[],
+            `top score of uid ${uid.toString()}`,
+        ).map((v) => new Score(v));
     }
 
     /**
@@ -436,7 +501,19 @@ export abstract class DroidHelper {
         | null
     > {
         if (Config.isDebug) {
-            return Score.getFromHash(uid, hash, retrieveBestPP);
+            try {
+                return await Score.getFromHash(uid, hash, retrieveBestPP);
+            } catch (e) {
+                if (!(e instanceof ModValidationError)) {
+                    throw e;
+                }
+
+                consola.warn(
+                    `Invalid mods in score (uid: ${uid.toString()}, hash: ${hash}): ${e.message}`,
+                );
+
+                return null;
+            }
         }
 
         const table = constructOfficialDatabaseTable(
@@ -455,10 +532,11 @@ export abstract class DroidHelper {
         );
 
         return (
-            (
+            ModValidationHelper.keepValidRows(
                 scoreQuery[0] as (
                     OfficialDatabaseScore | OfficialDatabaseBestScore
-                )[]
+                )[],
+                `score of uid ${uid.toString()} on ${hash}`,
             ).at(0) ?? null
         );
     }
@@ -502,7 +580,10 @@ export abstract class DroidHelper {
                 throw new Error("Failed to parse JSON response");
             }
 
-            return response.map((v) => new Score(v));
+            return ModValidationHelper.keepValidRows(
+                response,
+                `score of uid ${uid.toString()}`,
+            ).map((v) => new Score(v));
         }
 
         const scoreQuery = await officialPool.query<RowDataPacket[]>(
@@ -516,7 +597,10 @@ export abstract class DroidHelper {
             [uid, order, scoresPerPage, (page - 1) * scoresPerPage],
         );
 
-        return scoreQuery[0] as OfficialDatabaseScore[];
+        return ModValidationHelper.keepValidRows(
+            scoreQuery[0] as OfficialDatabaseScore[],
+            `score of uid ${uid.toString()}`,
+        );
     }
 
     /**

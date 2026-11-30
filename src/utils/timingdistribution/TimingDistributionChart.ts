@@ -1,14 +1,13 @@
 import {
     Beatmap,
     BeatmapDifficulty,
-    DroidHitWindow,
     HitResult,
     HitWindow,
+    HitWindowFactory,
     Modes,
     ModMap,
     ModPrecise,
     ModUtil,
-    PreciseDroidHitWindow,
     RGBColor,
     Slider,
     Spinner,
@@ -66,9 +65,10 @@ export class TimingDistributionChart {
 
         ModUtil.applyModsToBeatmapDifficulty(difficulty, Modes.Droid, mods);
 
-        this.hitWindow = mods.has(ModPrecise)
-            ? new PreciseDroidHitWindow(difficulty.od)
-            : new DroidHitWindow(difficulty.od);
+        this.hitWindow = HitWindowFactory.createDroid(
+            difficulty.od,
+            mods.has(ModPrecise),
+        );
     }
 
     /**
