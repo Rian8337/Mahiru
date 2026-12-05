@@ -195,20 +195,20 @@ importers:
         specifier: ^3.7.0
         version: 3.7.0(bufferutil@4.2.0)(utf-8-validate@6.1.0)
       '@rian8337/osu-base':
-        specifier: 4.0.0-beta.104
-        version: 4.0.0-beta.104
+        specifier: 4.0.0-beta.106
+        version: 4.0.0-beta.106
       '@rian8337/osu-difficulty-calculator':
-        specifier: 4.0.0-beta.104
-        version: 4.0.0-beta.104
+        specifier: 4.0.0-beta.106
+        version: 4.0.0-beta.106
       '@rian8337/osu-droid-replay-analyzer':
-        specifier: 4.0.0-beta.104
-        version: 4.0.0-beta.104
+        specifier: 4.0.0-beta.106
+        version: 4.0.0-beta.106
       '@rian8337/osu-droid-utilities':
-        specifier: 4.0.0-beta.104
-        version: 4.0.0-beta.104
+        specifier: 4.0.0-beta.106
+        version: 4.0.0-beta.106
       '@rian8337/osu-rebalance-difficulty-calculator':
-        specifier: 4.0.0-beta.104
-        version: 4.0.0-beta.104
+        specifier: 4.0.0-beta.106
+        version: 4.0.0-beta.106
       adm-zip:
         specifier: ^0.5.18
         version: 0.5.18
@@ -689,28 +689,28 @@ packages:
   '@protobufjs/utf8@1.1.2':
     resolution: {integrity: sha512-b1UQwcEZ4yCnMCD8DAL1VlbvBJE9/IX4FTIp7BG1xYpf29SLazLSrqUkj4w7Y5y7cCVP6E5tcqqcI0xemPkHug==}
 
-  '@rian8337/osu-base@4.0.0-beta.104':
-    resolution: {integrity: sha512-rXCgjfSLQ2STtlC+SslMuMod0ZjaVpuQJJowR5+jy8Abm54N37dIkhnDgK6RKaxhfBfj4PZt3NOx75P+08i/xQ==}
+  '@rian8337/osu-base@4.0.0-beta.106':
+    resolution: {integrity: sha512-N4Bhk0SNpEFSY8JFLpanuOCFo9FEp5enDZ4PueW0g6W9T98ziOQBYP0qVENdfClpgFZMPOWrCLjxtjdDkqJBoA==}
     engines: {node: '>=22'}
 
-  '@rian8337/osu-difficulty-calculator@4.0.0-beta.104':
-    resolution: {integrity: sha512-4UeG5j/t6qljXrueTFcZYdf1YiX6Sk6jCeOzrdWM9uIvo2qiHVOkZGN9MQljt9Z0HKL9skdXlMRPQic0VrhjfA==}
+  '@rian8337/osu-difficulty-calculator@4.0.0-beta.106':
+    resolution: {integrity: sha512-UtFcmHzO9Bs9JS0+xuNhbtvKQQfg4ZOta0F2L+QibAHkCC5xnU9bXWjFkF5CfHkpdZKC/ZTGBL0x4g5d/wOPNA==}
     engines: {node: '>=22'}
 
-  '@rian8337/osu-droid-replay-analyzer@4.0.0-beta.104':
-    resolution: {integrity: sha512-euGYuMp0t7KmjSyq7Ytu3ElMPTFodeXSXWuHbnbYDOZlPnILmKP5pIGxSQ+gUugLwuh6hN1LOeRs+ar2yJcDPg==}
+  '@rian8337/osu-droid-replay-analyzer@4.0.0-beta.106':
+    resolution: {integrity: sha512-rcC0Yf8LK1teM+zeGiKbIewFsGQRCk4L5zSco3beQwwBGS3oN9oysKgp4I4TjnMWxlqyRTrADJRHDnyloHF14A==}
     engines: {node: '>=22'}
 
-  '@rian8337/osu-droid-replay@4.0.0-beta.104':
-    resolution: {integrity: sha512-f5xO1SWD/7IQK7yTGuJeAXdsbXmzfox1JBTn3erv9rl5TqFFIuwdSZmZXDbj2D6aYSAigp7lTrB1HYVCWJgCkg==}
+  '@rian8337/osu-droid-replay@4.0.0-beta.106':
+    resolution: {integrity: sha512-fpxLqyjXRDwxKfD7+cxoeiGfKYO/AsZv3pSVNntAlLN3eF4hCvFASexrn6SnYGcHOKylhb3Vy19IuH9YNhYw2w==}
     engines: {node: '>=22'}
 
-  '@rian8337/osu-droid-utilities@4.0.0-beta.104':
-    resolution: {integrity: sha512-eTplXVOK2MNLsv9FEca+f/bE0ZTAeF2EprI72UwI7dWomBv93HzahAfGmLkXXagfP+4mZXXCUB1k0z7WQiKokg==}
+  '@rian8337/osu-droid-utilities@4.0.0-beta.106':
+    resolution: {integrity: sha512-2L+5fRXBVd91t0QyOHV9OVtp9BIgj1EYIE4zTTrj+8CF87tJ/p66rBPlyI7Y8pb0xvDXKvzq658NaaszcBbnZw==}
     engines: {node: '>=22'}
 
-  '@rian8337/osu-rebalance-difficulty-calculator@4.0.0-beta.104':
-    resolution: {integrity: sha512-RESMuJnQeAdTBnnrIjK3eqlxwNNMl3rNsr6QkRDdLjWbWAuXTOfQTOgquKeXblxsVNphXl4ttDA3YoWR2S0RzA==}
+  '@rian8337/osu-rebalance-difficulty-calculator@4.0.0-beta.106':
+    resolution: {integrity: sha512-i8E0YKdw8oT1siJfGt6Rv2t3Oj/RiV5lqykcgCuGAmNgxWPHpfeLuKmK3W8Yi7shs+aVgQ1AyOIY4PAM8QM2Uw==}
     engines: {node: '>=22'}
 
   '@rolldown/binding-android-arm-eabi@1.3.4':
@@ -3021,31 +3021,31 @@ snapshots:
 
   '@protobufjs/utf8@1.1.2': {}
 
-  '@rian8337/osu-base@4.0.0-beta.104': {}
+  '@rian8337/osu-base@4.0.0-beta.106': {}
 
-  '@rian8337/osu-difficulty-calculator@4.0.0-beta.104':
+  '@rian8337/osu-difficulty-calculator@4.0.0-beta.106':
     dependencies:
-      '@rian8337/osu-base': 4.0.0-beta.104
+      '@rian8337/osu-base': 4.0.0-beta.106
 
-  '@rian8337/osu-droid-replay-analyzer@4.0.0-beta.104':
+  '@rian8337/osu-droid-replay-analyzer@4.0.0-beta.106':
     dependencies:
-      '@rian8337/osu-base': 4.0.0-beta.104
-      '@rian8337/osu-difficulty-calculator': 4.0.0-beta.104
-      '@rian8337/osu-droid-replay': 4.0.0-beta.104
-      '@rian8337/osu-rebalance-difficulty-calculator': 4.0.0-beta.104
+      '@rian8337/osu-base': 4.0.0-beta.106
+      '@rian8337/osu-difficulty-calculator': 4.0.0-beta.106
+      '@rian8337/osu-droid-replay': 4.0.0-beta.106
+      '@rian8337/osu-rebalance-difficulty-calculator': 4.0.0-beta.106
 
-  '@rian8337/osu-droid-replay@4.0.0-beta.104':
+  '@rian8337/osu-droid-replay@4.0.0-beta.106':
     dependencies:
-      '@rian8337/osu-base': 4.0.0-beta.104
+      '@rian8337/osu-base': 4.0.0-beta.106
       fflate: 0.8.3
 
-  '@rian8337/osu-droid-utilities@4.0.0-beta.104':
+  '@rian8337/osu-droid-utilities@4.0.0-beta.106':
     dependencies:
-      '@rian8337/osu-base': 4.0.0-beta.104
+      '@rian8337/osu-base': 4.0.0-beta.106
 
-  '@rian8337/osu-rebalance-difficulty-calculator@4.0.0-beta.104':
+  '@rian8337/osu-rebalance-difficulty-calculator@4.0.0-beta.106':
     dependencies:
-      '@rian8337/osu-base': 4.0.0-beta.104
+      '@rian8337/osu-base': 4.0.0-beta.106
 
   '@rolldown/binding-android-arm-eabi@1.3.4':
     optional: true
