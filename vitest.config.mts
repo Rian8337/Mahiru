@@ -13,6 +13,7 @@ export default defineConfig({
             alias("core", "core"),
             alias("database", "database"),
             alias("dependencies", "dependencies"),
+            alias("discord", "discord"),
             alias("enums", "enums"),
             alias("events", "events"),
             alias("interactions", "interactions"),

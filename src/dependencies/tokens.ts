@@ -1,6 +1,7 @@
 // Only import interfaces here with `import type`, otherwise the token file and
 // the classes that use it form a runtime import cycle.
 import type { Bot } from "@core/Bot";
+import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { ICooldownStore } from "@services/cooldowns/ICooldownStore";
 import type { IConfigService } from "@services/config/IConfigService";
 import type { II18nService } from "@services/i18n/II18nService";
@@ -32,5 +33,8 @@ export const dependencyTokens = {
     localeService: Symbol.for(
         "LocaleService",
     ) as InjectionToken<ILocaleService>,
+    interactionResponder: Symbol.for(
+        "InteractionResponder",
+    ) as InjectionToken<IInteractionResponder>,
     officialDb: Symbol.for("OfficialDb") as InjectionToken<Pool>,
 } as const;

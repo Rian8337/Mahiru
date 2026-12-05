@@ -1,3 +1,4 @@
+export * from "./fakeResponder";
 export * from "./createStrictProxy";
 export * from "./fakeChannel";
 export * from "./fakeGuild";

@@ -13,6 +13,7 @@
       "@core/*": ["./src/core/*"],
       "@database/*": ["./src/database/*"],
       "@dependencies/*": ["./src/dependencies/*"],
+      "@discord/*": ["./src/discord/*"],
       "@enums/*": ["./src/enums/*"],
       "@events/*": ["./src/events/*"],
       "@interactions/*": ["./src/interactions/*"],
