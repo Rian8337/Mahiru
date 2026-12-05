@@ -1,6 +1,5 @@
-import { Config } from "@core/Config";
-import { Db, MongoClient } from "mongodb";
-import consola from "consola";
+import type { MongoConnections } from "@database/mongo/MongoConnections";
+import type { Db } from "mongodb";
 import { AliceDBCollection } from "./AliceDBCollection";
 import { ElainaDBCollection } from "./ElainaDBCollection";
 
@@ -39,48 +38,19 @@ export abstract class DatabaseManager {
     };
 
     /**
-     * Initializes the manager.
+     * Points the manager at the given connections.
+     *
+     * @param connections The connections to build the databases over.
      */
-    static async init(): Promise<void> {
-        await this.initElainaDB();
-        await this.initAliceDB();
-    }
-
-    private static async initElainaDB(): Promise<void> {
-        const elainaURI: string =
-            "mongodb://" +
-            Config.env.ELAINA_DB_KEY +
-            "@elainadb-shard-00-00-r6qx3.mongodb.net:27017,elainadb-shard-00-01-r6qx3.mongodb.net:27017,elainadb-shard-00-02-r6qx3.mongodb.net:27017/test?ssl=true&replicaSet=ElainaDB-shard-0&authSource=admin&retryWrites=true";
-        const elainaDb: MongoClient = await new MongoClient(elainaURI, {
-            ignoreUndefined: true,
-        }).connect();
-
-        consola.success("Connection to Elaina DB established");
-
-        const db: Db = elainaDb.db("ElainaDB");
-
+    static use(connections: MongoConnections) {
         this.elainaDb = {
-            instance: db,
-            collections: new ElainaDBCollection(db),
+            instance: connections.elainaDb,
+            collections: new ElainaDBCollection(connections.elainaDb),
         };
-    }
-
-    private static async initAliceDB(): Promise<void> {
-        const aliceURI: string =
-            "mongodb+srv://" +
-            Config.env.ALICE_DB_KEY +
-            "@alicedb-hoexz.gcp.mongodb.net/test?retryWrites=true&w=majority";
-        const aliceDb: MongoClient = await new MongoClient(aliceURI, {
-            ignoreUndefined: true,
-        }).connect();
-
-        consola.success("Connection to Alice DB established");
-
-        const db: Db = aliceDb.db("AliceDB");
 
         this.aliceDb = {
-            instance: db,
-            collections: new AliceDBCollection(db),
+            instance: connections.aliceDb,
+            collections: new AliceDBCollection(connections.aliceDb),
         };
     }
 }

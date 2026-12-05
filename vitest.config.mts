@@ -18,6 +18,7 @@ export default defineConfig({
             alias("interactions", "interactions"),
             alias("locales", "locales"),
             alias("localization", "localization"),
+            alias("repositories", "repositories"),
             alias("services", "services"),
             alias("structures", "structures"),
             alias("utils", "utils"),

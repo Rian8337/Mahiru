@@ -13,6 +13,7 @@ import { Event } from "@structures/core/Event";
 import { LoungeLockManager } from "@utils/managers/LoungeLockManager";
 import { ProfileManager } from "@utils/managers/ProfileManager";
 import { DatabaseManager } from "@database/DatabaseManager";
+import { MongoConnections } from "@database/mongo/MongoConnections";
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
 import { EventUtil } from "@structures/core/EventUtil";
 import { StringHelper } from "@utils/helpers/StringHelper";
@@ -107,7 +108,12 @@ export class Bot extends Client<true> {
         await this.loadAutocompleteHandlers();
         await this.loadButtonCommands();
         await this.loadEvents();
-        await DatabaseManager.init();
+        // Task 19 owns the connections and closes them on shutdown.
+        DatabaseManager.use(
+            await MongoConnections.connect(
+                MongoConnections.buildUris(Config.env),
+            ),
+        );
         await LocaleHelper.loadLocales();
         await AnniversaryTriviaManager.init();
 

@@ -18,6 +18,7 @@
       "@interactions/*": ["./src/interactions/*"],
       "@locales/*": ["./src/locales/*"],
       "@localization/*": ["./src/localization/*"],
+      "@repositories/*": ["./src/repositories/*"],
       "@services/*": ["./src/services/*"],
       "@structures/*": ["./src/structures/*"],
       "@test/*": ["./tests/*"],

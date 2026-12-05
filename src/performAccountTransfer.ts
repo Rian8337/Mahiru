@@ -1,6 +1,7 @@
 import "reflect-metadata";
 import "./environment";
 import { DatabaseManager } from "@database/DatabaseManager";
+import { MongoConnections } from "@database/mongo/MongoConnections";
 import {
     createOfficialPool,
     getOfficialPool,
@@ -93,7 +94,16 @@ function getBestScores(
         );
 }
 
-DatabaseManager.init().then(async () => {
+async function connectDatabases(): Promise<void> {
+    // Task 19 owns the connections and closes them on shutdown.
+    DatabaseManager.use(
+        await MongoConnections.connect(
+            MongoConnections.buildUris(configService.env),
+        ),
+    );
+}
+
+connectDatabases().then(async () => {
     const dbManager = DatabaseManager.aliceDb.collections.accountTransfer;
     const transfers = await dbManager.get(
         "discordId",

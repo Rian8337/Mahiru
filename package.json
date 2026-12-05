@@ -37,6 +37,7 @@
     "@types/d3": "^7.4.3",
     "@types/node": "^26.6.11",
     "@types/yt-search": "^2.10.3",
+    "mongodb-memory-server": "^11.4.0",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",

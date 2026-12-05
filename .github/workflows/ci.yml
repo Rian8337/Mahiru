@@ -78,6 +78,12 @@ jobs:
         shell: bash
         run: pnpm i
 
+      - name: Cache MongoDB binaries
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
       - name: Test
         shell: bash
         run: pnpm test
