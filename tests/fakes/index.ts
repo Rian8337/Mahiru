@@ -8,3 +8,4 @@ export * from "./fakeInteractions";
 export * from "./fakeMember";
 export * from "./fakeMessage";
 export * from "./fakeUser";
+export * from "./fakeBot";

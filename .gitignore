@@ -85,3 +85,6 @@ jspm_packages
 
 # Difficulty attributes cache
 files/difficultyattributescache
+
+# Output of the real interaction tree integration test
+.cache-interaction-tree

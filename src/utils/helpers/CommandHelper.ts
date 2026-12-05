@@ -1,5 +1,6 @@
 import { Config } from "@core/Config";
 import { Constants } from "@core/Constants";
+import { loadCommonJsModule } from "@core/loadCommonJsModule";
 import { getContainer } from "@dependencies/container";
 import { dependencyTokens } from "@dependencies/tokens";
 import { Language } from "@localization/base/Language";
@@ -74,8 +75,8 @@ export abstract class CommandHelper extends Manager {
 
         return this.runSlashSubOrGroup(
             selectMenuInteraction,
-            await import(
-                `${mainCommandDirectory}/subcommands/${pickedSubcommand}`
+            loadCommonJsModule<SlashSubcommand>(
+                `${mainCommandDirectory}/subcommands/${pickedSubcommand}`,
             ),
         );
     }
@@ -293,19 +294,35 @@ export abstract class CommandHelper extends Manager {
             interaction.ephemeral = true;
 
             return InteractionHelper.reply(interaction, {
-                content: MessageCreator.createReject(
-                    `${new ConstantsLocalization(language).getTranslation(
-                        Constants.noPermissionReject,
-                    )} ${localization.getTranslation(
-                        "permissionsRequired",
-                    )}: \`${PermissionHelper.getPermissionString(
-                        subcommand.config.permissions,
-                    )}\`.`,
+                content: this.buildPermissionRejection(
+                    language,
+                    subcommand.config.permissions,
                 ),
             });
         }
 
         return subcommand.run(this.client, interaction);
+    }
+
+    /**
+     * Builds the message that tells a user they lack the permissions a
+     * subcommand group or subcommand requires.
+     *
+     * @param language The language of the message.
+     * @param permissions The permissions that are required.
+     * @returns The message.
+     */
+    static buildPermissionRejection(
+        language: Language,
+        permissions: Permission[],
+    ): string {
+        return MessageCreator.createReject(
+            `${new ConstantsLocalization(language).getTranslation(
+                Constants.noPermissionReject,
+            )} ${this.getLocalization(language).getTranslation(
+                "permissionsRequired",
+            )}: \`${PermissionHelper.getPermissionString(permissions)}\`.`,
+        );
     }
 
     /**

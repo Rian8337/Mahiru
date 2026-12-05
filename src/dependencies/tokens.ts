@@ -4,6 +4,8 @@ import type { Bot } from "@core/Bot";
 import type { IDiscordGateway } from "@discord/IDiscordGateway";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { IPromptService } from "@discord/IPromptService";
+import type { IInteractionRouter } from "@core/interactions/routers/IInteractionRouter";
+import type { IInteractionRegistry } from "@core/interactions/IInteractionRegistry";
 import type { ICooldownStore } from "@services/cooldowns/ICooldownStore";
 import type { IConfigService } from "@services/config/IConfigService";
 import type { II18nService } from "@services/i18n/II18nService";
@@ -45,4 +47,11 @@ export const dependencyTokens = {
         "PromptService",
     ) as InjectionToken<IPromptService>,
     officialDb: Symbol.for("OfficialDb") as InjectionToken<Pool>,
+    // Every router registers under this one token, and the registry resolves them all.
+    interactionRouter: Symbol.for(
+        "InteractionRouter",
+    ) as InjectionToken<IInteractionRouter>,
+    interactionRegistry: Symbol.for(
+        "InteractionRegistry",
+    ) as InjectionToken<IInteractionRegistry>,
 } as const;

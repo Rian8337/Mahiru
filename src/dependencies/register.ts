@@ -4,6 +4,8 @@ import type { RuntimeInstances } from "./RuntimeInstances";
 import { dependencyTokens } from "./tokens";
 
 // Side-effect imports of each folder's barrel go here, so decorators run.
+import "@core/interactions/InteractionRegistry";
+import "@core/interactions/routers/index";
 import "@discord/index";
 import "@services/index";
 
