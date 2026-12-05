@@ -22,7 +22,7 @@ export abstract class InteractionHelper {
     static async deferReply(
         interaction: RepliableInteraction,
         ephemeral?: boolean,
-        isComponentsV2 = false
+        isComponentsV2 = false,
     ): Promise<InteractionResponse | void> {
         if (!interaction.deferred && !interaction.replied) {
             return interaction.deferReply({
@@ -43,7 +43,7 @@ export abstract class InteractionHelper {
      * @param interaction The interaction to defer.
      */
     static async deferUpdate(
-        interaction: MessageComponentInteraction
+        interaction: MessageComponentInteraction,
     ): Promise<InteractionResponse | void> {
         if (!interaction.deferred && !interaction.replied) {
             return interaction.deferUpdate();
@@ -61,7 +61,7 @@ export abstract class InteractionHelper {
     static async reply(
         interaction: RepliableInteraction,
         reply: InteractionEditReplyOptions | InteractionReplyOptions,
-        isComponentsV2 = false
+        isComponentsV2 = false,
     ): Promise<Message> {
         // Reset message components
         reply.components ??= [];
@@ -107,7 +107,7 @@ export abstract class InteractionHelper {
      */
     static async update(
         interaction: MessageComponentInteraction,
-        response: InteractionEditReplyOptions | InteractionReplyOptions
+        response: InteractionEditReplyOptions | InteractionReplyOptions,
     ): Promise<Message> {
         // Reset message components
         response.components ??= [];

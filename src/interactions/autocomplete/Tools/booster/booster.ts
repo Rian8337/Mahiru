@@ -11,13 +11,15 @@ export const run: AutocompleteHandler["run"] = async (_, interaction) => {
         interaction.respond(
             interaction.guild.emojis.cache
                 .filter((emoji) =>
-                    emoji.name?.toLowerCase().includes(focused.value.toLowerCase())
+                    emoji.name
+                        ?.toLowerCase()
+                        .includes(focused.value.toLowerCase()),
                 )
                 .map((emoji) => ({
                     name: emoji.name,
                     value: emoji.id,
                 }))
-                .slice(0, 25)
+                .slice(0, 25),
         );
     }
 };

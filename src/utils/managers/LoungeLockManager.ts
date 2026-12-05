@@ -49,7 +49,7 @@ export abstract class LoungeLockManager extends PunishmentManager {
         this.loungeLockDb = DatabaseManager.aliceDb.collections.loungeLock;
         this.mainServer = await this.client.guilds.fetch(Constants.mainServer);
         this.loungeRole = await this.mainServer.roles.fetch(
-            Constants.loungeRole
+            Constants.loungeRole,
         );
         this.loungeChannel = <TextChannel>(
             await this.mainServer.channels.fetch(Constants.loungeChannel)
@@ -69,7 +69,7 @@ export abstract class LoungeLockManager extends PunishmentManager {
         userId: Snowflake,
         reason: string,
         duration: number,
-        language: Language = "en"
+        language: Language = "en",
     ): Promise<OperationResult> {
         if (duration < 0) {
             duration = Number.POSITIVE_INFINITY;
@@ -78,7 +78,7 @@ export abstract class LoungeLockManager extends PunishmentManager {
         const lockInfo = await this.loungeLockDb.getUserLockInfo(userId);
 
         const guildConfig = CacheManager.guildPunishmentConfigs.get(
-            this.mainServer.id
+            this.mainServer.id,
         );
 
         const punishmentManagerLocalization =
@@ -88,21 +88,21 @@ export abstract class LoungeLockManager extends PunishmentManager {
             return this.createOperationResult(
                 false,
                 punishmentManagerLocalization.getTranslation(
-                    this.logChannelNotFoundReject
-                )
+                    this.logChannelNotFoundReject,
+                ),
             );
         }
 
         const logChannel = await guildConfig.getGuildLogChannel(
-            this.mainServer
+            this.mainServer,
         );
 
         if (!logChannel?.isTextBased()) {
             return this.createOperationResult(
                 false,
                 punishmentManagerLocalization.getTranslation(
-                    this.logChannelNotValidReject
-                )
+                    this.logChannelNotValidReject,
+                ),
             );
         }
 
@@ -120,13 +120,13 @@ export abstract class LoungeLockManager extends PunishmentManager {
                         `${bold("Updated Reason")}: ${reason}\n` +
                         `${bold("New Expiration Date")}: ${
                             !Number.isFinite(
-                                lockInfo.expiration + duration * 1000
+                                lockInfo.expiration + duration * 1000,
                             )
                                 ? "Never"
                                 : new Date(
-                                      lockInfo.expiration + duration * 1000
+                                      lockInfo.expiration + duration * 1000,
                                   ).toUTCString()
-                        }`
+                        }`,
                 );
         } else {
             // Insert new lock
@@ -152,9 +152,9 @@ export abstract class LoungeLockManager extends PunishmentManager {
                             !Number.isFinite(duration * 1000)
                                 ? "Never"
                                 : new Date(
-                                      Date.now() + duration * 1000
+                                      Date.now() + duration * 1000,
                                   ).toUTCString()
-                        }`
+                        }`,
                 );
         }
 
@@ -162,9 +162,9 @@ export abstract class LoungeLockManager extends PunishmentManager {
         await this.notifyMember(
             userId,
             this.getLocalization(language).getTranslation(
-                "lockUserNotification"
+                "lockUserNotification",
             ),
-            logEmbed
+            logEmbed,
         );
 
         return this.createOperationResult(true);
@@ -180,7 +180,7 @@ export abstract class LoungeLockManager extends PunishmentManager {
     static async unlock(
         userId: Snowflake,
         reason: string,
-        language: Language = "en"
+        language: Language = "en",
     ): Promise<OperationResult> {
         const lockInfo = await this.loungeLockDb.getUserLockInfo(userId);
 
@@ -192,33 +192,33 @@ export abstract class LoungeLockManager extends PunishmentManager {
         if (!lockInfo) {
             return this.createOperationResult(
                 false,
-                localization.getTranslation("userNotLocked")
+                localization.getTranslation("userNotLocked"),
             );
         }
 
         const guildConfig = CacheManager.guildPunishmentConfigs.get(
-            this.mainServer.id
+            this.mainServer.id,
         );
 
         if (!guildConfig) {
             return this.createOperationResult(
                 false,
                 punishmentManagerLocalization.getTranslation(
-                    this.logChannelNotFoundReject
-                )
+                    this.logChannelNotFoundReject,
+                ),
             );
         }
 
         const logChannel = await guildConfig.getGuildLogChannel(
-            this.mainServer
+            this.mainServer,
         );
 
         if (!logChannel) {
             return this.createOperationResult(
                 false,
                 punishmentManagerLocalization.getTranslation(
-                    this.logChannelNotFoundReject
-                )
+                    this.logChannelNotFoundReject,
+                ),
             );
         }
 
@@ -226,8 +226,8 @@ export abstract class LoungeLockManager extends PunishmentManager {
             return this.createOperationResult(
                 false,
                 punishmentManagerLocalization.getTranslation(
-                    this.logChannelNotValidReject
-                )
+                    this.logChannelNotValidReject,
+                ),
             );
         }
 
@@ -238,7 +238,7 @@ export abstract class LoungeLockManager extends PunishmentManager {
             .setTitle("Lounge Lock Removed")
             .setDescription(
                 `${bold("User")}: ${userMention(userId)}\n
-                ${bold("Reason")}: ${reason}`
+                ${bold("Reason")}: ${reason}`,
             );
 
         await lockInfo.unlock();
@@ -247,7 +247,7 @@ export abstract class LoungeLockManager extends PunishmentManager {
         await this.notifyMember(
             userId,
             localization.getTranslation("unlockUserNotification"),
-            logEmbed
+            logEmbed,
         );
 
         return this.createOperationResult(true);
@@ -263,7 +263,7 @@ export abstract class LoungeLockManager extends PunishmentManager {
     private static async notifyMember(
         userId: Snowflake,
         content: string,
-        embed: EmbedBuilder
+        embed: EmbedBuilder,
     ): Promise<void> {
         const user = await this.client.users.fetch(userId).catch(() => null);
 
@@ -281,7 +281,7 @@ export abstract class LoungeLockManager extends PunishmentManager {
      * @param language The language to localize.
      */
     private static getLocalization(
-        language: Language
+        language: Language,
     ): LoungeLockManagerLocalization {
         return new LoungeLockManagerLocalization(language);
     }

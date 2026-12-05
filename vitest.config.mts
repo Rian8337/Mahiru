@@ -20,7 +20,9 @@ export default defineConfig({
             alias("utils", "utils"),
             {
                 find: /^@test\//,
-                replacement: fileURLToPath(new URL("./tests/", import.meta.url)),
+                replacement: fileURLToPath(
+                    new URL("./tests/", import.meta.url),
+                ),
             },
         ],
     },

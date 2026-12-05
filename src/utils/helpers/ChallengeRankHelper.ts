@@ -50,8 +50,7 @@ export abstract class ChallengeRankHelper {
         }
 
         return (
-            ScoreRankUtil.getValue(rank) >=
-            ScoreRankUtil.getValue(requiredRank)
+            ScoreRankUtil.getValue(rank) >= ScoreRankUtil.getValue(requiredRank)
         );
     }
 

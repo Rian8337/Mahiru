@@ -19,8 +19,8 @@ export const run: SlashSubcommandGroup["run"] = async (_, interaction) => {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
                 new ConstantsLocalization(language).getTranslation(
-                    "noPermissionToExecuteCommand"
-                )
+                    "noPermissionToExecuteCommand",
+                ),
             ),
         });
     }

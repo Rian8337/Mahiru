@@ -36,11 +36,11 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
     const localization = new UserBeatmapCalculationLocalization(
         message.channel.isDMBased()
             ? CommandHelper.getLocale(message.author)
-            : CommandHelper.getLocale(message.channelId, message.guildId!)
+            : CommandHelper.getLocale(message.channelId, message.guildId!),
     );
 
     const calcParams = BeatmapDifficultyHelper.getCalculationParamsFromMessage(
-        message.content
+        message.content,
     );
 
     for (const arg of message.content.split(/\s+/g)) {
@@ -59,7 +59,7 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
         if (beatmapId) {
             const beatmapInfo: MapInfo | null = await BeatmapManager.getBeatmap(
                 beatmapId,
-                { checkFile: false }
+                { checkFile: false },
             );
 
             if (!beatmapInfo) {
@@ -71,7 +71,7 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
             // Beatmap cache
             BeatmapManager.setChannelLatestBeatmap(
                 message.channel.id,
-                beatmapInfo.hash
+                beatmapInfo.hash,
             );
 
             const droidAttribs =
@@ -80,7 +80,7 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
                     Modes.Droid,
                     PPCalculationMethod.live,
                     calcParams,
-                    true
+                    true,
                 );
 
             if (!droidAttribs) {
@@ -92,7 +92,7 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
                     beatmapId,
                     Modes.Osu,
                     PPCalculationMethod.live,
-                    calcParams
+                    calcParams,
                 );
 
             if (!osuAttribs) {
@@ -107,7 +107,7 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
                 droidAttribs.attributes.performance,
                 osuAttribs.attributes.performance,
                 localization.language,
-                Buffer.from(droidAttribs.strainChart)
+                Buffer.from(droidAttribs.strainChart),
             );
 
             options.allowedMentions = { repliedUser: false };
@@ -116,25 +116,25 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
 
             if (message.content.includes("-d")) {
                 string += `${localization.getTranslation(
-                    "droidStars"
+                    "droidStars",
                 )}: ${PPHelper.getDroidDifficultyAttributesInfo(
-                    droidAttribs.attributes.difficulty
+                    droidAttribs.attributes.difficulty,
                 )}\n${localization.getTranslation(
-                    "droidPP"
+                    "droidPP",
                 )}: ${PPHelper.getDroidPerformanceAttributesInfo(
-                    droidAttribs.attributes.performance
+                    droidAttribs.attributes.performance,
                 )}\n`;
             }
 
             if (message.content.includes("-p")) {
                 string += `${localization.getTranslation(
-                    "pcStars"
+                    "pcStars",
                 )}: ${PPHelper.getOsuDifficultyAttributesInfo(
-                    osuAttribs.attributes.difficulty
+                    osuAttribs.attributes.difficulty,
                 )}\n${localization.getTranslation(
-                    "pcPP"
+                    "pcPP",
                 )}: ${PPHelper.getOsuPerformanceAttributesInfo(
-                    osuAttribs.attributes.performance
+                    osuAttribs.attributes.performance,
                 )}`;
             }
 
@@ -154,7 +154,7 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
             // Retrieve beatmap file one by one to not overcreate requests
             const beatmapInformations = await BeatmapManager.getBeatmaps(
                 beatmapsetId,
-                false
+                false,
             );
 
             if (beatmapInformations.length === 0) {
@@ -162,7 +162,7 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
             }
 
             beatmapInformations.sort(
-                (a, b) => (b.totalDifficulty ?? 0) - (a.totalDifficulty ?? 0)
+                (a, b) => (b.totalDifficulty ?? 0) - (a.totalDifficulty ?? 0),
             );
 
             let string = "";
@@ -170,7 +170,7 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
             if (beatmapInformations.length > 3) {
                 string = MessageCreator.createAccept(
                     localization.getTranslation("beatmapLimitation"),
-                    beatmapInformations.length.toString()
+                    beatmapInformations.length.toString(),
                 );
             }
 
@@ -179,7 +179,7 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
             const options = EmbedCreator.createBeatmapEmbed(
                 firstBeatmap,
                 undefined,
-                localization.language
+                localization.language,
             );
 
             const containerBuilder = options.components![0] as ContainerBuilder;
@@ -199,39 +199,39 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
             const { mods } = calcParams;
 
             const speedMultiplier = ModUtil.calculateRateWithMods(
-                mods.values()
+                mods.values(),
             );
 
             containerBuilder
                 .spliceComponents(0, containerBuilder.components.length)
                 .setAccentColor(
-                    BeatmapManager.getStatusColor(firstBeatmap.approved)
+                    BeatmapManager.getStatusColor(firstBeatmap.approved),
                 )
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(
                         heading(
                             hyperlink(
                                 `${firstBeatmap.artist} - ${firstBeatmap.title} by ${firstBeatmap.creator}`,
-                                firstBeatmap.beatmapSetLink
+                                firstBeatmap.beatmapSetLink,
                             ),
-                            HeadingLevel.Two
-                        )
-                    )
+                            HeadingLevel.Two,
+                        ),
+                    ),
                 )
                 .addTextDisplayComponents(
                     new TextDisplayBuilder().setContent(
                         `${BeatmapManager.showStatistics(firstBeatmap, 1)}\n` +
                             `${bold("BPM")}: ${BeatmapManager.convertBPM(
                                 firstBeatmap.bpm,
-                                speedMultiplier
+                                speedMultiplier,
                             ).toString()} - ${bold(
-                                "Length"
+                                "Length",
                             )}: ${BeatmapManager.convertTime(
                                 firstBeatmap.hitLength,
                                 firstBeatmap.totalLength,
-                                speedMultiplier
-                            )}`
-                    )
+                                speedMultiplier,
+                            )}`,
+                    ),
                 );
 
             for (let i = 0; i < Math.min(3, beatmapInformations.length); i++) {
@@ -242,7 +242,7 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
                         beatmapInfo.hash,
                         Modes.Droid,
                         PPCalculationMethod.live,
-                        calcParams
+                        calcParams,
                     );
 
                 const osuDiffAttribs =
@@ -250,7 +250,7 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
                         beatmapInfo.hash,
                         Modes.Osu,
                         PPCalculationMethod.live,
-                        calcParams
+                        calcParams,
                     );
 
                 if (!droidDiffAttribs || !osuDiffAttribs) {
@@ -263,31 +263,31 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
                         new TextDisplayBuilder().setContent(
                             heading(
                                 underline(beatmapInfo.version),
-                                HeadingLevel.Three
-                            )
+                                HeadingLevel.Three,
+                            ),
                         ),
                         new TextDisplayBuilder().setContent(
                             `${BeatmapManager.showStatistics(
                                 beatmapInfo,
                                 2,
-                                mods
+                                mods,
                             )}\n` +
                                 `${BeatmapManager.showStatistics(
                                     beatmapInfo,
                                     3,
-                                    mods
+                                    mods,
                                 )}\n` +
                                 `${BeatmapManager.showStatistics(
                                     beatmapInfo,
                                     4,
-                                    mods
+                                    mods,
                                 )}\n` +
                                 `${bold(
                                     droidDiffAttribs.attributes.starRating.toFixed(
-                                        2
-                                    )
-                                )}dpp - ${osuDiffAttribs.attributes.starRating.toFixed(2)}pp`
-                        )
+                                        2,
+                                    ),
+                                )}dpp - ${osuDiffAttribs.attributes.starRating.toFixed(2)}pp`,
+                        ),
                     );
             }
 

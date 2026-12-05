@@ -3,5 +3,5 @@
     "tabWidth": 4,
     "printWidth": 80,
     "sortPackageJson": false,
-    "ignorePatterns": ["*.json", "*.yml", "*.yaml", "dist/", "node_modules/"]
+    "ignorePatterns": ["*.json", "*.yml", "*.yaml", "dist/", "node_modules/", "*.md"]
 }

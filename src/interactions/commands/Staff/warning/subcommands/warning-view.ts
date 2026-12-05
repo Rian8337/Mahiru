@@ -13,19 +13,19 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     }
 
     const localization = new WarningLocalization(
-        CommandHelper.getLocale(interaction)
+        CommandHelper.getLocale(interaction),
     );
 
     const warning =
         await DatabaseManager.aliceDb.collections.userWarning.getByGuildWarningId(
             interaction.guildId!,
-            interaction.options.getInteger("id", true)
+            interaction.options.getInteger("id", true),
         );
 
     if (!warning) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
-                localization.getTranslation("warningNotFound")
+                localization.getTranslation("warningNotFound"),
             ),
         });
     }
@@ -37,14 +37,14 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     ) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
-                localization.getTranslation("noPermissionToViewWarning")
+                localization.getTranslation("noPermissionToViewWarning"),
             ),
         });
     }
 
     const embed = EmbedCreator.createWarningEmbed(
         warning,
-        localization.language
+        localization.language,
     );
 
     InteractionHelper.reply(interaction, { embeds: [embed] });

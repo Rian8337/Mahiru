@@ -20,8 +20,8 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
                 new ConstantsLocalization(language).getTranslation(
-                    Constants.notAvailableInChannelReject
-                )
+                    Constants.notAvailableInChannelReject,
+                ),
             ),
         });
     }
@@ -30,13 +30,13 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
 
     const course =
         await DatabaseManager.aliceDb.collections.danCourses.getCourse(
-            interaction.options.getString("name", true)
+            interaction.options.getString("name", true),
         );
 
     if (!course) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
-                localization.getTranslation("courseNotFound")
+                localization.getTranslation("courseNotFound"),
             ),
         });
     }
@@ -44,15 +44,15 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     const bindInfo =
         await DatabaseManager.elainaDb.collections.userBind.getFromUser(
             interaction.user,
-            { projection: { _id: 0, uid: 1 } }
+            { projection: { _id: 0, uid: 1 } },
         );
 
     if (!bindInfo) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
                 new ConstantsLocalization(localization.language).getTranslation(
-                    Constants.selfNotBindedReject
-                )
+                    Constants.selfNotBindedReject,
+                ),
             ),
         });
     }
@@ -60,7 +60,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     const score =
         await DatabaseManager.aliceDb.collections.danCourseLeaderboardScores.getScore(
             bindInfo.uid,
-            course.hash
+            course.hash,
         );
 
     if (!score) {
@@ -68,7 +68,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
         const existingScore =
             await DatabaseManager.aliceDb.collections.danCourseScores.checkExistingScore(
                 bindInfo.uid,
-                course.hash
+                course.hash,
             );
 
         return InteractionHelper.reply(interaction, {
@@ -76,8 +76,8 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
                 localization.getTranslation(
                     existingScore
                         ? "threeFingerOrNonPassScoresSubmitted"
-                        : "noScoresSubmitted"
-                )
+                        : "noScoresSubmitted",
+                ),
             ),
         });
     }
@@ -89,7 +89,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
             content: MessageCreator.createReject(
                 localization.getTranslation("userPassedDanCourseFailed"),
                 course.courseName,
-                passStatus.reason!
+                passStatus.reason!,
             ),
         });
     }
@@ -103,7 +103,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     await InteractionHelper.reply(interaction, {
         content: MessageCreator.createAccept(
             localization.getTranslation("userPassedDanCourseSuccess"),
-            course.courseName
+            course.courseName,
         ),
     });
 };

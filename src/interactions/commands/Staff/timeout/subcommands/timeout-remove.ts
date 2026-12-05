@@ -11,22 +11,22 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     }
 
     const localization = new TimeoutLocalization(
-        CommandHelper.getLocale(interaction)
+        CommandHelper.getLocale(interaction),
     );
 
     const toUntimeout = await interaction.guild.members.fetch(
-        interaction.options.getUser("user", true)
+        interaction.options.getUser("user", true),
     );
 
     if (
         !TimeoutManager.userCanTimeout(
             interaction.member,
-            Number.POSITIVE_INFINITY
+            Number.POSITIVE_INFINITY,
         )
     ) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
-                localization.getTranslation("userCannotUntimeoutError")
+                localization.getTranslation("userCannotUntimeoutError"),
             ),
         });
     }
@@ -39,21 +39,21 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
         toUntimeout,
         interaction,
         reason,
-        localization.language
+        localization.language,
     );
 
     if (result.failed()) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
                 localization.getTranslation("untimeoutFailed"),
-                result.reason
+                result.reason,
             ),
         });
     }
 
     InteractionHelper.reply(interaction, {
         content: MessageCreator.createAccept(
-            localization.getTranslation("untimeoutSuccessful")
+            localization.getTranslation("untimeoutSuccessful"),
         ),
     });
 };

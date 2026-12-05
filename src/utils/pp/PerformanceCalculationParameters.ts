@@ -67,7 +67,7 @@ export class PerformanceCalculationParameters extends DifficultyCalculationParam
      * @param data The data.
      */
     static override from(
-        data: CloneablePerformanceCalculationParameters
+        data: CloneablePerformanceCalculationParameters,
     ): PerformanceCalculationParameters {
         return new this({
             ...data,
@@ -137,7 +137,7 @@ export class PerformanceCalculationParameters extends DifficultyCalculationParam
     applyFromAttributes(
         attributes:
             | CacheableDifficultyAttributes<RawDifficultyAttributes>
-            | RawDifficultyAttributes
+            | RawDifficultyAttributes,
     ): void {
         this.combo ??= attributes.maxCombo;
 
@@ -153,9 +153,9 @@ export class PerformanceCalculationParameters extends DifficultyCalculationParam
                 nmiss: Math.max(
                     0,
                     objectCount -
-                    this.accuracy.n300 -
-                    this.accuracy.n100 -
-                    this.accuracy.n50
+                        this.accuracy.n300 -
+                        this.accuracy.n100 -
+                        this.accuracy.n50,
                 ),
             });
         }
@@ -179,7 +179,11 @@ export class PerformanceCalculationParameters extends DifficultyCalculationParam
                 nmiss: this.accuracy.nmiss,
             });
         } else {
-            this.accuracy = Accuracy.fromPercent(this.inputAccuracy, objectCount, this.accuracy.nmiss);
+            this.accuracy = Accuracy.fromPercent(
+                this.inputAccuracy,
+                objectCount,
+                this.accuracy.nmiss,
+            );
         }
     }
 

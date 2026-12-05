@@ -11,7 +11,7 @@ export class DifficultyCalculationParameters {
      * @param data The data.
      */
     static from(
-        data: CloneableDifficultyCalculationParameters
+        data: CloneableDifficultyCalculationParameters,
     ): DifficultyCalculationParameters {
         return new this(ModUtil.deserializeMods(data.mods));
     }

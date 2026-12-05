@@ -8,6 +8,6 @@ export const run: Event["run"] = async (client, member: GuildMember) => {
         __dirname,
         member.guild,
         undefined,
-        member
+        member,
     );
 };

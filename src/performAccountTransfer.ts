@@ -15,9 +15,10 @@ function getScores(
     Map<string, Pick<OfficialDatabaseScore, "id" | "total_score" | "hash">>
 > {
     return officialPool
-        .query<
-            RowDataPacket[]
-        >(`SELECT id, total_score, hash FROM ${constructOfficialDatabaseTable(OfficialDatabaseTables.score)} WHERE uid = ?`, [id])
+        .query<RowDataPacket[]>(
+            `SELECT id, total_score, hash FROM ${constructOfficialDatabaseTable(OfficialDatabaseTables.score)} WHERE uid = ?`,
+            [id],
+        )
         .then(
             (res) =>
                 new Map(
@@ -46,9 +47,10 @@ function getBestScores(
     id: number,
 ): Promise<Map<string, Pick<OfficialDatabaseBestScore, "id" | "pp" | "hash">>> {
     return officialPool
-        .query<
-            RowDataPacket[]
-        >(`SELECT id, pp, hash FROM ${constructOfficialDatabaseTable(OfficialDatabaseTables.bestScore)} WHERE uid = ?`, [id])
+        .query<RowDataPacket[]>(
+            `SELECT id, pp, hash FROM ${constructOfficialDatabaseTable(OfficialDatabaseTables.bestScore)} WHERE uid = ?`,
+            [id],
+        )
         .then(
             (res) =>
                 new Map(
@@ -278,9 +280,10 @@ DatabaseManager.init().then(async () => {
 
         // Update user statistics.
         const topScores = await officialPool
-            .query<
-                RowDataPacket[]
-            >(`SELECT pp, accuracy FROM ${bestScoreTable} WHERE uid = ? ORDER BY pp DESC LIMIT ${PlayerTotalsCalculator.countedScores.toString()}`, [transfer.transferUid])
+            .query<RowDataPacket[]>(
+                `SELECT pp, accuracy FROM ${bestScoreTable} WHERE uid = ? ORDER BY pp DESC LIMIT ${PlayerTotalsCalculator.countedScores.toString()}`,
+                [transfer.transferUid],
+            )
             .then(
                 (res) =>
                     res[0] as Pick<

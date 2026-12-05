@@ -11,17 +11,17 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     }
 
     const localization = new SettingsLocalization(
-        CommandHelper.getLocale(interaction)
+        CommandHelper.getLocale(interaction),
     );
 
     const guildConfig = CacheManager.guildPunishmentConfigs.get(
-        interaction.guildId
+        interaction.guildId,
     );
 
     if (!guildConfig) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
-                localization.getTranslation("noLogChannelConfigured")
+                localization.getTranslation("noLogChannelConfigured"),
             ),
         });
     }
@@ -29,21 +29,21 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     await InteractionHelper.deferReply(interaction);
 
     const result = await guildConfig.removePermanentTimeoutRole(
-        interaction.guild
+        interaction.guild,
     );
 
     if (result.failed()) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
                 localization.getTranslation("unsetPermanentTimeoutRoleFailed"),
-                result.reason
+                result.reason,
             ),
         });
     }
 
     InteractionHelper.reply(interaction, {
         content: MessageCreator.createAccept(
-            localization.getTranslation("unsetPermanentTimeoutRoleSuccess")
+            localization.getTranslation("unsetPermanentTimeoutRoleSuccess"),
         ),
     });
 };

@@ -17,8 +17,8 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
                 new MusicLocalization(language).getTranslation(
-                    "userIsNotInVoiceChannel"
-                )
+                    "userIsNotInVoiceChannel",
+                ),
             ),
         });
     }

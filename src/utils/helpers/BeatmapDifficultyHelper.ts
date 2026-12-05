@@ -50,7 +50,7 @@ export abstract class BeatmapDifficultyHelper<
      * The type of the difficulty attributes.
      */
     protected abstract readonly difficultyAttributes: new (
-        data: CacheableDifficultyAttributes<DA>
+        data: CacheableDifficultyAttributes<DA>,
     ) => DA;
 
     /**
@@ -75,18 +75,15 @@ export abstract class BeatmapDifficultyHelper<
      * The performance calculator to use.
      */
     protected abstract readonly performanceCalculator: new (
-        difficultyAttributes: DA | CacheableDifficultyAttributes<DA>
+        difficultyAttributes: DA | CacheableDifficultyAttributes<DA>,
     ) => PerformanceCalculator<IDifficultyAttributes, PA>;
 
     /**
      * The rebalance performance calculator to use.
      */
     protected abstract readonly rebalancePerformanceCalculator: new (
-        difficultyAttributes: RDA | CacheableDifficultyAttributes<RDA>
-    ) => RebalancePerformanceCalculator<
-        IRebalanceDifficultyAttributes,
-        RPA
-    >;
+        difficultyAttributes: RDA | CacheableDifficultyAttributes<RDA>,
+    ) => RebalancePerformanceCalculator<IRebalanceDifficultyAttributes, RPA>;
 
     /**
      * The cache manager responsible for storing live calculation difficulty attributes.
@@ -105,7 +102,7 @@ export abstract class BeatmapDifficultyHelper<
      * @returns The calculation parameters from the user's message.
      */
     static getCalculationParamsFromMessage(
-        message: string
+        message: string,
     ): PerformanceCalculationParameters {
         const mods = new ModMap();
         let combo: number | undefined;
@@ -145,8 +142,8 @@ export abstract class BeatmapDifficultyHelper<
                             0.5,
                             Math.min(
                                 2,
-                                NumberHelper.round(newSpeedMultiplier, 2)
-                            )
+                                NumberHelper.round(newSpeedMultiplier, 2),
+                            ),
                         );
                     }
                 } else {
@@ -173,7 +170,7 @@ export abstract class BeatmapDifficultyHelper<
                     forceCS = NumberHelper.clamp(
                         NumberHelper.round(newForceCS, 2),
                         0,
-                        15
+                        15,
                     );
                 }
             }
@@ -185,7 +182,7 @@ export abstract class BeatmapDifficultyHelper<
                     forceAR = NumberHelper.clamp(
                         NumberHelper.round(newForceAR, 2),
                         0,
-                        12.5
+                        12.5,
                     );
                 }
             }
@@ -197,7 +194,7 @@ export abstract class BeatmapDifficultyHelper<
                     forceOD = NumberHelper.clamp(
                         NumberHelper.round(newForceOD, 2),
                         0,
-                        11
+                        11,
                     );
                 }
             }
@@ -238,7 +235,7 @@ export abstract class BeatmapDifficultyHelper<
                     cs: forceCS,
                     ar: forceAR,
                     od: forceOD,
-                })
+                }),
             );
         }
 
@@ -267,7 +264,7 @@ export abstract class BeatmapDifficultyHelper<
                   "combo" | "mods" | "perfect" | "good" | "bad" | "miss"
               >
             | Score
-            | RecentPlay
+            | RecentPlay,
     ): PerformanceCalculationParameters {
         if (score instanceof Score || score instanceof RecentPlay) {
             return new PerformanceCalculationParameters({
@@ -298,11 +295,11 @@ export abstract class BeatmapDifficultyHelper<
      */
     async calculateScorePerformance(
         score: Score,
-        calcParams?: PerformanceCalculationParameters
+        calcParams?: PerformanceCalculationParameters,
     ): Promise<PerformanceCalculationResult<PA> | null> {
         const beatmap: MapInfo | null = await BeatmapManager.getBeatmap(
             score.hash,
-            { checkFile: false }
+            { checkFile: false },
         );
 
         if (!beatmap) {
@@ -315,7 +312,7 @@ export abstract class BeatmapDifficultyHelper<
         let cachedAttributes =
             this.liveDifficultyAttributesCache.getDifficultyAttributes(
                 beatmap,
-                score.mods
+                score.mods,
             );
 
         if (!cachedAttributes) {
@@ -342,11 +339,11 @@ export abstract class BeatmapDifficultyHelper<
      */
     async calculateScoreRebalancePerformance(
         score: Score,
-        calcParams?: PerformanceCalculationParameters
+        calcParams?: PerformanceCalculationParameters,
     ): Promise<RebalancePerformanceCalculationResult<RPA> | null> {
         const beatmap: MapInfo | null = await BeatmapManager.getBeatmap(
             score.hash,
-            { checkFile: false }
+            { checkFile: false },
         );
 
         if (!beatmap) {
@@ -359,13 +356,13 @@ export abstract class BeatmapDifficultyHelper<
         let cachedAttributes =
             this.rebalanceDifficultyAttributesCache.getDifficultyAttributes(
                 beatmap,
-                score.mods
+                score.mods,
             );
 
         if (!cachedAttributes) {
             const result = await this.calculateRebalanceDifficulty(
                 beatmap,
-                calcParams
+                calcParams,
             );
 
             if (result) {
@@ -389,7 +386,7 @@ export abstract class BeatmapDifficultyHelper<
      */
     async calculateBeatmapPerformance(
         beatmap: MapInfo,
-        calculationParams?: PerformanceCalculationParameters
+        calculationParams?: PerformanceCalculationParameters,
     ): Promise<PerformanceCalculationResult<PA> | null>;
 
     /**
@@ -401,7 +398,7 @@ export abstract class BeatmapDifficultyHelper<
      */
     async calculateBeatmapPerformance(
         attributes: DA | CacheableDifficultyAttributes<DA>,
-        calculationParams?: PerformanceCalculationParameters
+        calculationParams?: PerformanceCalculationParameters,
     ): Promise<PerformanceCalculationResult<PA>>;
 
     /**
@@ -413,7 +410,7 @@ export abstract class BeatmapDifficultyHelper<
      */
     async calculateBeatmapPerformance(
         beatmapIdOrHash: number | string,
-        calculationParams?: PerformanceCalculationParameters
+        calculationParams?: PerformanceCalculationParameters,
     ): Promise<PerformanceCalculationResult<PA> | null>;
 
     async calculateBeatmapPerformance(
@@ -423,7 +420,7 @@ export abstract class BeatmapDifficultyHelper<
             | string
             | DA
             | CacheableDifficultyAttributes<DA>,
-        calculationParams?: PerformanceCalculationParameters
+        calculationParams?: PerformanceCalculationParameters,
     ): Promise<PerformanceCalculationResult<PA> | null> {
         let beatmap: MapInfo | null;
 
@@ -449,7 +446,7 @@ export abstract class BeatmapDifficultyHelper<
                         }),
                         inputAccuracy: 100,
                         combo: beatmapOrHashOrDA.maxCombo,
-                    })
+                    }),
             );
         }
 
@@ -468,13 +465,13 @@ export abstract class BeatmapDifficultyHelper<
         let cachedAttributes =
             this.liveDifficultyAttributesCache.getDifficultyAttributes(
                 beatmap,
-                calculationParams.mods
+                calculationParams.mods,
             );
 
         if (!cachedAttributes) {
             const star = await this.calculateDifficulty(
                 beatmap,
-                calculationParams
+                calculationParams,
             );
 
             if (star) {
@@ -498,7 +495,7 @@ export abstract class BeatmapDifficultyHelper<
      */
     async calculateBeatmapRebalancePerformance(
         beatmap: MapInfo,
-        calculationParams?: PerformanceCalculationParameters
+        calculationParams?: PerformanceCalculationParameters,
     ): Promise<RebalancePerformanceCalculationResult<RPA> | null>;
 
     /**
@@ -510,7 +507,7 @@ export abstract class BeatmapDifficultyHelper<
      */
     async calculateBeatmapRebalancePerformance(
         attributes: RDA | CacheableDifficultyAttributes<RDA>,
-        calculationParams?: PerformanceCalculationParameters
+        calculationParams?: PerformanceCalculationParameters,
     ): Promise<RebalancePerformanceCalculationResult<RPA>>;
 
     /**
@@ -522,7 +519,7 @@ export abstract class BeatmapDifficultyHelper<
      */
     async calculateBeatmapRebalancePerformance(
         beatmapIDorHash: number | string,
-        calculationParams?: PerformanceCalculationParameters
+        calculationParams?: PerformanceCalculationParameters,
     ): Promise<RebalancePerformanceCalculationResult<RPA> | null>;
 
     async calculateBeatmapRebalancePerformance(
@@ -532,7 +529,7 @@ export abstract class BeatmapDifficultyHelper<
             | string
             | RDA
             | CacheableDifficultyAttributes<RDA>,
-        calculationParams?: PerformanceCalculationParameters
+        calculationParams?: PerformanceCalculationParameters,
     ): Promise<RebalancePerformanceCalculationResult<RPA> | null> {
         let beatmap: MapInfo | null;
 
@@ -558,7 +555,7 @@ export abstract class BeatmapDifficultyHelper<
                         }),
                         inputAccuracy: 100,
                         combo: beatmapOrHashOrDA.maxCombo,
-                    })
+                    }),
             );
         }
 
@@ -577,13 +574,13 @@ export abstract class BeatmapDifficultyHelper<
         let cachedAttributes =
             this.rebalanceDifficultyAttributesCache.getDifficultyAttributes(
                 beatmap,
-                calculationParams.mods
+                calculationParams.mods,
             );
 
         if (!cachedAttributes) {
             const star = await this.calculateRebalanceDifficulty(
                 beatmap,
-                calculationParams
+                calculationParams,
             );
 
             if (star) {
@@ -597,7 +594,7 @@ export abstract class BeatmapDifficultyHelper<
 
         return this.calculateRebalancePerformance(
             cachedAttributes,
-            calculationParams
+            calculationParams,
         );
     }
 
@@ -608,7 +605,7 @@ export abstract class BeatmapDifficultyHelper<
      * @returns The calculation result.
      */
     async calculateScoreDifficulty(
-        score: Score
+        score: Score,
     ): Promise<DifficultyCalculationResult<DA> | null> {
         const beatmap = await BeatmapManager.getBeatmap(score.hash);
 
@@ -618,7 +615,7 @@ export abstract class BeatmapDifficultyHelper<
 
         return this.calculateDifficulty(
             beatmap,
-            BeatmapDifficultyHelper.getCalculationParamsFromScore(score)
+            BeatmapDifficultyHelper.getCalculationParamsFromScore(score),
         );
     }
 
@@ -629,7 +626,7 @@ export abstract class BeatmapDifficultyHelper<
      * @returns The calculation result.
      */
     async calculateScoreRebalanceDifficulty(
-        score: Score
+        score: Score,
     ): Promise<RebalanceDifficultyCalculationResult<RDA> | null> {
         const beatmap = await BeatmapManager.getBeatmap(score.hash);
 
@@ -639,7 +636,7 @@ export abstract class BeatmapDifficultyHelper<
 
         return this.calculateRebalanceDifficulty(
             beatmap,
-            BeatmapDifficultyHelper.getCalculationParamsFromScore(score)
+            BeatmapDifficultyHelper.getCalculationParamsFromScore(score),
         );
     }
 
@@ -652,7 +649,7 @@ export abstract class BeatmapDifficultyHelper<
      */
     async calculateBeatmapDifficulty(
         beatmap: MapInfo,
-        calculationParams: DifficultyCalculationParameters
+        calculationParams: DifficultyCalculationParameters,
     ): Promise<DifficultyCalculationResult<DA> | null>;
 
     /**
@@ -664,12 +661,12 @@ export abstract class BeatmapDifficultyHelper<
      */
     async calculateBeatmapDifficulty(
         beatmapIdOrHash: number | string,
-        calculationParams: DifficultyCalculationParameters
+        calculationParams: DifficultyCalculationParameters,
     ): Promise<DifficultyCalculationResult<DA> | null>;
 
     async calculateBeatmapDifficulty(
         beatmapOrIdOrHash: MapInfo | number | string,
-        calculationParams: DifficultyCalculationParameters
+        calculationParams: DifficultyCalculationParameters,
     ): Promise<DifficultyCalculationResult<DA> | null> {
         const beatmap: MapInfo | null =
             beatmapOrIdOrHash instanceof MapInfo
@@ -692,7 +689,7 @@ export abstract class BeatmapDifficultyHelper<
      */
     async calculateBeatmapRebalanceDifficulty(
         beatmap: MapInfo,
-        calculationParams: DifficultyCalculationParameters
+        calculationParams: DifficultyCalculationParameters,
     ): Promise<RebalanceDifficultyCalculationResult<RDA> | null>;
 
     /**
@@ -704,12 +701,12 @@ export abstract class BeatmapDifficultyHelper<
      */
     async calculateBeatmapRebalanceDifficulty(
         beatmapIdorHash: number | string,
-        calculationParams: DifficultyCalculationParameters
+        calculationParams: DifficultyCalculationParameters,
     ): Promise<RebalanceDifficultyCalculationResult<RDA> | null>;
 
     async calculateBeatmapRebalanceDifficulty(
         beatmapOrIdOrHash: MapInfo | number | string,
-        calculationParams: DifficultyCalculationParameters
+        calculationParams: DifficultyCalculationParameters,
     ): Promise<RebalanceDifficultyCalculationResult<RDA> | null> {
         const beatmap: MapInfo | null =
             beatmapOrIdOrHash instanceof MapInfo
@@ -732,7 +729,7 @@ export abstract class BeatmapDifficultyHelper<
      */
     private async calculateDifficulty(
         beatmap: MapInfo<true>,
-        calculationParams?: DifficultyCalculationParameters
+        calculationParams?: DifficultyCalculationParameters,
     ): Promise<DifficultyCalculationResult<DA> | null> {
         await this.initBeatmap(beatmap);
 
@@ -745,7 +742,7 @@ export abstract class BeatmapDifficultyHelper<
 
         const attributes = this.difficultyCalculator.calculate(
             beatmap.beatmap,
-            calculationParams?.mods
+            calculationParams?.mods,
         );
 
         this.liveDifficultyAttributesCache.addAttribute(beatmap, attributes);
@@ -762,7 +759,7 @@ export abstract class BeatmapDifficultyHelper<
      */
     private async calculateRebalanceDifficulty(
         beatmap: MapInfo<true>,
-        calculationParams?: DifficultyCalculationParameters
+        calculationParams?: DifficultyCalculationParameters,
     ): Promise<RebalanceDifficultyCalculationResult<RDA> | null> {
         await this.initBeatmap(beatmap);
 
@@ -775,12 +772,12 @@ export abstract class BeatmapDifficultyHelper<
 
         const attributes = this.rebalanceDifficultyCalculator.calculate(
             beatmap.beatmap,
-            calculationParams?.mods
+            calculationParams?.mods,
         );
 
         this.rebalanceDifficultyAttributesCache.addAttribute(
             beatmap,
-            attributes
+            attributes,
         );
 
         return new RebalanceDifficultyCalculationResult(beatmap, attributes);
@@ -796,19 +793,19 @@ export abstract class BeatmapDifficultyHelper<
      */
     private calculatePerformance(
         difficultyAttributes: DA | CacheableDifficultyAttributes<DA>,
-        calculationParams: PerformanceCalculationParameters
+        calculationParams: PerformanceCalculationParameters,
     ): PerformanceCalculationResult<PA> | null {
         calculationParams.applyFromAttributes(difficultyAttributes);
 
         const calculator = new this.performanceCalculator(difficultyAttributes);
         const pp = calculator.calculate(
-            calculationParams.toPerformanceCalculationOptions()
+            calculationParams.toPerformanceCalculationOptions(),
         );
 
         return new PerformanceCalculationResult(
             calculationParams,
             calculator,
-            pp
+            pp,
         );
     }
 
@@ -822,21 +819,21 @@ export abstract class BeatmapDifficultyHelper<
      */
     private calculateRebalancePerformance(
         difficultyAttributes: RDA | CacheableDifficultyAttributes<RDA>,
-        calculationParams: PerformanceCalculationParameters
+        calculationParams: PerformanceCalculationParameters,
     ): RebalancePerformanceCalculationResult<RPA> | null {
         calculationParams.applyFromAttributes(difficultyAttributes);
 
         const calculator = new this.rebalancePerformanceCalculator(
-            difficultyAttributes
+            difficultyAttributes,
         );
         const pp = calculator.calculate(
-            calculationParams.toPerformanceCalculationOptions()
+            calculationParams.toPerformanceCalculationOptions(),
         );
 
         return new RebalancePerformanceCalculationResult(
             calculationParams,
             calculator,
-            pp
+            pp,
         );
     }
 

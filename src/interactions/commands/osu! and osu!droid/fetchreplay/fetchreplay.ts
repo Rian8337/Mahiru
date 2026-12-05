@@ -5,9 +5,7 @@ import { PPCalculationMethod } from "@enums/utils/PPCalculationMethod";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
 import { FetchreplayLocalization } from "@localization/interactions/commands/osu! and osu!droid/fetchreplay/FetchreplayLocalization";
 import { Accuracy, Modes } from "@rian8337/osu-base";
-import {
-    ExportedReplayJSONV4,
-} from "@rian8337/osu-droid-replay-analyzer";
+import { ExportedReplayJSONV4 } from "@rian8337/osu-droid-replay-analyzer";
 import { Score } from "@rian8337/osu-droid-utilities";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { MessageCreator } from "@utils/creators/MessageCreator";
@@ -159,11 +157,11 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
         score instanceof Score
             ? score.accuracy
             : new Accuracy({
-                n300: score.perfect,
-                n100: score.good,
-                n50: score.bad,
-                nmiss: score.miss,
-            });
+                  n300: score.perfect,
+                  n100: score.good,
+                  n50: score.bad,
+                  nmiss: score.miss,
+              });
 
     const totalScore = score instanceof Score ? score.score : score.total_score;
 
@@ -329,14 +327,14 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
                         localization.getTranslation("hitErrorInfo"),
                         HeadingLevel.Three,
                     ) +
-                    "\n" +
-                    `${hitErrorInformation.negativeAvg.toFixed(
-                        2,
-                    )}ms - ${hitErrorInformation.positiveAvg.toFixed(
-                        2,
-                    )}ms ${localization.getTranslation(
-                        "hitErrorAvg",
-                    )} | ${hitErrorInformation.unstableRate.toFixed(2)} UR`,
+                        "\n" +
+                        `${hitErrorInformation.negativeAvg.toFixed(
+                            2,
+                        )}ms - ${hitErrorInformation.positiveAvg.toFixed(
+                            2,
+                        )}ms ${localization.getTranslation(
+                            "hitErrorAvg",
+                        )} | ${hitErrorInformation.unstableRate.toFixed(2)} UR`,
                 ),
             );
     }

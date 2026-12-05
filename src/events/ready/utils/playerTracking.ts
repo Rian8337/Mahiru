@@ -28,7 +28,7 @@ export const run: EventUtil["run"] = async (client) => {
 
         const trackedPlayers =
             await DatabaseManager.elainaDb.collections.playerTracking.get(
-                "uid"
+                "uid",
             );
 
         for (const trackedPlayer of trackedPlayers.values()) {
@@ -45,22 +45,25 @@ export const run: EventUtil["run"] = async (client) => {
                     trackedPlayer.uid,
                     player instanceof Player
                         ? player.recentPlays
-                        : await DroidHelper.getRecentScores(trackedPlayer.uid)
+                        : await DroidHelper.getRecentScores(trackedPlayer.uid),
                 );
 
                 for (const score of recentPlays) {
-                    if (currentTime.getTime() - score.date.getTime() > 600 * 1000) {
+                    if (
+                        currentTime.getTime() - score.date.getTime() >
+                        600 * 1000
+                    ) {
                         break;
                     }
 
                     channel.send({
                         content: MessageCreator.createAccept(
-                            `Recent play for ${hyperlink(player.username, hideLinkEmbed(ProfileManager.getProfileLink(player.id)))}:`
+                            `Recent play for ${hyperlink(player.username, hideLinkEmbed(ProfileManager.getProfileLink(player.id)))}:`,
                         ),
                         embeds: [
                             await EmbedCreator.createRecentPlayEmbed(
                                 score,
-                                8311585
+                                8311585,
                             ),
                         ],
                     });

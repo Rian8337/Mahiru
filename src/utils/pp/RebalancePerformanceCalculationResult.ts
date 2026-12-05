@@ -11,9 +11,9 @@ import { PerformanceCalculationParameters } from "./PerformanceCalculationParame
 /**
  * Represents a beatmap's performance calculation result.
  */
-export class RebalancePerformanceCalculationResult<P extends IPerformanceAttributes>
-    implements IPerformanceCalculationResult<P>
-{
+export class RebalancePerformanceCalculationResult<
+    P extends IPerformanceAttributes,
+> implements IPerformanceCalculationResult<P> {
     readonly params: PerformanceCalculationParameters;
     result: P;
 
@@ -43,7 +43,7 @@ export class RebalancePerformanceCalculationResult<P extends IPerformanceAttribu
             addDetail(droidDifficultyAttributes.rhythmDifficulty, "rhythm");
             addDetail(
                 droidDifficultyAttributes.flashlightDifficulty,
-                "flashlight"
+                "flashlight",
             );
             addDetail(droidDifficultyAttributes.readingDifficulty, "reading");
         } else {
@@ -54,7 +54,7 @@ export class RebalancePerformanceCalculationResult<P extends IPerformanceAttribu
             addDetail(osuDifficultyAttributes.speedDifficulty, "speed");
             addDetail(
                 osuDifficultyAttributes.flashlightDifficulty,
-                "flashlight"
+                "flashlight",
             );
         }
 
@@ -66,7 +66,7 @@ export class RebalancePerformanceCalculationResult<P extends IPerformanceAttribu
     constructor(
         params: PerformanceCalculationParameters,
         calculator: PerformanceCalculator<IDifficultyAttributes, P>,
-        result: P
+        result: P,
     ) {
         this.params = params;
         this.calculator = calculator;
@@ -75,7 +75,7 @@ export class RebalancePerformanceCalculationResult<P extends IPerformanceAttribu
 
     recalculate(): void {
         this.result = this.calculator.calculate(
-            this.params.toPerformanceCalculationOptions()
+            this.params.toPerformanceCalculationOptions(),
         );
     }
 }

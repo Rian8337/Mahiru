@@ -34,18 +34,18 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
 
         const profileImage = (await ProfileManager.getProfileStatistics(
             uid,
-            player
+            player,
         ))!;
 
         await message.reply({
             content: MessageCreator.createAccept(
                 new DroidProfileLocalization(
-                    CommandHelper.getLocale(message.author)
+                    CommandHelper.getLocale(message.author),
                 ).getTranslation("droidProfile"),
                 hyperlink(
                     `${player.username} (${uid.toString()})`,
-                    hideLinkEmbed(ProfileManager.getProfileLink(uid))
-                )
+                    hideLinkEmbed(ProfileManager.getProfileLink(uid)),
+                ),
             ),
             files: [profileImage],
             allowedMentions: { repliedUser: false },

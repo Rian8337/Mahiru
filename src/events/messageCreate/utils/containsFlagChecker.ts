@@ -48,7 +48,9 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
         return;
     }
 
-    const reportChannel = await message.guild.channels.fetch(Constants.reportChannel);
+    const reportChannel = await message.guild.channels.fetch(
+        Constants.reportChannel,
+    );
 
     if (!reportChannel?.isTextBased()) {
         return;
@@ -61,17 +63,16 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
         footerText: `Author ID: ${message.author.id} | Channel ID: ${message.channel.id} | Message ID: ${message.id}`,
     });
 
-    embed.setTitle("Message Flagged")
-        .addFields(
-            {
-                name: "Channel",
-                value: `${message.channel} | ${message.url}`,
-            },
-            {
-                name: "Flags",
-                value: tags.join(", "),
-            },
-        );
+    embed.setTitle("Message Flagged").addFields(
+        {
+            name: "Channel",
+            value: `${message.channel} | ${message.url}`,
+        },
+        {
+            name: "Flags",
+            value: tags.join(", "),
+        },
+    );
 
     await reportChannel.send({ embeds: [embed] });
 };

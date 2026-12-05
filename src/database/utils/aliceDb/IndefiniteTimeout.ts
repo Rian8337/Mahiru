@@ -13,7 +13,7 @@ export class IndefiniteTimeout
 
     constructor(
         data: DatabaseIndefiniteTimeout = DatabaseManager.aliceDb?.collections
-            .indefiniteTimeout.defaultDocument ?? {}
+            .indefiniteTimeout.defaultDocument ?? {},
     ) {
         super();
 

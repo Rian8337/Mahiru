@@ -45,10 +45,10 @@ export abstract class SelectMenuCreator extends InteractionCollectorCreator {
         options: InteractionReplyOptions,
         choices: SelectMenuComponentOptionData[],
         users: readonly Snowflake[],
-        duration: number
+        duration: number,
     ): Promise<StringSelectMenuInteraction | null> {
         const localization = this.getLocalization(
-            CommandHelper.getLocale(interaction)
+            CommandHelper.getLocale(interaction),
         );
 
         const selectMenu = new StringSelectMenuBuilder()
@@ -57,12 +57,12 @@ export abstract class SelectMenuCreator extends InteractionCollectorCreator {
 
         const component =
             new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
-                selectMenu
+                selectMenu,
             );
 
         const onPageChange: OnButtonPageChange = async (_, page) => {
             selectMenu.setOptions(
-                choices.slice(25 * (page - 1), 25 + 25 * (page - 1))
+                choices.slice(25 * (page - 1), 25 + 25 * (page - 1)),
             );
 
             component.setComponents(selectMenu);
@@ -84,7 +84,7 @@ export abstract class SelectMenuCreator extends InteractionCollectorCreator {
                 1,
                 Math.ceil(choices.length / 25),
                 duration,
-                onPageChange
+                onPageChange,
             );
 
         const collectorOptions =
@@ -99,7 +99,7 @@ export abstract class SelectMenuCreator extends InteractionCollectorCreator {
                     const row = m.components.find(
                         (c) =>
                             (c as ActionRow<StringSelectMenuComponent>)
-                                .components.length === 1
+                                .components.length === 1,
                     ) as ActionRow<StringSelectMenuComponent>;
 
                     if (!row) {
@@ -111,7 +111,7 @@ export abstract class SelectMenuCreator extends InteractionCollectorCreator {
                             StringSelectMenuComponent &&
                         row.components[0].customId === selectMenu.data.custom_id
                     );
-                }
+                },
             );
 
         const { collector } = collectorOptions;
@@ -146,12 +146,12 @@ export abstract class SelectMenuCreator extends InteractionCollectorCreator {
                     interaction.isMessageComponent()
                         ? await InteractionHelper.update(interaction, {
                               content: MessageCreator.createReject(
-                                  localization.getTranslation("timedOut")
+                                  localization.getTranslation("timedOut"),
                               ),
                           })
                         : await InteractionHelper.reply(interaction, {
                               content: MessageCreator.createReject(
-                                  localization.getTranslation("timedOut")
+                                  localization.getTranslation("timedOut"),
                               ),
                           });
 
@@ -182,10 +182,10 @@ export abstract class SelectMenuCreator extends InteractionCollectorCreator {
         options: InteractionReplyOptions,
         channelTypes: ChannelType[],
         users: readonly Snowflake[],
-        duration: number
+        duration: number,
     ): Promise<ChannelSelectMenuInteraction | null> {
         const localization = this.getLocalization(
-            CommandHelper.getLocale(interaction)
+            CommandHelper.getLocale(interaction),
         );
 
         const selectMenu = new ChannelSelectMenuBuilder()
@@ -194,7 +194,7 @@ export abstract class SelectMenuCreator extends InteractionCollectorCreator {
 
         const component =
             new ActionRowBuilder<ChannelSelectMenuBuilder>().addComponents(
-                selectMenu
+                selectMenu,
             );
 
         options.components ??= [];
@@ -221,7 +221,7 @@ export abstract class SelectMenuCreator extends InteractionCollectorCreator {
                     const row = m.components.find(
                         (c) =>
                             (c as ActionRow<StringSelectMenuComponent>)
-                                .components.length === 1
+                                .components.length === 1,
                     ) as ActionRow<StringSelectMenuComponent>;
 
                     if (!row) {
@@ -233,7 +233,7 @@ export abstract class SelectMenuCreator extends InteractionCollectorCreator {
                             StringSelectMenuComponent &&
                         row.components[0].customId === selectMenu.data.custom_id
                     );
-                }
+                },
             );
 
         const { collector } = collectorOptions;
@@ -268,12 +268,12 @@ export abstract class SelectMenuCreator extends InteractionCollectorCreator {
                     interaction.isMessageComponent()
                         ? await InteractionHelper.update(interaction, {
                               content: MessageCreator.createReject(
-                                  localization.getTranslation("timedOut")
+                                  localization.getTranslation("timedOut"),
                               ),
                           })
                         : await InteractionHelper.reply(interaction, {
                               content: MessageCreator.createReject(
-                                  localization.getTranslation("timedOut")
+                                  localization.getTranslation("timedOut"),
                               ),
                           });
 
@@ -295,7 +295,7 @@ export abstract class SelectMenuCreator extends InteractionCollectorCreator {
      * @param language The language to localize.
      */
     private static getLocalization(
-        language: Language
+        language: Language,
     ): SelectMenuCreatorLocalization {
         return new SelectMenuCreatorLocalization(language);
     }

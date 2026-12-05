@@ -11,19 +11,19 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     }
 
     const localization = new SettingsLocalization(
-        CommandHelper.getLocale(interaction)
+        CommandHelper.getLocale(interaction),
     );
 
     const role = interaction.options.getRole("role", true);
 
     const guildConfig = CacheManager.guildPunishmentConfigs.get(
-        interaction.guildId
+        interaction.guildId,
     );
 
     if (!guildConfig) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
-                localization.getTranslation("noLogChannelConfigured")
+                localization.getTranslation("noLogChannelConfigured"),
             ),
         });
     }
@@ -34,7 +34,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     InteractionHelper.reply(interaction, {
         content: MessageCreator.createAccept(
             localization.getTranslation("revokeTimeoutPermissionSuccess"),
-            role.name
+            role.name,
         ),
     });
 };

@@ -35,7 +35,7 @@ export abstract class ScoreHelper {
         maxScore: number,
         mods: ModMap,
         scorePortion: number,
-        accuracyPortion: number = 1 - scorePortion
+        accuracyPortion: number = 1 - scorePortion,
     ): number {
         return (
             this.calculateScorePortionScoreV2(
@@ -43,13 +43,13 @@ export abstract class ScoreHelper {
                 misses,
                 maxScore,
                 mods,
-                scorePortion
+                scorePortion,
             ) +
             this.calculateAccuracyPortionScoreV2(
                 accuracy,
                 misses,
                 mods,
-                accuracyPortion
+                accuracyPortion,
             )
         );
     }
@@ -69,13 +69,13 @@ export abstract class ScoreHelper {
         misses: number,
         maxScore: number,
         mods: ModMap,
-        scorePortion: number
+        scorePortion: number,
     ): number {
         const tempScoreV2 =
             Math.sqrt(
                 (this.removeScoreMultiplier(score, mods.values()) *
                     (mods.has(ModNoFail) ? 2 : 1)) /
-                maxScore
+                    maxScore,
             ) *
             1e6 *
             scorePortion;
@@ -84,8 +84,8 @@ export abstract class ScoreHelper {
             0,
             this.applyScoreMultiplier(
                 tempScoreV2 - this.getScoreV2MissPenalty(tempScoreV2, misses),
-                mods
-            )
+                mods,
+            ),
         );
     }
 
@@ -102,7 +102,7 @@ export abstract class ScoreHelper {
         accuracy: number,
         misses: number,
         mods: ModMap,
-        accuracyPortion: number
+        accuracyPortion: number,
     ): number {
         const tempScoreV2 = Math.pow(accuracy, 2) * 1e6 * accuracyPortion;
 
@@ -110,8 +110,8 @@ export abstract class ScoreHelper {
             0,
             this.applyScoreMultiplier(
                 tempScoreV2 - this.getScoreV2MissPenalty(tempScoreV2, misses),
-                mods
-            )
+                mods,
+            ),
         );
     }
 
@@ -126,12 +126,12 @@ export abstract class ScoreHelper {
             return Math.round(
                 level <= 100
                     ? ((5000 / 3) *
-                        (4 * Math.pow(level, 3) -
-                            3 * Math.pow(level, 2) -
-                            level) +
-                        1.25 * Math.pow(1.8, level - 60)) /
-                    1.128
-                    : 23875169174 + 15000000000 * (level - 100)
+                          (4 * Math.pow(level, 3) -
+                              3 * Math.pow(level, 2) -
+                              level) +
+                          1.25 * Math.pow(1.8, level - 60)) /
+                          1.128
+                    : 23875169174 + 15000000000 * (level - 100),
             );
         };
 
@@ -158,7 +158,7 @@ export abstract class ScoreHelper {
      */
     private static getScoreV2MissPenalty(
         tempScoreV2: number,
-        misses: number
+        misses: number,
     ): number {
         return misses * 5e-3 * tempScoreV2;
     }
@@ -170,7 +170,8 @@ export abstract class ScoreHelper {
      * @param mods The mods to apply.
      */
     static applyScoreMultiplier(score: number, mods: ModMap): number {
-        const scoreMultiplierCalculator = new DroidLegacyScoreMultiplierCalculator(null);
+        const scoreMultiplierCalculator =
+            new DroidLegacyScoreMultiplierCalculator(null);
 
         score *= scoreMultiplierCalculator.calculateFor(mods.values());
 
@@ -181,12 +182,13 @@ export abstract class ScoreHelper {
             }
 
             if (mod.isApplicableToDroid()) {
-
             }
         }
 
         if (mods.has(ModHardRock)) {
-            score *= 1.1 / scoreMultiplierCalculator.calculateFor([new ModHardRock()]);
+            score *=
+                1.1 /
+                scoreMultiplierCalculator.calculateFor([new ModHardRock()]);
         }
 
         if (mods.has(ModHidden) && mods.has(ModDoubleTime)) {
@@ -203,7 +205,12 @@ export abstract class ScoreHelper {
      * @param mods The mods to remove.
      */
     static removeScoreMultiplier(score: number, mods: Iterable<Mod>): number {
-        return Math.round(score / new DroidLegacyScoreMultiplierCalculator(null).calculateFor(mods));
+        return Math.round(
+            score /
+                new DroidLegacyScoreMultiplierCalculator(null).calculateFor(
+                    mods,
+                ),
+        );
     }
 
     /**
@@ -222,28 +229,28 @@ export abstract class ScoreHelper {
         uid: number,
         existingScores: (
             | (Pick<OfficialDatabaseScore, K> &
-                Pick<OfficialDatabaseScore, "id">)
+                  Pick<OfficialDatabaseScore, "id">)
             | Score
             | RecentPlay
-        )[] = []
+        )[] = [],
     ): Promise<
         (
             | (Pick<OfficialDatabaseScore, K> &
-                Pick<OfficialDatabaseScore, "id">)
+                  Pick<OfficialDatabaseScore, "id">)
             | Score
             | RecentPlay
         )[]
     > {
         const recentPlays =
             await DatabaseManager.aliceDb.collections.recentPlays.getFromUid(
-                uid
+                uid,
             );
 
         for (const play of recentPlays) {
             const idx = existingScores.findIndex(
                 (v) =>
                     (v instanceof RecentPlay ? v.scoreId : v.id) ===
-                    play.scoreId
+                    play.scoreId,
             );
 
             if (idx !== -1) {

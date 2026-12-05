@@ -18,6 +18,6 @@ export interface OnButtonPressed {
     (
         collector: InteractionCollector<ButtonInteraction>,
         interaction: ButtonInteraction,
-        options: InteractionReplyOptions
+        options: InteractionReplyOptions,
     ): Awaitable<void>;
 }

@@ -17,6 +17,6 @@ export interface OnButtonCollectorEnd {
      */
     (
         collectorState: CollectorState<ButtonInteraction>,
-        options: InteractionReplyOptions
+        options: InteractionReplyOptions,
     ): Awaitable<void>;
 }

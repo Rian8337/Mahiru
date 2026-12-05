@@ -97,7 +97,8 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
             <[string, string]>(
                 (i % 2 === 0
                     ? team1PlayersInformation
-                    : team2PlayersInformation)[Math.floor(i / 2)]?.split(" ")
+                    : team2PlayersInformation
+                )[Math.floor(i / 2)]?.split(" ")
             ) ?? [];
 
         if (teamInfo.length !== 2) {

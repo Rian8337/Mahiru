@@ -14,10 +14,14 @@ export abstract class RESTManager extends Manager {
         url: string | URL,
         options?: RequestInit,
     ): Promise<RequestResponse> {
-        return fetch(url, options)
-            .then(async (res) => 
-                new RequestResponse(res, Buffer.from(await res.arrayBuffer()), 0)
-            );
+        return fetch(url, options).then(
+            async (res) =>
+                new RequestResponse(
+                    res,
+                    Buffer.from(await res.arrayBuffer()),
+                    0,
+                ),
+        );
     }
 
     /**

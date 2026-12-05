@@ -287,7 +287,9 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
 
     // Simulate replay given the mods input.
     // For the moment, we're not gonna check for cursor position in sliders as the operation will be too expensive.
-    const simulatedScoreMultiplier = new DroidLegacyScoreMultiplierCalculator(beatmap.beatmap!.difficulty).calculateFor(simulatedMods.values());
+    const simulatedScoreMultiplier = new DroidLegacyScoreMultiplierCalculator(
+        beatmap.beatmap!.difficulty,
+    ).calculateFor(simulatedMods.values());
 
     const difficultyMultiplier =
         1 + beatmap.od / 10 + beatmap.hp / 10 + (beatmap.cs - 3) / 4;
@@ -472,7 +474,7 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
                 addSliderNestedResult(
                     object.nestedHitObjects[0],
                     -simulatedHitWindow50 <= hitAccuracy &&
-                    hitAccuracy <= simulatedHitWindow50,
+                        hitAccuracy <= simulatedHitWindow50,
                 );
             } else if (hitAccuracy <= object.duration) {
                 // In replays older than version 6, when the 50 hit window is longer than the duration

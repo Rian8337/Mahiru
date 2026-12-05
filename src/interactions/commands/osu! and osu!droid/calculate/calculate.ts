@@ -115,19 +115,25 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
 
     const calcParams = new PerformanceCalculationParameters({
         mods: mods,
-        accuracy: Accuracy.fromHitCounts({
-            n100: Math.max(0, interaction.options.getInteger("x100") ?? 0),
-            n50: Math.max(0, interaction.options.getInteger("x50") ?? 0),
-            nmiss: Math.max(0, interaction.options.getInteger("misses") ?? 0),
-        }, beatmap.objects),
+        accuracy: Accuracy.fromHitCounts(
+            {
+                n100: Math.max(0, interaction.options.getInteger("x100") ?? 0),
+                n50: Math.max(0, interaction.options.getInteger("x50") ?? 0),
+                nmiss: Math.max(
+                    0,
+                    interaction.options.getInteger("misses") ?? 0,
+                ),
+            },
+            beatmap.objects,
+        ),
         inputAccuracy: interaction.options.getNumber("accuracy") ?? 100,
         combo:
             interaction.options.getInteger("combo") && beatmap.maxCombo !== null
                 ? MathUtils.clamp(
-                    0,
-                    interaction.options.getInteger("combo", true),
-                    beatmap.maxCombo,
-                )
+                      0,
+                      interaction.options.getInteger("combo", true),
+                      beatmap.maxCombo,
+                  )
                 : (beatmap.maxCombo ?? undefined),
         sliderTicksMissed:
             sliderTicksMissed !== null
@@ -201,12 +207,12 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
 
     const osuCalcResult = droidCalcResult
         ? await PPProcessorRESTManager.getPerformanceAttributesForVariant(
-            beatmap.beatmapId,
-            osuVariant!.name,
-            calcParams,
-            false,
-            actingUid,
-        )
+              beatmap.beatmapId,
+              osuVariant!.name,
+              calcParams,
+              false,
+              actingUid,
+          )
         : null;
 
     if (!droidCalcResult || !osuCalcResult) {
@@ -233,8 +239,8 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
             IOsuDifficultyAttributes | IRebalanceOsuDifficultyAttributes
         >,
         droidPerformance as
-        | DroidPerformanceAttributes
-        | RebalanceDroidPerformanceAttributes,
+            | DroidPerformanceAttributes
+            | RebalanceDroidPerformanceAttributes,
         osuPerformance,
         localization.language,
         Buffer.from(droidCalcResult.strainChart),
@@ -243,35 +249,38 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
     let string = "";
 
     if (interaction.options.getBoolean("showdroiddetail")) {
-        string += `${localization.getTranslation("rawDroidSr")}: ${isDroidRebalance
+        string += `${localization.getTranslation("rawDroidSr")}: ${
+            isDroidRebalance
                 ? PPHelper.getRebalanceDroidDifficultyAttributesInfo(
-                    droidDifficulty as CacheableDifficultyAttributes<IRebalanceDroidDifficultyAttributes>,
-                )
+                      droidDifficulty as CacheableDifficultyAttributes<IRebalanceDroidDifficultyAttributes>,
+                  )
                 : PPHelper.getDroidDifficultyAttributesInfo(
-                    droidDifficulty as CacheableDifficultyAttributes<IDroidDifficultyAttributes>,
-                )
-            }`;
-        string += `\n${localization.getTranslation("rawDroidPp")}: ${isDroidRebalance
+                      droidDifficulty as CacheableDifficultyAttributes<IDroidDifficultyAttributes>,
+                  )
+        }`;
+        string += `\n${localization.getTranslation("rawDroidPp")}: ${
+            isDroidRebalance
                 ? PPHelper.getRebalanceDroidPerformanceAttributesInfo(
-                    droidPerformance as RebalanceDroidPerformanceAttributes,
-                )
+                      droidPerformance as RebalanceDroidPerformanceAttributes,
+                  )
                 : PPHelper.getDroidPerformanceAttributesInfo(
-                    droidPerformance as DroidPerformanceAttributes,
-                )
-            }\n`;
+                      droidPerformance as DroidPerformanceAttributes,
+                  )
+        }\n`;
     }
 
     if (interaction.options.getBoolean("showosudetail")) {
-        string += `${localization.getTranslation("rawPcSr")}: ${isOsuRebalance
+        string += `${localization.getTranslation("rawPcSr")}: ${
+            isOsuRebalance
                 ? PPHelper.getRebalanceOsuDifficultyAttributesInfo(
-                    osuDifficulty as CacheableDifficultyAttributes<IRebalanceOsuDifficultyAttributes>,
-                )
+                      osuDifficulty as CacheableDifficultyAttributes<IRebalanceOsuDifficultyAttributes>,
+                  )
                 : PPHelper.getOsuDifficultyAttributesInfo(
-                    osuDifficulty as CacheableDifficultyAttributes<IOsuDifficultyAttributes>,
-                )
-            }\n${localization.getTranslation(
-                "rawPcPp",
-            )}: ${PPHelper.getOsuPerformanceAttributesInfo(osuPerformance)}`;
+                      osuDifficulty as CacheableDifficultyAttributes<IOsuDifficultyAttributes>,
+                  )
+        }\n${localization.getTranslation(
+            "rawPcPp",
+        )}: ${PPHelper.getOsuPerformanceAttributesInfo(osuPerformance)}`;
     }
 
     if (string) {

@@ -534,7 +534,8 @@ export abstract class DroidHelper {
         return (
             ModValidationHelper.keepValidRows(
                 scoreQuery[0] as (
-                    OfficialDatabaseScore | OfficialDatabaseBestScore
+                    | OfficialDatabaseScore
+                    | OfficialDatabaseBestScore
                 )[],
                 `score of uid ${uid.toString()} on ${hash}`,
             ).at(0) ?? null

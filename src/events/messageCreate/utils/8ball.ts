@@ -22,7 +22,7 @@ function getResponseType(message: Message): EightBallResponseType {
 
     function containsWord(words: string[]): boolean {
         return words.some(
-            (w) => message.content.search(new RegExp(w, "i")) !== -1
+            (w) => message.content.search(new RegExp(w, "i")) !== -1,
         );
     }
 
@@ -95,7 +95,7 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
     }
 
     embed.setDescription(
-        `${bold("Q")}: ${message.content}\n${bold("A")}: ${answer}`
+        `${bold("Q")}: ${message.content}\n${bold("A")}: ${answer}`,
     );
 
     message.reply({
@@ -105,7 +105,7 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
     DatabaseManager.aliceDb.collections.askCount.updateOne(
         { discordid: message.author.id },
         { $inc: { count: 1 } },
-        { upsert: true }
+        { upsert: true },
     );
 };
 

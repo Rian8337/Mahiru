@@ -8,6 +8,6 @@ export const run: Event["run"] = async (client, channel: GuildChannel) => {
         __dirname,
         channel.guild,
         channel,
-        channel
+        channel,
     );
 };

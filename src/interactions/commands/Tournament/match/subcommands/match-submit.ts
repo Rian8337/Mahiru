@@ -18,7 +18,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     }
 
     const localization = new MatchLocalization(
-        CommandHelper.getLocale(interaction)
+        CommandHelper.getLocale(interaction),
     );
 
     const id = interaction.options.getString("id");
@@ -26,22 +26,22 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     const match = id
         ? await DatabaseManager.elainaDb.collections.tournamentMatch.getById(id)
         : await DatabaseManager.elainaDb.collections.tournamentMatch.getByChannel(
-            interaction.channelId
-        );
+              interaction.channelId,
+          );
 
     // Need to make cross-compatibility since this command is also called from match-start
     if (!match) {
         interaction.replied
             ? interaction.channel.send({
-                content: MessageCreator.createReject(
-                    localization.getTranslation("matchDoesntExist")
-                ),
-            })
+                  content: MessageCreator.createReject(
+                      localization.getTranslation("matchDoesntExist"),
+                  ),
+              })
             : InteractionHelper.reply(interaction, {
-                content: MessageCreator.createReject(
-                    localization.getTranslation("matchDoesntExist")
-                ),
-            });
+                  content: MessageCreator.createReject(
+                      localization.getTranslation("matchDoesntExist"),
+                  ),
+              });
 
         return;
     }
@@ -50,21 +50,21 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
 
     const pool =
         await DatabaseManager.elainaDb.collections.tournamentMappool.getFromId(
-            poolId
+            poolId,
         );
 
     if (!pool) {
         interaction.replied
             ? interaction.channel!.send({
-                content: MessageCreator.createReject(
-                    localization.getTranslation("mappoolNotFound")
-                ),
-            })
+                  content: MessageCreator.createReject(
+                      localization.getTranslation("mappoolNotFound"),
+                  ),
+              })
             : InteractionHelper.reply(interaction, {
-                content: MessageCreator.createReject(
-                    localization.getTranslation("mappoolNotFound")
-                ),
-            });
+                  content: MessageCreator.createReject(
+                      localization.getTranslation("mappoolNotFound"),
+                  ),
+              });
 
         return;
     }
@@ -78,17 +78,17 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
         if (!player) {
             interaction.replied
                 ? interaction.channel!.send({
-                    content: MessageCreator.createReject(
-                        localization.getTranslation("playerNotFound"),
-                        p[1]
-                    ),
-                })
+                      content: MessageCreator.createReject(
+                          localization.getTranslation("playerNotFound"),
+                          p[1],
+                      ),
+                  })
                 : InteractionHelper.reply(interaction, {
-                    content: MessageCreator.createReject(
-                        localization.getTranslation("playerNotFound"),
-                        p[1]
-                    ),
-                });
+                      content: MessageCreator.createReject(
+                          localization.getTranslation("playerNotFound"),
+                          p[1],
+                      ),
+                  });
 
             return;
         }
@@ -100,21 +100,21 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     const map = match.getLastPlayedBeatmap(
         pool,
         playerList,
-        interaction.options.getString("pick")?.toUpperCase()
+        interaction.options.getString("pick")?.toUpperCase(),
     );
 
     if (!map) {
         interaction.replied
             ? interaction.channel!.send({
-                content: MessageCreator.createReject(
-                    localization.getTranslation("mapNotFound")
-                ),
-            })
+                  content: MessageCreator.createReject(
+                      localization.getTranslation("mapNotFound"),
+                  ),
+              })
             : InteractionHelper.reply(interaction, {
-                content: MessageCreator.createReject(
-                    localization.getTranslation("mapNotFound")
-                ),
-            });
+                  content: MessageCreator.createReject(
+                      localization.getTranslation("mapNotFound"),
+                  ),
+              });
 
         return;
     }
@@ -124,19 +124,19 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
 
     for (let i = 0; i < playerList.length; ++i) {
         (i % 2 ? team2ScoreList : team1ScoreList).push(
-            playerList[i].recentPlays[0]
+            playerList[i].recentPlays[0],
         );
     }
 
     const team1ScoreStatus = match.verifyTeamScore(
         team1ScoreList,
         map,
-        localization.language
+        localization.language,
     );
     const team2ScoreStatus = match.verifyTeamScore(
         team2ScoreList,
         map,
-        localization.language
+        localization.language,
     );
 
     const scoreV2List: number[] = [];
@@ -155,7 +155,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
             score,
             map,
             teamScoreStatus.success,
-            localization.language
+            localization.language,
         );
 
         if (verificationResult.success && teamScoreStatus.success) {
@@ -164,7 +164,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
                 score.score,
                 score.accuracy.value,
                 score.accuracy.nmiss,
-                score.mods
+                score.mods,
             );
 
             scoreV2List.push(scorev2);
@@ -172,18 +172,19 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
             scoreV2List.push(0);
         }
 
-        const scoreString = `${match.player[i][0]} - (${[...score.mods.values()].map((v) => v.name).join(", ") || "NoMod"
-            }): ${bold(
-                scoreV2List.at(-1)!.toString()
-            )} - ${EmoteManager.getRankEmote(score.rank)} - ${(
-                score.accuracy.value * 100
-            ).toFixed(2)}% - ${score.accuracy.nmiss} ${Symbols.missIcon}\n`;
+        const scoreString = `${match.player[i][0]} - (${
+            [...score.mods.values()].map((v) => v.name).join(", ") || "NoMod"
+        }): ${bold(
+            scoreV2List.at(-1)!.toString(),
+        )} - ${EmoteManager.getRankEmote(score.rank)} - ${(
+            score.accuracy.value * 100
+        ).toFixed(2)}% - ${score.accuracy.nmiss} ${Symbols.missIcon}\n`;
         const failString = `${match.player[i][0]} - (N/A): ${bold(
-            "0"
+            "0",
         )} - ${bold(
             !teamScoreStatus.success
                 ? teamScoreStatus.reason!
-                : verificationResult.reason!
+                : verificationResult.reason!,
         )}\n`;
 
         if (i % 2 === 0) {
@@ -218,8 +219,8 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
             ? match.team[0][0]
             : match.team[1][0],
         Math.abs(team1OverallScore - team2OverallScore).toLocaleString(
-            LocaleHelper.convertToBCP47(localization.language)
-        )
+            LocaleHelper.convertToBCP47(localization.language),
+        ),
     );
     let embedColor = 0;
 
@@ -251,13 +252,13 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
             {
                 name: "=================================",
                 value: bold(description),
-            }
+            },
         );
 
     if (!interaction.replied) {
         await InteractionHelper.reply(interaction, {
             content: MessageCreator.createAccept(
-                localization.getTranslation("matchDataInProcess")
+                localization.getTranslation("matchDataInProcess"),
             ),
         });
     }
@@ -279,14 +280,14 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
         return interaction.channel!.send({
             content: MessageCreator.createReject(
                 localization.getTranslation("submitMatchFailed"),
-                finalResult.reason!
+                finalResult.reason!,
             ),
         });
     }
 
     interaction.channel!.send({
         content: MessageCreator.createAccept(
-            localization.getTranslation("submitMatchSuccessful")
+            localization.getTranslation("submitMatchSuccessful"),
         ),
         embeds: [resultEmbed, summaryEmbed],
     });

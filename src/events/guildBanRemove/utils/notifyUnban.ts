@@ -22,7 +22,7 @@ export const run: EventUtil["run"] = async (_, guildBan: GuildBan) => {
     }
 
     const guildConfig = CacheManager.guildPunishmentConfigs.get(
-        guildBan.guild.id
+        guildBan.guild.id,
     );
 
     if (!guildConfig) {

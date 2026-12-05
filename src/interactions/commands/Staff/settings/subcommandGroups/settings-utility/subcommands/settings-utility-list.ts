@@ -10,14 +10,14 @@ import { bold } from "discord.js";
 
 export const run: SlashSubcommand<true>["run"] = async (
     client,
-    interaction
+    interaction,
 ) => {
     if (!interaction.inCachedGuild()) {
         return;
     }
 
     const localization = new SettingsLocalization(
-        CommandHelper.getLocale(interaction)
+        CommandHelper.getLocale(interaction),
     );
 
     const embed = EmbedCreator.createNormalEmbed({
@@ -29,9 +29,9 @@ export const run: SlashSubcommand<true>["run"] = async (
         embed.setDescription(
             bold(
                 `${localization.getTranslation(
-                    "eventName"
-                )}: \`${client.eventUtilities.keyAt(page - 1)}\``
-            )
+                    "eventName",
+                )}: \`${client.eventUtilities.keyAt(page - 1)}\``,
+            ),
         );
 
         for (const [utilName, utility] of client.eventUtilities.at(page - 1)!) {
@@ -40,12 +40,12 @@ export const run: SlashSubcommand<true>["run"] = async (
                 value:
                     `${utility.config.description}\n` +
                     `${bold(
-                        localization.getTranslation("requiredPermissions")
+                        localization.getTranslation("requiredPermissions"),
                     )}: ${PermissionHelper.getPermissionString(
-                        utility.config.togglePermissions
+                        utility.config.togglePermissions,
                     )}\n` +
                     `${bold(
-                        localization.getTranslation("toggleableScope")
+                        localization.getTranslation("toggleableScope"),
                     )}: ${utility.config.toggleScope
                         .map((v) => StringHelper.capitalizeString(v, true))
                         .join(", ")}`,
@@ -60,6 +60,6 @@ export const run: SlashSubcommand<true>["run"] = async (
         1,
         client.eventUtilities.size,
         180,
-        onPageChange
+        onPageChange,
     );
 };

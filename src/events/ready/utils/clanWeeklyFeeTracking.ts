@@ -60,9 +60,10 @@ export const run: EventUtil["run"] = async (client) => {
                             break;
                         }
 
-                        const guildMember: GuildMember | null = await guild.members
-                            .fetch(member.id)
-                            .catch(() => null);
+                        const guildMember: GuildMember | null =
+                            await guild.members
+                                .fetch(member.id)
+                                .catch(() => null);
 
                         const language: Language =
                             CommandHelper.getUserPreferredLocale(member.id);
@@ -103,14 +104,18 @@ export const run: EventUtil["run"] = async (client) => {
                         }
 
                         const randomUpkeepDistribution: number =
-                            ArrayHelper.getRandomArrayElement(upkeepDistribution);
+                            ArrayHelper.getRandomArrayElement(
+                                upkeepDistribution,
+                            );
 
                         const upkeep: number =
                             clan.calculateUpkeep(member.id) +
                             randomUpkeepDistribution;
 
                         upkeepDistribution.splice(
-                            upkeepDistribution.indexOf(randomUpkeepDistribution),
+                            upkeepDistribution.indexOf(
+                                randomUpkeepDistribution,
+                            ),
                             1,
                         );
 
@@ -140,9 +145,11 @@ export const run: EventUtil["run"] = async (client) => {
                             // If the penalized member is the leader, kick a random member.
                             let userToKick: Snowflake = member.id;
                             let kickedGuildMember: GuildMember | undefined =
-                                await guild.members.fetch(userToKick).catch(() => {
-                                    return undefined;
-                                });
+                                await guild.members
+                                    .fetch(userToKick)
+                                    .catch(() => {
+                                        return undefined;
+                                    });
 
                             while (
                                 clan.leader === userToKick &&
@@ -183,7 +190,10 @@ export const run: EventUtil["run"] = async (client) => {
                         }
 
                         // Pay for upkeep
-                        await memberPlayerInfo.incrementCoins(-upkeep, language);
+                        await memberPlayerInfo.incrementCoins(
+                            -upkeep,
+                            language,
+                        );
                     } catch (e) {
                         // Leave the member as is. A failed lookup does not mean that the player does not exist.
                         consola.error(

@@ -79,7 +79,7 @@ export class Bindable<T> {
     protected setDisabled(
         value: boolean,
         bypassChecks?: boolean,
-        source?: Bindable<T>
+        source?: Bindable<T>,
     ): void {
         if (!bypassChecks) {
             this.throwIfLeased();
@@ -134,14 +134,14 @@ export class Bindable<T> {
         previousValue: T,
         value: T,
         bypassChecks?: boolean,
-        source?: Bindable<T>
+        source?: Bindable<T>,
     ): void {
         this._value = value;
         this.triggerValueChange(
             previousValue,
             source ?? this,
             true,
-            bypassChecks
+            bypassChecks,
         );
     }
 
@@ -160,7 +160,7 @@ export class Bindable<T> {
         // If the leased bindable decides to disable exclusive access (by disabling this bindable), anything will be able to overwrite the value.
         if (this.disabled) {
             throw new Error(
-                "Can not set default value as bindable is disabled."
+                "Can not set default value as bindable is disabled.",
             );
         }
 
@@ -175,14 +175,14 @@ export class Bindable<T> {
         previousValue: T,
         value: T,
         bypassChecks?: boolean,
-        source?: Bindable<T>
+        source?: Bindable<T>,
     ): void {
         this._defaultValue = value;
         this.triggerDefaultChange(
             previousValue,
             source ?? this,
             true,
-            bypassChecks
+            bypassChecks,
         );
     }
 
@@ -244,7 +244,7 @@ export class Bindable<T> {
      */
     bindValueChanged(
         onChange: ValueChangedEvent<T>,
-        runOnceImmediately?: boolean
+        runOnceImmediately?: boolean,
     ): void {
         this._valueChanged.push(onChange);
 
@@ -270,7 +270,7 @@ export class Bindable<T> {
      */
     bindDisabledChanged(
         onChange: ValueChangedEvent<boolean>,
-        runOnceImmediately?: boolean
+        runOnceImmediately?: boolean,
     ): void {
         this._disabledChanged.push(onChange);
 
@@ -296,7 +296,7 @@ export class Bindable<T> {
      */
     bindDefaultChanged(
         onChange: ValueChangedEvent<T>,
-        runOnceImmediately?: boolean
+        runOnceImmediately?: boolean,
     ): void {
         this._defaultChanged.push(onChange);
 
@@ -316,7 +316,7 @@ export class Bindable<T> {
 
     protected removeEvent<C>(
         event: ValueChangedEvent<C>,
-        events: ValueChangedEvent<C>[]
+        events: ValueChangedEvent<C>[],
     ): void {
         const index: number = events.indexOf(event);
 
@@ -347,7 +347,7 @@ export class Bindable<T> {
         previousValue: T,
         source: Bindable<T>,
         propagateToBindings: boolean = true,
-        bypassChecks?: boolean
+        bypassChecks?: boolean,
     ): void {
         // Check a bound bindable hasn't changed the value again (it will fire its own event)
         const beforePropagation: T = this._value;
@@ -377,7 +377,7 @@ export class Bindable<T> {
         previousValue: T,
         source: Bindable<T>,
         propagateToBindings: boolean = true,
-        bypassChecks: boolean = false
+        bypassChecks: boolean = false,
     ): void {
         // Check a bound bindable hasn't changed the value again (it will fire its own event)
         const beforePropagation: T = this._defaultValue;
@@ -396,7 +396,7 @@ export class Bindable<T> {
                     previousValue,
                     this._defaultValue,
                     bypassChecks,
-                    this
+                    this,
                 );
             }
         }
@@ -412,7 +412,7 @@ export class Bindable<T> {
         previousValue: boolean,
         source: Bindable<T>,
         propagateToBindings: boolean = true,
-        bypassChecks?: boolean
+        bypassChecks?: boolean,
     ): void {
         // Check a bound bindable hasn't changed the value again (it will fire its own event)
         const beforePropagation: boolean = this._disabled;
@@ -540,13 +540,13 @@ export class Bindable<T> {
     beginLease(revertValueOnReturn: boolean): LeasedBindable<T> {
         if (this.checkForLease(this)) {
             throw new Error(
-                "Attempted to lease a bindable that is already in a leased state."
+                "Attempted to lease a bindable that is already in a leased state.",
             );
         }
 
         return (this.leasedBindable = new LeasedBindable(
             this,
-            revertValueOnReturn
+            revertValueOnReturn,
         ));
     }
 
@@ -588,7 +588,7 @@ export class Bindable<T> {
 
         if (returnedBindable !== this.leasedBindable) {
             throw new Error(
-                "Attempted to end a lease, but returned a different bindable to the one used to start the lease."
+                "Attempted to end a lease, but returned a different bindable to the one used to start the lease.",
             );
         }
 
@@ -598,7 +598,7 @@ export class Bindable<T> {
     private throwIfLeased(): void {
         if (this.isLeased) {
             throw new Error(
-                "Cannot perform this operation on a bindable that is currently in a leased state."
+                "Cannot perform this operation on a bindable that is currently in a leased state.",
             );
         }
     }
@@ -721,7 +721,7 @@ class LeasedBindable<T> extends Bindable<T> {
     protected override createInstance(): LeasedBindable<T> {
         if (!this.source) {
             throw new Error(
-                "Attempting to create a leased bindable instance without a bindable source."
+                "Attempting to create a leased bindable instance without a bindable source.",
             );
         }
 
@@ -731,7 +731,7 @@ class LeasedBindable<T> extends Bindable<T> {
     private checkValid(): void {
         if (this.source && this.hasBeenReturned) {
             throw new Error(
-                "Cannot perform operations on a leased bindable that has been returned."
+                "Cannot perform operations on a leased bindable that has been returned.",
             );
         }
     }

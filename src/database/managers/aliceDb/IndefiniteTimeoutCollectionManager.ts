@@ -13,7 +13,7 @@ export class IndefiniteTimeoutCollectionManager extends DatabaseCollectionManage
     IndefiniteTimeout
 > {
     protected override readonly utilityInstance: new (
-        data: DatabaseIndefiniteTimeout
+        data: DatabaseIndefiniteTimeout,
     ) => IndefiniteTimeout = IndefiniteTimeout;
 
     override get defaultDocument(): DatabaseIndefiniteTimeout {

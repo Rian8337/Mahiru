@@ -42,12 +42,12 @@ export abstract class TimeoutManager extends PunishmentManager {
         reason: string,
         duration: number,
         language: Language = "en",
-        channelId: Snowflake = interaction.channelId!
+        channelId: Snowflake = interaction.channelId!,
     ): Promise<OperationResult> {
         const localization = this.getLocalization(language);
 
         const guildConfig = CacheManager.guildPunishmentConfigs.get(
-            interaction.guildId
+            interaction.guildId,
         );
 
         const punishmentManagerLocalization =
@@ -57,29 +57,29 @@ export abstract class TimeoutManager extends PunishmentManager {
             return this.createOperationResult(
                 false,
                 punishmentManagerLocalization.getTranslation(
-                    this.logChannelNotFoundReject
-                )
+                    this.logChannelNotFoundReject,
+                ),
             );
         }
 
         if (this.isUserTimeouted(member)) {
             return this.createOperationResult(
                 false,
-                localization.getTranslation("userAlreadyTimeouted")
+                localization.getTranslation("userAlreadyTimeouted"),
             );
         }
 
         if (this.userIsImmune(member)) {
             return this.createOperationResult(
                 false,
-                localization.getTranslation("userImmuneToTimeout")
+                localization.getTranslation("userImmuneToTimeout"),
             );
         }
 
         if (isNaN(duration)) {
             return this.createOperationResult(
                 false,
-                localization.getTranslation("invalidTimeoutDuration")
+                localization.getTranslation("invalidTimeoutDuration"),
             );
         }
 
@@ -89,7 +89,7 @@ export abstract class TimeoutManager extends PunishmentManager {
         ) {
             return this.createOperationResult(
                 false,
-                localization.getTranslation("timeoutDurationOutOfRange")
+                localization.getTranslation("timeoutDurationOutOfRange"),
             );
         }
 
@@ -100,15 +100,15 @@ export abstract class TimeoutManager extends PunishmentManager {
                     localization.getTranslation("notEnoughPermissionToTimeout"),
                     Number.isFinite(duration)
                         ? DateTimeFormatHelper.secondsToDHMS(duration, language)
-                        : "indefinitely"
-                )
+                        : "indefinitely",
+                ),
             );
         }
 
         if (reason.length > 1500) {
             return this.createOperationResult(
                 false,
-                localization.getTranslation("timeoutReasonTooLong")
+                localization.getTranslation("timeoutReasonTooLong"),
             );
         }
 
@@ -118,8 +118,8 @@ export abstract class TimeoutManager extends PunishmentManager {
             return this.createOperationResult(
                 false,
                 punishmentManagerLocalization.getTranslation(
-                    this.logChannelNotValidReject
-                )
+                    this.logChannelNotValidReject,
+                ),
             );
         }
 
@@ -129,7 +129,7 @@ export abstract class TimeoutManager extends PunishmentManager {
             if (!guildConfig.permanentTimeoutRole) {
                 return this.createOperationResult(
                     false,
-                    localization.getTranslation("permanentTimeoutRoleNotFound")
+                    localization.getTranslation("permanentTimeoutRoleNotFound"),
                 );
             }
 
@@ -148,7 +148,7 @@ export abstract class TimeoutManager extends PunishmentManager {
                 text: `${logLocalization.getTranslation("userId")}: ${
                     member.id
                 } | ${logLocalization.getTranslation(
-                    "channelId"
+                    "channelId",
                 )}: ${channelId}`,
             })
             .setTimestamp(new Date())
@@ -156,23 +156,23 @@ export abstract class TimeoutManager extends PunishmentManager {
                 `${bold(
                     `${member} ${StringHelper.formatString(
                         logLocalization.getTranslation("inChannel"),
-                        channelMention(channelId)
+                        channelMention(channelId),
                     )}: ${
                         Number.isFinite(duration)
                             ? DateTimeFormatHelper.secondsToDHMS(
                                   duration,
-                                  language
+                                  language,
                               )
                             : "Indefinite"
-                    }`
+                    }`,
                 )}\n\n` +
                     `=========================\n\n` +
                     `${bold(logLocalization.getTranslation("reason"))}:\n` +
-                    reason
+                    reason,
             );
 
         const userLocalization = this.getLocalization(
-            CommandHelper.getUserPreferredLocale(member.id)
+            CommandHelper.getUserPreferredLocale(member.id),
         );
 
         const userTimeoutEmbed = new EmbedBuilder()
@@ -185,7 +185,7 @@ export abstract class TimeoutManager extends PunishmentManager {
                 text: `${userLocalization.getTranslation("userId")}: ${
                     member.id
                 } | ${userLocalization.getTranslation(
-                    "channelId"
+                    "channelId",
                 )}: ${channelId}`,
             })
             .setTimestamp(new Date())
@@ -193,26 +193,26 @@ export abstract class TimeoutManager extends PunishmentManager {
                 `${bold(
                     `${member} ${StringHelper.formatString(
                         userLocalization.getTranslation("inChannel"),
-                        channelMention(channelId)
+                        channelMention(channelId),
                     )}: ${
                         Number.isFinite(duration)
                             ? DateTimeFormatHelper.secondsToDHMS(
                                   duration,
-                                  userLocalization.language
+                                  userLocalization.language,
                               )
                             : "Indefinite"
-                    }`
+                    }`,
                 )}\n\n` +
                     `=========================\n\n` +
                     `${bold(userLocalization.getTranslation("reason"))}:\n` +
-                    reason
+                    reason,
             );
 
         try {
             await this.notifyMember(
                 member,
                 userLocalization.getTranslation("timeoutUserNotification"),
-                userTimeoutEmbed
+                userTimeoutEmbed,
             );
         } catch {
             // Ignore member notify failing.
@@ -227,7 +227,7 @@ export abstract class TimeoutManager extends PunishmentManager {
             await LoungeLockManager.lock(
                 member.id,
                 "Timeouted for 6 hours or longer",
-                30 * 24 * 3600
+                30 * 24 * 3600,
             );
         }
 
@@ -247,12 +247,12 @@ export abstract class TimeoutManager extends PunishmentManager {
         member: GuildMember,
         interaction: RepliableInteraction<"cached">,
         reason: string,
-        language: Language = "en"
+        language: Language = "en",
     ): Promise<OperationResult> {
         const localization = this.getLocalization(language);
 
         const guildConfig = CacheManager.guildPunishmentConfigs.get(
-            member.guild.id
+            member.guild.id,
         );
 
         const punishmentManagerLocalization =
@@ -262,22 +262,22 @@ export abstract class TimeoutManager extends PunishmentManager {
             return this.createOperationResult(
                 false,
                 punishmentManagerLocalization.getTranslation(
-                    this.logChannelNotFoundReject
-                )
+                    this.logChannelNotFoundReject,
+                ),
             );
         }
 
         if (!this.isUserTimeouted(member)) {
             return this.createOperationResult(
                 false,
-                localization.getTranslation("userNotTimeouted")
+                localization.getTranslation("userNotTimeouted"),
             );
         }
 
         if (reason.length > 1500) {
             return this.createOperationResult(
                 false,
-                localization.getTranslation("untimeoutReasonTooLong")
+                localization.getTranslation("untimeoutReasonTooLong"),
             );
         }
 
@@ -287,8 +287,8 @@ export abstract class TimeoutManager extends PunishmentManager {
             return this.createOperationResult(
                 false,
                 punishmentManagerLocalization.getTranslation(
-                    this.logChannelNotValidReject
-                )
+                    this.logChannelNotValidReject,
+                ),
             );
         }
 
@@ -298,7 +298,7 @@ export abstract class TimeoutManager extends PunishmentManager {
             if (!guildConfig.permanentTimeoutRole) {
                 return this.createOperationResult(
                     false,
-                    localization.getTranslation("permanentTimeoutRoleNotFound")
+                    localization.getTranslation("permanentTimeoutRoleNotFound"),
                 );
             }
 
@@ -325,16 +325,16 @@ export abstract class TimeoutManager extends PunishmentManager {
                 `${bold(
                     `${member} ${StringHelper.formatString(
                         logLocalization.getTranslation("inChannel"),
-                        interaction.channel!.toString()
-                    )}`
+                        interaction.channel!.toString(),
+                    )}`,
                 )}\n\n` +
                     `=========================\n\n` +
                     `${bold(logLocalization.getTranslation("reason"))}:\n` +
-                    reason
+                    reason,
             );
 
         const userLocalization = this.getLocalization(
-            CommandHelper.getUserPreferredLocale(member.id)
+            CommandHelper.getUserPreferredLocale(member.id),
         );
 
         const userUntimeoutEmbed = new EmbedBuilder()
@@ -355,12 +355,12 @@ export abstract class TimeoutManager extends PunishmentManager {
                 `${bold(
                     `${member} ${StringHelper.formatString(
                         userLocalization.getTranslation("inChannel"),
-                        interaction.channel!.toString()
-                    )}`
+                        interaction.channel!.toString(),
+                    )}`,
                 )}\n\n` +
                     `=========================\n\n` +
                     `${bold(userLocalization.getTranslation("reason"))}:\n` +
-                    reason
+                    reason,
             );
 
         await logChannel.send({ embeds: [untimeoutEmbed] });
@@ -369,7 +369,7 @@ export abstract class TimeoutManager extends PunishmentManager {
             await this.notifyMember(
                 member,
                 userLocalization.getTranslation("untimeoutUserNotification"),
-                userUntimeoutEmbed
+                userUntimeoutEmbed,
             );
         } catch {
             // Ignore member notify failing.
@@ -393,7 +393,7 @@ export abstract class TimeoutManager extends PunishmentManager {
         }
 
         const guildConfig = CacheManager.guildPunishmentConfigs.get(
-            member.guild.id
+            member.guild.id,
         );
 
         if (guildConfig?.permanentTimeoutRole) {
@@ -413,7 +413,7 @@ export abstract class TimeoutManager extends PunishmentManager {
     private static async notifyMember(
         member: GuildMember,
         content: string,
-        embed: EmbedBuilder
+        embed: EmbedBuilder,
     ): Promise<void> {
         await member.send({
             content: MessageCreator.createWarn(content),
@@ -427,7 +427,7 @@ export abstract class TimeoutManager extends PunishmentManager {
      * @param language The language to localize.
      */
     private static getLocalization(
-        language: Language
+        language: Language,
     ): TimeoutManagerLocalization {
         return new TimeoutManagerLocalization(language);
     }

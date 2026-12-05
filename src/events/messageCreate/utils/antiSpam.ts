@@ -36,7 +36,7 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
     }
 
     const guildConfig = CacheManager.guildPunishmentConfigs.get(
-        message.guildId
+        message.guildId,
     );
 
     if (!guildConfig) {
@@ -49,7 +49,7 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
 
     if (
         guildConfig.immuneTimeoutRoles.some((roleId) =>
-            member.roles.cache.has(roleId)
+            member.roles.cache.has(roleId),
         )
     ) {
         return;
@@ -86,7 +86,9 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
     }
 
     // More than 4 messages - consider as spam.
-    const reportChannel = await message.guild.channels.fetch(Constants.reportChannel);
+    const reportChannel = await message.guild.channels.fetch(
+        Constants.reportChannel,
+    );
 
     if (!reportChannel?.isTextBased()) {
         return;
@@ -108,11 +110,12 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
 
     const localization = new AntiSpamLocalization("en");
     const userLocalization = new AntiSpamLocalization(
-        CommandHelper.getLocale(member.id)
+        CommandHelper.getLocale(member.id),
     );
 
-    const messages = Array.from(messageInformation.messages.values())
-        .sort((a, b) => a.createdTimestamp - b.createdTimestamp);
+    const messages = Array.from(messageInformation.messages.values()).sort(
+        (a, b) => a.createdTimestamp - b.createdTimestamp,
+    );
 
     const reportEmbed = new EmbedBuilder()
         .setTitle(localization.getTranslation("spamDetected"))
@@ -135,13 +138,15 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
 
                         if (i > 0) {
                             const prevMessage = messages[i - 1];
-                            const diff = m.createdTimestamp - prevMessage.createdTimestamp;
+                            const diff =
+                                m.createdTimestamp -
+                                prevMessage.createdTimestamp;
                             str += ` (Δ ${DateTimeFormatHelper.secondsToDHMS(diff / 1000, localization.language)})`;
                         }
 
                         return str;
                     })
-                    .join("\n")
+                    .join("\n"),
             },
         );
 
@@ -156,12 +161,12 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
             `${bold(
                 `${member.toString()}: ${DateTimeFormatHelper.secondsToDHMS(
                     timeoutDuration / 1000,
-                    userLocalization.language
-                )}`
+                    userLocalization.language,
+                )}`,
             )}\n\n` +
                 `=========================\n\n` +
                 `${bold(userLocalization.getTranslation("reason"))}:\n` +
-                timeoutReason
+                timeoutReason,
         );
 
     await member
@@ -170,9 +175,9 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
                 userLocalization.getTranslation("timeoutUserNotification"),
                 DateTimeFormatHelper.secondsToDHMS(
                     timeoutDuration / 1000,
-                    userLocalization.language
+                    userLocalization.language,
                 ),
-                timeoutReason
+                timeoutReason,
             ),
             embeds: [userTimeoutEmbed],
         })

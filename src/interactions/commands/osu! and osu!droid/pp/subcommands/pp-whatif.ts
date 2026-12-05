@@ -38,8 +38,9 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     await InteractionHelper.deferReply(interaction);
 
     let player:
-        Pick<OfficialDatabaseUser, "id" | "username" | "pp"> | Player | null =
-        null;
+        | Pick<OfficialDatabaseUser, "id" | "username" | "pp">
+        | Player
+        | null = null;
 
     switch (true) {
         case !!uid:

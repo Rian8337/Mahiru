@@ -17,7 +17,7 @@ export abstract class NumberHelper extends MathUtils {
         num: number,
         min: number,
         max: number,
-        inclusive?: boolean
+        inclusive?: boolean,
     ): boolean {
         if (inclusive) {
             return num >= min && num <= max;
