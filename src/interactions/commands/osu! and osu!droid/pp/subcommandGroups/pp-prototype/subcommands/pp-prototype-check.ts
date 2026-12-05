@@ -16,7 +16,7 @@ import { ModValidationHelper } from "@utils/helpers/ModValidationHelper";
 import { StringHelper } from "@utils/helpers/StringHelper";
 import { ProfileManager } from "@utils/managers/ProfileManager";
 import { bold, GuildMember, hyperlink, inlineCode, time } from "discord.js";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { PPVariantManager } from "@utils/managers/PPVariantManager";
 import { DefaultPPVariants } from "@utils/pp/DefaultPPVariants";
 import { checkVariant, variantRejectionKey } from "@utils/pp/variantChoice";

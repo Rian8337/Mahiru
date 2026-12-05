@@ -1,5 +1,5 @@
 import { DroidAPIRequestBuilder, RequestResponse } from "@rian8337/osu-base";
-import { consola } from "consola";
+import consola from "consola";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IllegalMap } from "./IllegalMap";
 

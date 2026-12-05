@@ -1,9 +1,9 @@
 import { Channel, Collection, Guild, GuildChannel } from "discord.js";
 import { Bot } from "@core/Bot";
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
-import { DisabledEventUtil } from "structures/moderation/DisabledEventUtil";
+import { DisabledEventUtil } from "@structures/moderation/DisabledEventUtil";
 import { Config } from "@core/Config";
-import { consola } from "consola";
+import consola from "consola";
 
 /**
  * A helper class for events.

@@ -1,4 +1,4 @@
-import { DatabaseProfileBackground } from "structures/database/aliceDb/DatabaseProfileBackground";
+import { DatabaseProfileBackground } from "@structures/database/aliceDb/DatabaseProfileBackground";
 
 /**
  * Partial profile background object used for

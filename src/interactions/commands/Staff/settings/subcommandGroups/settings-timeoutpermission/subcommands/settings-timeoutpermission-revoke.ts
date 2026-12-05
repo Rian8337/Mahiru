@@ -1,4 +1,4 @@
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { SettingsLocalization } from "@localization/interactions/commands/Staff/settings/SettingsLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";

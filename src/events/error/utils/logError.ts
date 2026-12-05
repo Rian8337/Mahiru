@@ -1,6 +1,6 @@
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { AttachmentBuilder, TextChannel } from "discord.js";
-import { consola } from "consola";
+import consola from "consola";
 import { Config } from "@core/Config";
 
 export const run: EventUtil["run"] = async (client, error: Error) => {

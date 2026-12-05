@@ -1,7 +1,7 @@
 import { NameChange } from "@database/utils/aliceDb/NameChange";
-import { DatabaseNameChange } from "structures/database/aliceDb/DatabaseNameChange";
+import { DatabaseNameChange } from "@structures/database/aliceDb/DatabaseNameChange";
 import { DatabaseCollectionManager } from "../DatabaseCollectionManager";
-import { OperationResult } from "structures/core/OperationResult";
+import { OperationResult } from "@structures/core/OperationResult";
 import { FindOptions } from "mongodb";
 
 /**

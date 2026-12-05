@@ -1,7 +1,7 @@
 import {
     ChannelCooldownKey,
     GlobalCooldownKey,
-} from "structures/core/CooldownKey";
+} from "@structures/core/CooldownKey";
 import { LimitedCapacityCollection } from "@utils/LimitedCapacityCollection";
 import { Collection, Snowflake } from "discord.js";
 import { MapInfo } from "@rian8337/osu-base";

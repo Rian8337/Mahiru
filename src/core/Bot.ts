@@ -8,20 +8,20 @@ import {
     Partials,
     Snowflake,
 } from "discord.js";
-import { consola } from "consola";
-import { SlashCommand } from "structures/core/SlashCommand";
-import { Event } from "structures/core/Event";
+import consola from "consola";
+import { SlashCommand } from "@structures/core/SlashCommand";
+import { Event } from "@structures/core/Event";
 import { LoungeLockManager } from "@utils/managers/LoungeLockManager";
 import { ProfileManager } from "@utils/managers/ProfileManager";
 import { DatabaseManager } from "@database/DatabaseManager";
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { StringHelper } from "@utils/helpers/StringHelper";
 import { Manager } from "@utils/base/Manager";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
-import { ModalCommand } from "structures/core/ModalCommand";
-import { BotInteractions } from "structures/core/BotInteractions";
-import { ContextMenuCommand } from "structures/core/ContextMenuCommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
+import { ModalCommand } from "@structures/core/ModalCommand";
+import { BotInteractions } from "@structures/core/BotInteractions";
+import { ContextMenuCommand } from "@structures/core/ContextMenuCommand";
 import { Config } from "./Config";
 import { AutocompleteHandler } from "@structures/core/AutocompleteHandler";
 import { AutocompleteSubhandler } from "@structures/core/AutocompleteSubhandler";

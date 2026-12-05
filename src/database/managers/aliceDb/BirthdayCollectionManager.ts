@@ -1,7 +1,7 @@
 import { DatabaseCollectionManager } from "@database/managers/DatabaseCollectionManager";
 import { Birthday } from "@database/utils/aliceDb/Birthday";
-import { DatabaseBirthday } from "structures/database/aliceDb/DatabaseBirthday";
-import { OperationResult } from "structures/core/OperationResult";
+import { DatabaseBirthday } from "@structures/database/aliceDb/DatabaseBirthday";
+import { OperationResult } from "@structures/core/OperationResult";
 import { NumberHelper } from "@utils/helpers/NumberHelper";
 import { Snowflake } from "discord.js";
 import { BirthdayCollectionManagerLocalization } from "@localization/database/managers/aliceDb/BirthdayCollectionManager/BirthdayCollectionManagerLocalization";

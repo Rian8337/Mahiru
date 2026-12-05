@@ -6,7 +6,7 @@ import { DateTimeFormatHelper } from "@utils/helpers/DateTimeFormatHelper";
 import { CacheManager } from "@utils/managers/CacheManager";
 import { LoungeLockManager } from "@utils/managers/LoungeLockManager";
 import { AuditLogEvent, bold, EmbedBuilder, GuildMember } from "discord.js";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 
 export const run: EventUtil["run"] = async (
     client,

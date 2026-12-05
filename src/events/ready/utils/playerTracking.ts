@@ -1,6 +1,6 @@
 import { Config } from "@core/Config";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
@@ -9,7 +9,7 @@ import { Player } from "@rian8337/osu-droid-utilities";
 import { ScoreHelper } from "@utils/helpers/ScoreHelper";
 import { DroidHelper } from "@utils/helpers/DroidHelper";
 import { ProfileManager } from "@utils/managers/ProfileManager";
-import { consola } from "consola";
+import consola from "consola";
 
 export const run: EventUtil["run"] = async (client) => {
     const channel = <TextChannel>(

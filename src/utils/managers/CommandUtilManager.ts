@@ -1,8 +1,8 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { GuildSettingsCollectionManager } from "@database/managers/aliceDb/GuildSettingsCollectionManager";
-import { OperationResult } from "structures/core/OperationResult";
-import { DisabledCommand } from "structures/moderation/DisabledCommand";
-import { DisabledEventUtil } from "structures/moderation/DisabledEventUtil";
+import { OperationResult } from "@structures/core/OperationResult";
+import { DisabledCommand } from "@structures/moderation/DisabledCommand";
+import { DisabledEventUtil } from "@structures/moderation/DisabledEventUtil";
 import { Language } from "@localization/base/Language";
 import { CommandUtilManagerLocalization } from "@localization/utils/managers/CommandUtilManager/CommandUtilManagerLocalization";
 import { Manager } from "@utils/base/Manager";

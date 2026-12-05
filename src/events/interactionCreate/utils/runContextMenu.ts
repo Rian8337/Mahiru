@@ -1,13 +1,13 @@
 import { Config } from "@core/Config";
-import { ContextMenuCommand } from "structures/core/ContextMenuCommand";
-import { EventUtil } from "structures/core/EventUtil";
+import { ContextMenuCommand } from "@structures/core/ContextMenuCommand";
+import { EventUtil } from "@structures/core/EventUtil";
 import { RunContextMenuLocalization } from "@localization/events/interactionCreate/runContextMenu/RunContextMenuLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 import { StringHelper } from "@utils/helpers/StringHelper";
 import { BaseInteraction } from "discord.js";
-import { consola } from "consola";
+import consola from "consola";
 import { GlobalCooldownKey } from "@structures/core/CooldownKey";
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
 

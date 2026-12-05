@@ -1,4 +1,4 @@
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { ClanLocalization } from "@localization/interactions/commands/osu! and osu!droid/clan/ClanLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";

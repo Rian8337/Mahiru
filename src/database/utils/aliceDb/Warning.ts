@@ -1,5 +1,5 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { DatabaseWarning } from "structures/database/aliceDb/DatabaseWarning";
+import { DatabaseWarning } from "@structures/database/aliceDb/DatabaseWarning";
 import { Manager } from "@utils/base/Manager";
 import { Snowflake } from "discord.js";
 import { ObjectId } from "mongodb";

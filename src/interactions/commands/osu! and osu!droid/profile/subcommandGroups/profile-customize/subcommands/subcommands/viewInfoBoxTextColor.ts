@@ -1,6 +1,6 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { PlayerInfo } from "@database/utils/aliceDb/PlayerInfo";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { ProfileLocalization } from "@localization/interactions/commands/osu! and osu!droid/profile/ProfileLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";

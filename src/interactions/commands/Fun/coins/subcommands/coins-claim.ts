@@ -1,9 +1,9 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { Constants } from "@core/Constants";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { PlayerInfo } from "@database/utils/aliceDb/PlayerInfo";
-import { OperationResult } from "structures/core/OperationResult";
+import { OperationResult } from "@structures/core/OperationResult";
 import { UserBind } from "@database/utils/elainaDb/UserBind";
 import { CoinsLocalization } from "@localization/interactions/commands/Fun/coins/CoinsLocalization";
 import { CommandHelper } from "@utils/helpers/CommandHelper";

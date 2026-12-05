@@ -1,6 +1,6 @@
 import { Collection, Message, Snowflake } from "discord.js";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { EmojiStatistics } from "@database/utils/aliceDb/EmojiStatistics";
 
 export const run: EventUtil["run"] = async (_, message: Message) => {

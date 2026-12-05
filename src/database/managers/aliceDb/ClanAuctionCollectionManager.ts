@@ -1,6 +1,6 @@
 import { DatabaseCollectionManager } from "@database/managers/DatabaseCollectionManager";
 import { ClanAuction } from "@database/utils/aliceDb/ClanAuction";
-import { DatabaseClanAuction } from "structures/database/aliceDb/DatabaseClanAuction";
+import { DatabaseClanAuction } from "@structures/database/aliceDb/DatabaseClanAuction";
 import { Collection as DiscordCollection } from "discord.js";
 
 /**

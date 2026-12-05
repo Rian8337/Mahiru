@@ -1,5 +1,5 @@
-import { OperationResult } from "structures/core/OperationResult";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { OperationResult } from "@structures/core/OperationResult";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { SelectMenuCreator } from "@utils/creators/SelectMenuCreator";
 import { MusicManager } from "@utils/managers/MusicManager";

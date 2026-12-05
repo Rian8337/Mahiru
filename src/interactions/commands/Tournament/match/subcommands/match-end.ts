@@ -1,7 +1,7 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { TournamentMatch } from "@database/utils/elainaDb/TournamentMatch";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
-import { OperationResult } from "structures/core/OperationResult";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
+import { OperationResult } from "@structures/core/OperationResult";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { EmbedBuilder } from "discord.js";

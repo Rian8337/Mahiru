@@ -6,7 +6,7 @@ import {
     bold,
     channelMention,
 } from "discord.js";
-import { OperationResult } from "structures/core/OperationResult";
+import { OperationResult } from "@structures/core/OperationResult";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { PunishmentManager } from "./PunishmentManager";
 import { DateTimeFormatHelper } from "@utils/helpers/DateTimeFormatHelper";

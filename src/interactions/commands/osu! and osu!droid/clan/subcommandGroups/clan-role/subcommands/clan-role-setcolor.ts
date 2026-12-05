@@ -1,6 +1,6 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { Clan } from "@database/utils/elainaDb/Clan";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { ColorResolvable, Role } from "discord.js";
 import { StringHelper } from "@utils/helpers/StringHelper";

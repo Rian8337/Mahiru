@@ -1,4 +1,4 @@
-import { MapShareSubmissionStatus } from "structures/utils/MapShareSubmissionStatus";
+import { MapShareSubmissionStatus } from "@structures/utils/MapShareSubmissionStatus";
 import { Snowflake } from "discord.js";
 import { BaseDocument } from "../BaseDocument";
 

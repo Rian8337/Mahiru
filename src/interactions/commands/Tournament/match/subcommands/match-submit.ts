@@ -10,7 +10,7 @@ import { LocaleHelper } from "@utils/helpers/LocaleHelper";
 import { StringHelper } from "@utils/helpers/StringHelper";
 import { EmoteManager } from "@utils/managers/EmoteManager";
 import { bold } from "discord.js";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 
 export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     if (!interaction.channel?.isSendable()) {

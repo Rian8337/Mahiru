@@ -1,5 +1,5 @@
 import { Symbols } from "@enums/utils/Symbols";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { MusicLocalization } from "@localization/interactions/commands/Fun/music/MusicLocalization";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { MessageCreator } from "@utils/creators/MessageCreator";

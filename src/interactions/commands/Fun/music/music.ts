@@ -3,7 +3,7 @@ import {
     InteractionContextType,
 } from "discord.js";
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { GuildMember } from "discord.js";

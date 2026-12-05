@@ -1,7 +1,7 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { ChallengeCompletionData } from "structures/challenge/ChallengeCompletionData";
-import { DatabasePlayerInfo } from "structures/database/aliceDb/DatabasePlayerInfo";
-import { OperationResult } from "structures/core/OperationResult";
+import { ChallengeCompletionData } from "@structures/challenge/ChallengeCompletionData";
+import { DatabasePlayerInfo } from "@structures/database/aliceDb/DatabasePlayerInfo";
+import { OperationResult } from "@structures/core/OperationResult";
 import { ProfileImageConfig } from "@structures/profile/ProfileImageConfig";
 import { Manager } from "@utils/base/Manager";
 import { ArrayHelper } from "@utils/helpers/ArrayHelper";

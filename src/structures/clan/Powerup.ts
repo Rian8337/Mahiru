@@ -1,4 +1,4 @@
-import { PowerupType } from "structures/clan/PowerupType";
+import { PowerupType } from "@structures/clan/PowerupType";
 
 /**
  * Represents a clan powerup.

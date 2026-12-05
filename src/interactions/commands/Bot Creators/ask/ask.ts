@@ -6,7 +6,7 @@ import {
 } from "discord.js";
 import { GoogleGenAI } from "@google/genai";
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 
 const ai = new GoogleGenAI({});

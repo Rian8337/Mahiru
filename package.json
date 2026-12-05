@@ -5,9 +5,8 @@
   "main": "dist/main.js",
   "scripts": {
     "analyze-code": "eslint \"src/**\"",
-    "build": "tsc --build tsconfig.json",
-    "build-windows": "rmdir dist /s /q & pnpm build",
-    "build-linux": "rm -rf dist & pnpm build",
+    "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "format-code": "prettier -w --loglevel=silent \"src/**\"",
     "start": "node --trace-warnings .",
     "startDebug": "node --trace-warnings --inspect .",
@@ -20,7 +19,7 @@
   },
   "packageManager": "pnpm@12.23.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=26"
   },
   "keywords": [
     "discordjs",
@@ -38,13 +37,14 @@
     "@eslint/js": "^9.39.4",
     "@types/adm-zip": "^0.5.8",
     "@types/d3": "^6.7.8",
-    "@types/node": "^22.19.20",
+    "@types/node": "^26.6.11",
     "@types/yt-search": "^2.10.3",
     "@typescript-eslint/eslint-plugin": "^8.60.1",
     "@typescript-eslint/parser": "^8.60.1",
     "eslint": "^9.39.4",
     "prettier": "^3.8.3",
-    "typescript": "^5.9.3",
+    "tsc-alias": "^1.9.12",
+    "typescript": "^7.0.2",
     "typescript-eslint": "^8.60.1",
     "vitest": "5.0.3"
   },
@@ -66,7 +66,6 @@
     "dotenv": "^16.6.1",
     "erlpack": "github:discord/erlpack",
     "html-entities": "^2.6.0",
-    "module-alias": "^2.3.4",
     "mongodb": "^7.2.0",
     "mysql2": "^3.22.5",
     "sodium-native": "^5.1.0",
@@ -75,15 +74,5 @@
     "youtube-dl-exec": "3.0.13",
     "yt-search": "^2.13.1",
     "zlib-sync": "^0.1.10"
-  },
-  "_moduleAliases": {
-    "@core": "dist/core",
-    "@database": "dist/database",
-    "@enums": "dist/enums",
-    "@events": "dist/events",
-    "@interactions": "dist/interactions",
-    "@localization": "dist/localization",
-    "@structures": "dist/structures",
-    "@utils": "dist/utils"
   }
 }

@@ -1,6 +1,6 @@
 import { Config } from "@core/Config";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
 
 export const run: EventUtil["run"] = async () => {

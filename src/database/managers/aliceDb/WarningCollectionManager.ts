@@ -1,6 +1,6 @@
 import { Warning } from "@database/utils/aliceDb/Warning";
-import { OperationResult } from "structures/core/OperationResult";
-import { DatabaseWarning } from "structures/database/aliceDb/DatabaseWarning";
+import { OperationResult } from "@structures/core/OperationResult";
+import { DatabaseWarning } from "@structures/database/aliceDb/DatabaseWarning";
 import { ArrayHelper } from "@utils/helpers/ArrayHelper";
 import { Collection as DiscordCollection, Snowflake } from "discord.js";
 import { DatabaseCollectionManager } from "../DatabaseCollectionManager";

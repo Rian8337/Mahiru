@@ -1,5 +1,5 @@
 import { PrototypePP } from "@database/utils/aliceDb/PrototypePP";
-import { DatabasePrototypePP } from "structures/database/aliceDb/DatabasePrototypePP";
+import { DatabasePrototypePP } from "@structures/database/aliceDb/DatabasePrototypePP";
 import { DatabaseCollectionManager } from "../DatabaseCollectionManager";
 import {
     ApplicationCommandOptionChoiceData,

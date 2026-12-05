@@ -1,5 +1,5 @@
-import { AuctionBid } from "structures/clan/AuctionBid";
-import { PowerupType } from "structures/clan/PowerupType";
+import { AuctionBid } from "@structures/clan/AuctionBid";
+import { PowerupType } from "@structures/clan/PowerupType";
 import { BaseDocument } from "../BaseDocument";
 
 /**

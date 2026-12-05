@@ -1,7 +1,7 @@
 import { Constants } from "@core/Constants";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { OperationResult } from "structures/core/OperationResult";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { OperationResult } from "@structures/core/OperationResult";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { LocaleLocalization } from "@localization/interactions/commands/Tools/locale/LocaleLocalization";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";

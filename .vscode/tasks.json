@@ -3,14 +3,14 @@
 	"tasks": [
 		{
 			"type": "npm",
-			"script": "build-linux",
+			"script": "build",
 			"group": {
 				"kind": "build",
 				"isDefault": true
 			},
 			"problemMatcher": [],
-			"label": "npm: build-linux",
-			"detail": "rm -rf dist & npm run build"
+			"label": "npm: build",
+			"detail": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json"
 		}
 	]
 }

@@ -1,8 +1,8 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { TournamentMatch } from "@database/utils/elainaDb/TournamentMatch";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
-import { OperationResult } from "structures/core/OperationResult";
-import { DatabaseTournamentMatch } from "structures/database/elainaDb/DatabaseTournamentMatch";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
+import { OperationResult } from "@structures/core/OperationResult";
+import { DatabaseTournamentMatch } from "@structures/database/elainaDb/DatabaseTournamentMatch";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { MatchLocalization } from "@localization/interactions/commands/Tournament/match/MatchLocalization";
 import { CommandHelper } from "@utils/helpers/CommandHelper";

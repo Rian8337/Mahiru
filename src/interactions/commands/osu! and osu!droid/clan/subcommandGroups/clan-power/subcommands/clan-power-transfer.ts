@@ -1,9 +1,9 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { Clan } from "@database/utils/elainaDb/Clan";
 import { Symbols } from "@enums/utils/Symbols";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
-import { OperationResult } from "structures/core/OperationResult";
-import { PowerupType } from "structures/clan/PowerupType";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
+import { OperationResult } from "@structures/core/OperationResult";
+import { PowerupType } from "@structures/clan/PowerupType";
 import { MessageButtonCreator } from "@utils/creators/MessageButtonCreator";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { User } from "discord.js";

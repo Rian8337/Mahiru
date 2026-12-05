@@ -22,7 +22,7 @@ import {
 import { APIScore, Player, Score } from "@rian8337/osu-droid-utilities";
 import { OnlinePlayerRank } from "@structures/utils/OnlinePlayerRank";
 import { ModValidationHelper } from "@utils/helpers/ModValidationHelper";
-import { consola } from "consola";
+import consola from "consola";
 import { ApplicationCommandOptionChoiceData } from "discord.js";
 import { readFile, stat } from "fs/promises";
 import { RowDataPacket } from "mysql2";

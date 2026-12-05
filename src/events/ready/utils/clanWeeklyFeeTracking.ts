@@ -1,7 +1,7 @@
 import { Config } from "@core/Config";
 import { Constants } from "@core/Constants";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { Clan } from "@database/utils/elainaDb/Clan";
 import { ArrayHelper } from "@utils/helpers/ArrayHelper";
 import { Collection, Guild, GuildMember, Role, Snowflake } from "discord.js";
@@ -9,10 +9,10 @@ import { Player } from "@rian8337/osu-droid-utilities";
 import { UserBind } from "@database/utils/elainaDb/UserBind";
 import { PlayerInfo } from "@database/utils/aliceDb/PlayerInfo";
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
-import { OperationResult } from "structures/core/OperationResult";
+import { OperationResult } from "@structures/core/OperationResult";
 import { Language } from "@localization/base/Language";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
-import { consola } from "consola";
+import consola from "consola";
 
 export const run: EventUtil["run"] = async (client) => {
     return;

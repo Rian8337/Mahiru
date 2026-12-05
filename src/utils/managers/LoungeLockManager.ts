@@ -8,7 +8,7 @@ import {
     Role,
 } from "discord.js";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { OperationResult } from "structures/core/OperationResult";
+import { OperationResult } from "@structures/core/OperationResult";
 import { Constants } from "@core/Constants";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { PunishmentManager } from "./PunishmentManager";

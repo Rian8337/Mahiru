@@ -3,7 +3,7 @@ import { DatabaseManager } from "@database/DatabaseManager";
 import { UserBind } from "@database/utils/elainaDb/UserBind";
 import { ApplicationCommandOptionType } from "discord.js";
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { ScoreDisplayHelper } from "@utils/helpers/ScoreDisplayHelper";
 import { Player, Score } from "@rian8337/osu-droid-utilities";

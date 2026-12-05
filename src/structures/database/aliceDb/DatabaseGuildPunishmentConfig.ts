@@ -1,5 +1,5 @@
 import { Snowflake } from "discord.js";
-import { RoleTimeoutPermission } from "structures/moderation/RoleTimeoutPermission";
+import { RoleTimeoutPermission } from "@structures/moderation/RoleTimeoutPermission";
 import { BaseDocument } from "../BaseDocument";
 
 /**

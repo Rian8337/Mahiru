@@ -1,4 +1,4 @@
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { OnButtonPageChange } from "@structures/utils/OnButtonPageChange";
 import { SettingsLocalization } from "@localization/interactions/commands/Staff/settings/SettingsLocalization";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";

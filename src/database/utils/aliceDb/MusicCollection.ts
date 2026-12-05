@@ -1,6 +1,6 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { OperationResult } from "structures/core/OperationResult";
-import { DatabaseMusicCollection } from "structures/database/aliceDb/DatabaseMusicCollection";
+import { OperationResult } from "@structures/core/OperationResult";
+import { DatabaseMusicCollection } from "@structures/database/aliceDb/DatabaseMusicCollection";
 import { Manager } from "@utils/base/Manager";
 
 /**

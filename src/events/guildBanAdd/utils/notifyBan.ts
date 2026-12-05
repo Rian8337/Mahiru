@@ -1,7 +1,7 @@
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { CacheManager } from "@utils/managers/CacheManager";
 import { AuditLogEvent, GuildBan } from "discord.js";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 
 export const run: EventUtil["run"] = async (_, guildBan: GuildBan) => {
     const auditLogEntries = await guildBan.guild.fetchAuditLogs({

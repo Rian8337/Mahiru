@@ -1,5 +1,5 @@
 import { Constants } from "@core/Constants";
-import { SlashSubcommandGroup } from "structures/core/SlashSubcommandGroup";
+import { SlashSubcommandGroup } from "@structures/core/SlashSubcommandGroup";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";

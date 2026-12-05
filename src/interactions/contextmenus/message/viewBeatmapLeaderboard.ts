@@ -1,4 +1,4 @@
-import { MessageContextMenuCommand } from "structures/core/MessageContextMenuCommand";
+import { MessageContextMenuCommand } from "@structures/core/MessageContextMenuCommand";
 import { ViewBeatmapLeaderboardLocalization } from "@localization/interactions/contextmenus/message/viewBeatmapLeaderboard/ViewBeatmapLeaderboardLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";

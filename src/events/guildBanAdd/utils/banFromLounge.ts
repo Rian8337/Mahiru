@@ -1,7 +1,7 @@
 import { Constants } from "@core/Constants";
 import { LoungeLockManager } from "@utils/managers/LoungeLockManager";
 import { AuditLogEvent, GuildBan, User } from "discord.js";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 
 export const run: EventUtil["run"] = async (_, guildBan: GuildBan) => {
     if (guildBan.guild.id !== Constants.mainServer) {

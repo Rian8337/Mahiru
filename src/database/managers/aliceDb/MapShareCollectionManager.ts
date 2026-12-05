@@ -1,7 +1,7 @@
 import { DatabaseCollectionManager } from "@database/managers/DatabaseCollectionManager";
 import { MapShare } from "@database/utils/aliceDb/MapShare";
-import { DatabaseMapShare } from "structures/database/aliceDb/DatabaseMapShare";
-import { MapShareSubmissionStatus } from "structures/utils/MapShareSubmissionStatus";
+import { DatabaseMapShare } from "@structures/database/aliceDb/DatabaseMapShare";
+import { MapShareSubmissionStatus } from "@structures/utils/MapShareSubmissionStatus";
 import { Collection as DiscordCollection } from "discord.js";
 
 /**

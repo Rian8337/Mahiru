@@ -5,7 +5,7 @@ import {
     InteractionContextType,
 } from "discord.js";
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { NumberHelper } from "@utils/helpers/NumberHelper";
 import { PlayertrackLocalization } from "@localization/interactions/commands/Bot Creators/playertrack/PlayertrackLocalization";

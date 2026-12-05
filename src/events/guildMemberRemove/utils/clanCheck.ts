@@ -1,5 +1,5 @@
 import { GuildMember } from "discord.js";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { Clan } from "@database/utils/elainaDb/Clan";
 import { Constants } from "@core/Constants";
 import { DatabaseManager } from "@database/DatabaseManager";

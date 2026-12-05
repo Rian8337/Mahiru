@@ -1,6 +1,6 @@
-import { Bonus } from "structures/challenge/Bonus";
+import { Bonus } from "@structures/challenge/Bonus";
 import { BaseDocument } from "../BaseDocument";
-import { PassRequirement } from "structures/challenge/PassRequirement";
+import { PassRequirement } from "@structures/challenge/PassRequirement";
 import { Snowflake } from "discord.js";
 
 /**

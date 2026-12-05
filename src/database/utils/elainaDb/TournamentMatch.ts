@@ -1,7 +1,7 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { OperationResult } from "structures/core/OperationResult";
-import { DatabaseTournamentMatch } from "structures/database/elainaDb/DatabaseTournamentMatch";
-import { TournamentBeatmap } from "structures/tournament/TournamentBeatmap";
+import { OperationResult } from "@structures/core/OperationResult";
+import { DatabaseTournamentMatch } from "@structures/database/elainaDb/DatabaseTournamentMatch";
+import { TournamentBeatmap } from "@structures/tournament/TournamentBeatmap";
 import { Manager } from "@utils/base/Manager";
 import { ObjectId } from "mongodb";
 import { Snowflake } from "discord.js";

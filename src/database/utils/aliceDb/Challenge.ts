@@ -58,14 +58,14 @@ import {
     userMention,
 } from "discord.js";
 import { ObjectId } from "mongodb";
-import { Bonus } from "structures/challenge/Bonus";
-import { BonusDescription } from "structures/challenge/BonusDescription";
-import { BonusID } from "structures/challenge/BonusID";
-import { ChallengeStatusType } from "structures/challenge/ChallengeStatusType";
-import { ChallengeType } from "structures/challenge/ChallengeType";
-import { PassRequirement } from "structures/challenge/PassRequirement";
-import { OperationResult } from "structures/core/OperationResult";
-import { DatabaseChallenge } from "structures/database/aliceDb/DatabaseChallenge";
+import { Bonus } from "@structures/challenge/Bonus";
+import { BonusDescription } from "@structures/challenge/BonusDescription";
+import { BonusID } from "@structures/challenge/BonusID";
+import { ChallengeStatusType } from "@structures/challenge/ChallengeStatusType";
+import { ChallengeType } from "@structures/challenge/ChallengeType";
+import { PassRequirement } from "@structures/challenge/PassRequirement";
+import { OperationResult } from "@structures/core/OperationResult";
+import { DatabaseChallenge } from "@structures/database/aliceDb/DatabaseChallenge";
 
 /**
  * Represents a daily or weekly challenge.

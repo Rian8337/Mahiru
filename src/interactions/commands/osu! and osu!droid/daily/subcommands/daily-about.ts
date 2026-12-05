@@ -1,5 +1,5 @@
 import { Constants } from "@core/Constants";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { DailyLocalization } from "@localization/interactions/commands/osu! and osu!droid/daily/DailyLocalization";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";

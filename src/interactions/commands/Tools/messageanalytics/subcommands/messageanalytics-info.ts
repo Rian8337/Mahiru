@@ -7,7 +7,7 @@ import {
     bold,
 } from "discord.js";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { ActivityCategory } from "structures/interactions/commands/Tools/ActivityCategory";
+import { ActivityCategory } from "@structures/interactions/commands/Tools/ActivityCategory";
 import { OnButtonPageChange } from "@structures/utils/OnButtonPageChange";
 import { Constants } from "@core/Constants";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
@@ -17,7 +17,7 @@ import { StringHelper } from "@utils/helpers/StringHelper";
 import { DateTimeFormatHelper } from "@utils/helpers/DateTimeFormatHelper";
 import { ChannelActivity } from "@database/utils/aliceDb/ChannelActivity";
 import { ChannelActivityCollectionManager } from "@database/managers/aliceDb/ChannelDataCollectionManager";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import {
     MessageanalyticsLocalization,
     MessageanalyticsStrings,

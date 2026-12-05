@@ -2,7 +2,7 @@ import { Message, bold, italic } from "discord.js";
 import { Config } from "@core/Config";
 import { DatabaseManager } from "@database/DatabaseManager";
 import { EightBallResponseType } from "@enums/utils/EightBallResponseType";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { ArrayHelper } from "@utils/helpers/ArrayHelper";
 import { EightBallFilter } from "@database/utils/aliceDb/EightBallFilter";

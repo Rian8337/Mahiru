@@ -1,6 +1,6 @@
 import { GuildMember, EmbedBuilder } from "discord.js";
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { DatabaseManager } from "@database/DatabaseManager";
 import { MessageCreator } from "@utils/creators/MessageCreator";

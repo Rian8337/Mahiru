@@ -1,9 +1,9 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { Clan } from "@database/utils/elainaDb/Clan";
-import { Powerup } from "structures/clan/Powerup";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
-import { OperationResult } from "structures/core/OperationResult";
-import { PowerupType } from "structures/clan/PowerupType";
+import { Powerup } from "@structures/clan/Powerup";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
+import { OperationResult } from "@structures/core/OperationResult";
+import { PowerupType } from "@structures/clan/PowerupType";
 import { MessageButtonCreator } from "@utils/creators/MessageButtonCreator";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { ClanLocalization } from "@localization/interactions/commands/osu! and osu!droid/clan/ClanLocalization";

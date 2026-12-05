@@ -33,7 +33,7 @@ import {
     TextInputStyle,
     userMention,
 } from "discord.js";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 
 async function getBeatmaps(fetchAttempt = 0): Promise<MapInfo[]> {
     if (fetchAttempt === 5) {

@@ -1,5 +1,5 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { OnButtonPageChange } from "@structures/utils/OnButtonPageChange";
 import { WarningLocalization } from "@localization/interactions/commands/Staff/warning/WarningLocalization";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";

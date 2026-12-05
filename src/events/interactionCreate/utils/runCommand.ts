@@ -1,12 +1,12 @@
 import { Config } from "@core/Config";
 import { Constants } from "@core/Constants";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
 import { RunCommandLocalization } from "@localization/events/interactionCreate/runCommand/RunCommandLocalization";
 import {
     ChannelCooldownKey,
     GlobalCooldownKey,
-} from "structures/core/CooldownKey";
+} from "@structures/core/CooldownKey";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
@@ -18,7 +18,7 @@ import {
     CacheType,
     CommandInteractionOption,
 } from "discord.js";
-import { consola } from "consola";
+import consola from "consola";
 
 export const run: EventUtil["run"] = async (
     client,

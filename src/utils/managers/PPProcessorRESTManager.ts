@@ -26,7 +26,7 @@ import { PPVariantSummary } from "@structures/utils/PPVariantSummary";
 import { DefaultPPVariants } from "@utils/pp/DefaultPPVariants";
 import { DifficultyCalculationParameters } from "@utils/pp/DifficultyCalculationParameters";
 import { PerformanceCalculationParameters } from "@utils/pp/PerformanceCalculationParameters";
-import { consola } from "consola";
+import consola from "consola";
 import { RESTManager } from "./RESTManager";
 
 /**

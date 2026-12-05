@@ -26,9 +26,9 @@ import {
 import {
     ChannelCooldownKey,
     GlobalCooldownKey,
-} from "structures/core/CooldownKey";
-import { Permission } from "structures/core/Permission";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+} from "@structures/core/CooldownKey";
+import { Permission } from "@structures/core/Permission";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { CacheManager } from "../managers/CacheManager";
 import { DateTimeFormatHelper } from "./DateTimeFormatHelper";
 import { InteractionHelper } from "./InteractionHelper";

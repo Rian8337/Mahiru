@@ -1,5 +1,5 @@
 import { TriviaQuestionCategory } from "@enums/trivia/TriviaQuestionCategory";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { TriviaQuestionResult } from "@structures/trivia/TriviaQuestionResult";
 import { TriviaLocalization } from "@localization/interactions/commands/Fun/trivia/TriviaLocalization";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";

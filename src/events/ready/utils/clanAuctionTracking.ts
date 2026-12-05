@@ -1,12 +1,12 @@
 import { Constants } from "@core/Constants";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { Clan } from "@database/utils/elainaDb/Clan";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { Collection, GuildEmoji, EmbedBuilder, TextChannel } from "discord.js";
 import { ClanAuction } from "@database/utils/aliceDb/ClanAuction";
-import { AuctionBid } from "structures/clan/AuctionBid";
+import { AuctionBid } from "@structures/clan/AuctionBid";
 import { Config } from "@core/Config";
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
 

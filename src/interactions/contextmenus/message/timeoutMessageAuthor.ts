@@ -1,5 +1,5 @@
 import { Constants } from "@core/Constants";
-import { MessageContextMenuCommand } from "structures/core/MessageContextMenuCommand";
+import { MessageContextMenuCommand } from "@structures/core/MessageContextMenuCommand";
 import { TimeoutMessageAuthorLocalization } from "@localization/interactions/contextmenus/message/timeoutMessageAuthor/TimeoutMessageAuthorLocalization";
 import { MessageButtonCreator } from "@utils/creators/MessageButtonCreator";
 import { MessageCreator } from "@utils/creators/MessageCreator";

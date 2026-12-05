@@ -1,6 +1,6 @@
 import { Bot } from "@core/Bot";
-import { EventUtilToggleScope } from "structures/core/EventUtilToggleScope";
-import { Permission } from "structures/core/Permission";
+import { EventUtilToggleScope } from "@structures/core/EventUtilToggleScope";
+import { Permission } from "@structures/core/Permission";
 
 /**
  * Defines an event utility.

@@ -35,7 +35,7 @@ import { PerformanceCalculationParameters } from "@utils/pp/PerformanceCalculati
 import { checkVariant, variantRejectionKey } from "@utils/pp/variantChoice";
 import { createVariantRejection } from "@utils/pp/variantRejection";
 import { ApplicationCommandOptionType, TextDisplayBuilder } from "discord.js";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 
 export const run: SlashCommand["run"] = async (_, interaction) => {
     const localization = new CalculateLocalization(

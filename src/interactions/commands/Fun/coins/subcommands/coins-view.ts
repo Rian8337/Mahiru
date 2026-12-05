@@ -1,6 +1,6 @@
 import { User } from "discord.js";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { PlayerInfo } from "@database/utils/aliceDb/PlayerInfo";
 import { CoinsLocalization } from "@localization/interactions/commands/Fun/coins/CoinsLocalization";

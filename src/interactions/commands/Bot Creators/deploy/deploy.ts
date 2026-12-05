@@ -9,7 +9,7 @@ import {
     UserApplicationCommandData,
 } from "discord.js";
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { ApplicationCommandData } from "discord.js";
 import { DeployLocalization } from "@localization/interactions/commands/Bot Creators/deploy/DeployLocalization";

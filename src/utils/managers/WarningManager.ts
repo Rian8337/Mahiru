@@ -1,7 +1,7 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { WarningCollectionManager } from "@database/managers/aliceDb/WarningCollectionManager";
 import { Warning } from "@database/utils/aliceDb/Warning";
-import { OperationResult } from "structures/core/OperationResult";
+import { OperationResult } from "@structures/core/OperationResult";
 import { Language } from "@localization/base/Language";
 import { WarningManagerLocalization } from "@localization/utils/managers/WarningManager/WarningManagerLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";

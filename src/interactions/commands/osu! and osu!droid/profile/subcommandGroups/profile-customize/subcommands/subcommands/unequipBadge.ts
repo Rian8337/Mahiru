@@ -3,7 +3,7 @@ import { DatabaseManager } from "@database/DatabaseManager";
 import { PlayerInfoCollectionManager } from "@database/managers/aliceDb/PlayerInfoCollectionManager";
 import { PlayerInfo } from "@database/utils/aliceDb/PlayerInfo";
 import { UserBind } from "@database/utils/elainaDb/UserBind";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { PartialProfileBackground } from "@structures/profile/PartialProfileBackground";
 import { ProfileImageConfig } from "@structures/profile/ProfileImageConfig";
 import { ProfileLocalization } from "@localization/interactions/commands/osu! and osu!droid/profile/ProfileLocalization";
@@ -15,7 +15,7 @@ import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 import { LocaleHelper } from "@utils/helpers/LocaleHelper";
 import { StringSelectMenuInteraction } from "discord.js";
-import { DatabasePlayerInfo } from "structures/database/aliceDb/DatabasePlayerInfo";
+import { DatabasePlayerInfo } from "@structures/database/aliceDb/DatabasePlayerInfo";
 import { UpdateFilter } from "mongodb";
 
 export const run: SlashSubcommand<false>["run"] = async (_, interaction) => {

@@ -1,6 +1,6 @@
 import { Constants } from "@core/Constants";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { ProfileLocalization } from "@localization/interactions/commands/osu! and osu!droid/profile/ProfileLocalization";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";
@@ -10,7 +10,7 @@ import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 import { LocaleHelper } from "@utils/helpers/LocaleHelper";
 import { UpdateFilter } from "mongodb";
-import { DatabasePlayerInfo } from "structures/database/aliceDb/DatabasePlayerInfo";
+import { DatabasePlayerInfo } from "@structures/database/aliceDb/DatabasePlayerInfo";
 
 export const run: SlashSubcommand<false>["run"] = async (_, interaction) => {
     const localization = new ProfileLocalization(

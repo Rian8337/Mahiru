@@ -1,6 +1,6 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { Constants } from "@core/Constants";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { ApplicationCommandOptionType } from "discord.js";

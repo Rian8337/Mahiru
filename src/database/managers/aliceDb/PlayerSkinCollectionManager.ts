@@ -1,5 +1,5 @@
 import { PlayerSkin } from "@database/utils/aliceDb/PlayerSkin";
-import { DatabasePlayerSkin } from "structures/database/aliceDb/DatabasePlayerSkin";
+import { DatabasePlayerSkin } from "@structures/database/aliceDb/DatabasePlayerSkin";
 import { DatabaseCollectionManager } from "../DatabaseCollectionManager";
 import { Snowflake, User } from "discord.js";
 

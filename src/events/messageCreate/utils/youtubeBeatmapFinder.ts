@@ -20,7 +20,7 @@ import {
     TextDisplayBuilder,
     underline,
 } from "discord.js";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 
 export const run: EventUtil["run"] = async (_, message: Message) => {
     if (message.author.bot || !message.channel.isSendable()) {

@@ -7,9 +7,9 @@ import {
     userMention,
 } from "discord.js";
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { MathEquation } from "@structures/utils/MathEquation";
-import { MathGameType } from "structures/commands/Fun/MathGameType";
+import { MathGameType } from "@structures/commands/Fun/MathGameType";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { MathEquationCreator } from "@utils/creators/MathEquationCreator";
 import { MessageCreator } from "@utils/creators/MessageCreator";

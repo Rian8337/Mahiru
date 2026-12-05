@@ -1,7 +1,7 @@
 import { DatabaseCollectionManager } from "@database/managers/DatabaseCollectionManager";
 import { LoungeLock } from "@database/utils/aliceDb/LoungeLock";
-import { DatabaseLoungeLock } from "structures/database/aliceDb/DatabaseLoungeLock";
-import { OperationResult } from "structures/core/OperationResult";
+import { DatabaseLoungeLock } from "@structures/database/aliceDb/DatabaseLoungeLock";
+import { OperationResult } from "@structures/core/OperationResult";
 import { Snowflake } from "discord.js";
 
 /**

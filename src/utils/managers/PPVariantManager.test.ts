@@ -1,7 +1,15 @@
 import { Modes } from "@rian8337/osu-base";
 import { PPVariantSummary } from "@structures/utils/PPVariantSummary";
-import { consola } from "consola";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import consola from "consola";
+import {
+    afterEach,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    type Mock,
+    vi,
+} from "vitest";
 import { PPProcessorRESTManager } from "./PPProcessorRESTManager";
 import { PPVariantManager } from "./PPVariantManager";
 
@@ -33,9 +41,7 @@ const publicVariants = [
 const secret = variant("secret");
 
 describe("PPVariantManager", () => {
-    let getVariants: ReturnType<
-        typeof vi.spyOn<typeof PPProcessorRESTManager, "getVariants">
-    >;
+    let getVariants: Mock<typeof PPProcessorRESTManager.getVariants>;
 
     beforeEach(() => {
         vi.useFakeTimers();

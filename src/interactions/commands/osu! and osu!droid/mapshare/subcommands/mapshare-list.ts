@@ -1,9 +1,9 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { MapShare } from "@database/utils/aliceDb/MapShare";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { OnButtonPageChange } from "@structures/utils/OnButtonPageChange";
 import { MapshareLocalization } from "@localization/interactions/commands/osu! and osu!droid/mapshare/MapshareLocalization";
-import { MapShareSubmissionStatus } from "structures/utils/MapShareSubmissionStatus";
+import { MapShareSubmissionStatus } from "@structures/utils/MapShareSubmissionStatus";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { MessageButtonCreator } from "@utils/creators/MessageButtonCreator";
 import { MessageCreator } from "@utils/creators/MessageCreator";

@@ -1,6 +1,6 @@
-import { DisabledCommand } from "structures/moderation/DisabledCommand";
-import { DisabledEventUtil } from "structures/moderation/DisabledEventUtil";
-import { GuildChannelSettings } from "structures/moderation/GuildChannelSettings";
+import { DisabledCommand } from "@structures/moderation/DisabledCommand";
+import { DisabledEventUtil } from "@structures/moderation/DisabledEventUtil";
+import { GuildChannelSettings } from "@structures/moderation/GuildChannelSettings";
 import { Language } from "@localization/base/Language";
 import { Snowflake } from "discord.js";
 import { BaseDocument } from "../BaseDocument";

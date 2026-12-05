@@ -1,5 +1,5 @@
 import { hideLinkEmbed, hyperlink, Message } from "discord.js";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { ProfileManager } from "@utils/managers/ProfileManager";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { NumberHelper } from "@utils/helpers/NumberHelper";

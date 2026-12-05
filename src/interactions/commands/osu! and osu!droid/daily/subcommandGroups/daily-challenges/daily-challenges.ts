@@ -1,5 +1,5 @@
 import { Challenge } from "@database/utils/aliceDb/Challenge";
-import { SlashSubcommandGroup } from "structures/core/SlashSubcommandGroup";
+import { SlashSubcommandGroup } from "@structures/core/SlashSubcommandGroup";
 import { Language } from "@localization/base/Language";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";

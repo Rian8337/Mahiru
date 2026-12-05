@@ -1,14 +1,14 @@
 import { Constants } from "@core/Constants";
 import { DatabaseManager } from "@database/DatabaseManager";
 import { ChannelActivity } from "@database/utils/aliceDb/ChannelActivity";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { MessageanalyticsLocalization } from "@localization/interactions/commands/Tools/messageanalytics/MessageanalyticsLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 import { MessageAnalyticsHelper } from "@utils/helpers/MessageAnalyticsHelper";
 import { Collection, Guild, GuildTextBasedChannel } from "discord.js";
-import { consola } from "consola";
+import consola from "consola";
 import { ChannelActivityData } from "@structures/utils/ChannelActivityData";
 
 export const run: SlashSubcommand<true>["run"] = async (

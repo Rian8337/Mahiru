@@ -1,7 +1,7 @@
 import { Config } from "@core/Config";
 import { DatabaseManager } from "@database/DatabaseManager";
 import { PlayerInfo } from "@database/utils/aliceDb/PlayerInfo";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { MessageAnalyticsHelper } from "@utils/helpers/MessageAnalyticsHelper";
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
 

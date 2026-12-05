@@ -1,6 +1,6 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { OperationResult } from "structures/core/OperationResult";
-import { DatabaseIllegalMap } from "structures/database/aliceDb/DatabaseIllegalMap";
+import { OperationResult } from "@structures/core/OperationResult";
+import { DatabaseIllegalMap } from "@structures/database/aliceDb/DatabaseIllegalMap";
 import { Manager } from "@utils/base/Manager";
 import { DroidAPIRequestBuilder } from "@rian8337/osu-base";
 import { ObjectId } from "mongodb";

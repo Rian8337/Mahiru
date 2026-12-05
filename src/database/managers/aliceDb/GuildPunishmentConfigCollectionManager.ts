@@ -1,7 +1,7 @@
 import { DatabaseCollectionManager } from "@database/managers/DatabaseCollectionManager";
 import { GuildPunishmentConfig } from "@database/utils/aliceDb/GuildPunishmentConfig";
-import { DatabaseGuildPunishmentConfig } from "structures/database/aliceDb/DatabaseGuildPunishmentConfig";
-import { OperationResult } from "structures/core/OperationResult";
+import { DatabaseGuildPunishmentConfig } from "@structures/database/aliceDb/DatabaseGuildPunishmentConfig";
+import { OperationResult } from "@structures/core/OperationResult";
 import { Guild, Snowflake } from "discord.js";
 import { FindOptions } from "mongodb";
 import { CacheManager } from "@utils/managers/CacheManager";

@@ -1,4 +1,3 @@
-import "module-alias/register";
 import { config } from "dotenv";
 import { Bot } from "@core/Bot";
 import {

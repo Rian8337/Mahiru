@@ -1,5 +1,5 @@
 import { Bot } from "@core/Bot";
-import { OperationResult } from "structures/core/OperationResult";
+import { OperationResult } from "@structures/core/OperationResult";
 
 /**
  * The base of all managers.

@@ -7,9 +7,9 @@ import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 import { StringHelper } from "@utils/helpers/StringHelper";
 import { CacheManager } from "@utils/managers/CacheManager";
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
-import { consola } from "consola";
+import consola from "consola";
 import { BaseInteraction } from "discord.js";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 
 export const run: EventUtil["run"] = async (
     client,

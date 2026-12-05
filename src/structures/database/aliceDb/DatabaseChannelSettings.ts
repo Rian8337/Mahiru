@@ -1,5 +1,5 @@
 import { Snowflake } from "discord.js";
-import { DisabledCommand } from "structures/moderation/DisabledCommand";
+import { DisabledCommand } from "@structures/moderation/DisabledCommand";
 import { BaseDocument } from "../BaseDocument";
 
 /**

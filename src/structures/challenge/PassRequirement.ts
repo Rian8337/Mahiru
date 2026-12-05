@@ -1,4 +1,4 @@
-import { PassRequirementType } from "structures/challenge/PassRequirementType";
+import { PassRequirementType } from "@structures/challenge/PassRequirementType";
 
 /**
  * Represents a pass requirement of a challenge.

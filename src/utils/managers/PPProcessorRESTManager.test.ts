@@ -1,7 +1,15 @@
 import { PPCalculationMethod } from "@enums/utils/PPCalculationMethod";
 import { Modes, RequestResponse } from "@rian8337/osu-base";
-import { consola } from "consola";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import consola from "consola";
+import {
+    afterEach,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    type Mock,
+    vi,
+} from "vitest";
 import { PPProcessorRESTManager } from "./PPProcessorRESTManager";
 import { RESTManager } from "./RESTManager";
 
@@ -13,13 +21,15 @@ function response(statusCode: number, body: unknown): RequestResponse {
 }
 
 describe("PPProcessorRESTManager", () => {
-    let request: ReturnType<typeof vi.spyOn<typeof RESTManager, "request">>;
+    let request: Mock<typeof RESTManager.request>;
 
     beforeEach(() => {
-        process.env.DPP_BROKER_URL = "http://broker.test";
-        process.env.DPP_BROKER_KEY = "broker-key";
-        process.env.DPP_SCORE_SERVICE_URL = "http://scores.test";
-        process.env.DPP_SCORE_SERVICE_KEY = "score-key";
+        Object.assign(process.env, {
+            DPP_BROKER_URL: "http://broker.test",
+            DPP_BROKER_KEY: "broker-key",
+            DPP_SCORE_SERVICE_URL: "http://scores.test",
+            DPP_SCORE_SERVICE_KEY: "score-key",
+        });
 
         request = vi.spyOn(RESTManager, "request");
         vi.spyOn(consola, "error").mockImplementation(() => undefined);
@@ -92,8 +102,10 @@ describe("PPProcessorRESTManager", () => {
         expect(url.toString()).toMatch(
             /^http:\/\/scores\.test\/online-scores\?/,
         );
-        expect(url.searchParams.get("variant")).toBe("droid-rebalance");
-        expect(url.searchParams.get("hash")).toBe("abc");
+        expect((url as URL).searchParams.get("variant")).toBe(
+            "droid-rebalance",
+        );
+        expect((url as URL).searchParams.get("hash")).toBe("abc");
         expect(headers["X-Api-Key"]).toBe("score-key");
         expect(headers["X-Acting-Uid"]).toBe("42");
     });

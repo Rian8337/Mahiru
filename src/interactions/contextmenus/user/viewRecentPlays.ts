@@ -1,6 +1,6 @@
 import { Constants } from "@core/Constants";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { UserContextMenuCommand } from "structures/core/UserContextMenuCommand";
+import { UserContextMenuCommand } from "@structures/core/UserContextMenuCommand";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
 import { ViewRecentPlaysLocalization } from "@localization/interactions/contextmenus/user/viewRecentPlays/ViewRecentPlaysLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";

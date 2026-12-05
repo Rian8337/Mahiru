@@ -1,12 +1,12 @@
 import { Config } from "@core/Config";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { RunModalSubmitLocalization } from "@localization/events/interactionCreate/runModalSubmit/RunModalSubmitLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 import { StringHelper } from "@utils/helpers/StringHelper";
 import { ModalSubmitInteraction } from "discord.js";
-import { consola } from "consola";
+import consola from "consola";
 
 export const run: EventUtil["run"] = async (
     client,

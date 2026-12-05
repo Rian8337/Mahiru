@@ -4,7 +4,7 @@ import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import {
     Message,
 } from "discord.js";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 
 function hasBit(bitfield: number, bit: number): boolean {
     return (bitfield & bit) !== 0;

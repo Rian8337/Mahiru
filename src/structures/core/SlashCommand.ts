@@ -6,7 +6,7 @@ import {
 } from "discord.js";
 import { Bot } from "@core/Bot";
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { Permission } from "structures/core/Permission";
+import { Permission } from "@structures/core/Permission";
 
 /**
  * Represents a slash command.

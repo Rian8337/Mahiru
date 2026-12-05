@@ -3,7 +3,7 @@ import {
     InteractionContextType,
 } from "discord.js";
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { Challenge } from "@database/utils/aliceDb/Challenge";
 import { Constants } from "@core/Constants";

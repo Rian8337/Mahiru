@@ -1,6 +1,6 @@
 import { DatabaseCollectionManager } from "@database/managers/DatabaseCollectionManager";
 import { DPPAPIKey } from "@database/utils/aliceDb/DPPAPIKey";
-import { DatabaseDPPAPIKey } from "structures/database/aliceDb/DatabaseDPPAPIKey";
+import { DatabaseDPPAPIKey } from "@structures/database/aliceDb/DatabaseDPPAPIKey";
 
 /**
  * A manager for the `dppapikey` collection.

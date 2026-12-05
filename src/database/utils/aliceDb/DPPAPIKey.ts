@@ -1,5 +1,5 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { DatabaseDPPAPIKey } from "structures/database/aliceDb/DatabaseDPPAPIKey";
+import { DatabaseDPPAPIKey } from "@structures/database/aliceDb/DatabaseDPPAPIKey";
 import { Manager } from "@utils/base/Manager";
 import { ObjectId } from "mongodb";
 

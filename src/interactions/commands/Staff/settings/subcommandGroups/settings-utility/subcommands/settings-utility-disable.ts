@@ -1,8 +1,8 @@
 import { Constants } from "@core/Constants";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { SettingsLocalization } from "@localization/interactions/commands/Staff/settings/SettingsLocalization";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
-import { CommandUtilScope } from "structures/utils/CommandUtilScope";
+import { CommandUtilScope } from "@structures/utils/CommandUtilScope";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";

@@ -1,4 +1,4 @@
-import { BonusID } from "structures/challenge/BonusID";
+import { BonusID } from "@structures/challenge/BonusID";
 import { BonusTier } from "./BonusTier";
 
 /**

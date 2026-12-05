@@ -1,6 +1,6 @@
 import { bold, GuildMember } from "discord.js";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { UserBind } from "@database/utils/elainaDb/UserBind";
 import { Player } from "@rian8337/osu-droid-utilities";
@@ -12,7 +12,7 @@ import { LocaleHelper } from "@utils/helpers/LocaleHelper";
 import { ProfileManager } from "@utils/managers/ProfileManager";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 import { FindOptions } from "mongodb";
-import { DatabaseUserBind } from "structures/database/elainaDb/DatabaseUserBind";
+import { DatabaseUserBind } from "@structures/database/elainaDb/DatabaseUserBind";
 import { DroidHelper } from "@utils/helpers/DroidHelper";
 import { OfficialDatabaseUser } from "@database/official/schema/OfficialDatabaseUser";
 

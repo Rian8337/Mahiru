@@ -1,6 +1,6 @@
 import { Player } from "@rian8337/osu-droid-utilities";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { MessageButtonCreator } from "@utils/creators/MessageButtonCreator";
 import { DateTimeFormatHelper } from "@utils/helpers/DateTimeFormatHelper";

@@ -34,7 +34,7 @@ import {
     SeparatorBuilder,
     TextDisplayBuilder,
 } from "discord.js";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 
 export const run: SlashCommand["run"] = async (_, interaction) => {
     const localization = new FetchreplayLocalization(

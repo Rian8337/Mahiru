@@ -7,7 +7,7 @@ import {
 } from "discord.js";
 import { CommandCategory } from "@enums/core/CommandCategory";
 import { Symbols } from "@enums/utils/Symbols";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { SayobotAPIResponse } from "@structures/sayobot/SayobotAPIResponse";
 import { SayobotBeatmap } from "@structures/sayobot/SayobotBeatmap";
 import { OnButtonPageChange } from "@structures/utils/OnButtonPageChange";

@@ -1,6 +1,6 @@
 import { DatabaseCollectionManager } from "@database/managers/DatabaseCollectionManager";
 import { GuildTag } from "@database/utils/aliceDb/GuildTag";
-import { DatabaseGuildTag } from "structures/database/aliceDb/DatabaseGuildTag";
+import { DatabaseGuildTag } from "@structures/database/aliceDb/DatabaseGuildTag";
 import { Collection as DiscordCollection, Snowflake } from "discord.js";
 
 /**

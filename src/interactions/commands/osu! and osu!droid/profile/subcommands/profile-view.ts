@@ -1,6 +1,6 @@
 import { Player } from "@rian8337/osu-droid-utilities";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { Constants } from "@core/Constants";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { ProfileManager } from "@utils/managers/ProfileManager";

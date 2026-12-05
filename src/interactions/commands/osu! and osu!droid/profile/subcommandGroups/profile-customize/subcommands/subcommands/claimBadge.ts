@@ -1,7 +1,7 @@
 import { Constants } from "@core/Constants";
 import { DatabaseManager } from "@database/DatabaseManager";
 import { Symbols } from "@enums/utils/Symbols";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { MessageInputCreator } from "@utils/creators/MessageInputCreator";
 import { BeatmapManager } from "@utils/managers/BeatmapManager";

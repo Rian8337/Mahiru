@@ -1,5 +1,5 @@
 import { Collection, Guild, GuildMember, Role, Snowflake } from "discord.js";
-import { Permission } from "structures/core/Permission";
+import { Permission } from "@structures/core/Permission";
 import { Constants } from "@core/Constants";
 import { Bot } from "@core/Bot";
 import { Config } from "@core/Config";
