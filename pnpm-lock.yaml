@@ -192,8 +192,8 @@ importers:
         specifier: ^0.18.0
         version: 0.18.0(@discordjs/opus@0.10.0)(bufferutil@4.2.0)(utf-8-validate@6.1.0)
       '@google/genai':
-        specifier: ^1.52.0
-        version: 1.52.0(bufferutil@4.2.0)(utf-8-validate@6.1.0)
+        specifier: ^3.7.0
+        version: 3.7.0(bufferutil@4.2.0)(utf-8-validate@6.1.0)
       '@rian8337/osu-base':
         specifier: 4.0.0-beta.104
         version: 4.0.0-beta.104
@@ -331,9 +331,9 @@ packages:
     resolution: {integrity: sha512-wPlQDxEmlDg5IxhJPuxXr3Vy9AjYq5xCvFWGJyD7w7Np8ZGu+Mc+97LCoEc/+AYCo2IDpKioiH0/c/mj5ZR9Uw==}
     engines: {node: '>=16.11.0'}
 
-  '@google/genai@1.52.0':
-    resolution: {integrity: sha512-gwSvbpiN/17O9TbsqSsE/OzZcpv5Fo4RQjdngGgogtuB9RsyJ8ZHhX5KjHj1bp5N9snN2eK8LDGXSaWW2hof8Q==}
-    engines: {node: '>=20.0.0'}
+  '@google/genai@3.7.0':
+    resolution: {integrity: sha512-WiPge/smwzi7Mzg9q1UrUs5R9nNWkpvLf0eBwcBz3FPHomygGFnJ7A9/BxTNgyvr26Jx/kBpURSMa+nB7DBe/g==}
+    engines: {node: '>=22.0.0'}
     peerDependencies:
       '@modelcontextprotocol/sdk': ^1.25.2
     peerDependenciesMeta:
@@ -2819,7 +2819,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@google/genai@1.52.0(bufferutil@4.2.0)(utf-8-validate@6.1.0)':
+  '@google/genai@3.7.0(bufferutil@4.2.0)(utf-8-validate@6.1.0)':
     dependencies:
       google-auth-library: 10.9.1
       p-retry: 4.6.2

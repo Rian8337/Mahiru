@@ -3,7 +3,7 @@ import { GoogleGenAI } from "@google/genai";
 import { EventUtil } from "@structures/core/EventUtil";
 import { heading, HeadingLevel, Message } from "discord.js";
 
-const ai = new GoogleGenAI({});
+const ai = new GoogleGenAI({ apiVersion: "v1beta" });
 
 export const run: EventUtil["run"] = async (_, message: Message) => {
     if (

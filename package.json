@@ -47,7 +47,7 @@
   "dependencies": {
     "@discordjs/opus": "^0.10.0",
     "@discordjs/voice": "^0.18.0",
-    "@google/genai": "^1.52.0",
+    "@google/genai": "^3.7.0",
     "@rian8337/osu-base": "4.0.0-beta.104",
     "@rian8337/osu-difficulty-calculator": "4.0.0-beta.104",
     "@rian8337/osu-droid-replay-analyzer": "4.0.0-beta.104",

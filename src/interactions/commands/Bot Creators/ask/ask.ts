@@ -9,7 +9,7 @@ import { CommandCategory } from "@enums/core/CommandCategory";
 import { SlashCommand } from "@structures/core/SlashCommand";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 
-const ai = new GoogleGenAI({});
+const ai = new GoogleGenAI({ apiVersion: "v1beta" });
 
 export const run: SlashCommand["run"] = async (_, interaction) => {
     const prompt = interaction.options.getString("prompt", true).trim();
