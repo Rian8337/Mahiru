@@ -6,7 +6,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
-    "format-code": "prettier -w --loglevel=silent \"src/**\"",
+    "format": "oxfmt",
     "lint": "oxlint",
     "start": "node --trace-warnings .",
     "startDebug": "node --trace-warnings --inspect .",
@@ -38,9 +38,9 @@
     "@types/d3": "^6.7.8",
     "@types/node": "^26.6.11",
     "@types/yt-search": "^2.10.3",
+    "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",
-    "prettier": "^3.8.3",
     "tsc-alias": "^1.9.12",
     "typescript": "^7.0.2",
     "vitest": "5.0.3"
