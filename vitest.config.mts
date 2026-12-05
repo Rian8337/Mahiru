@@ -18,9 +18,16 @@ export default defineConfig({
             alias("localization", "localization"),
             alias("structures", "structures"),
             alias("utils", "utils"),
+            {
+                find: /^@test\//,
+                replacement: fileURLToPath(new URL("./tests/", import.meta.url)),
+            },
         ],
     },
     test: {
-        include: ["src/**/*.test.ts"],
+        include: ["tests/unit/**/*.test.ts", "tests/integration/**/*.test.ts"],
+        setupFiles: ["./tests/setup/setup.ts"],
+        mockReset: true,
+        passWithNoTests: false,
     },
 });

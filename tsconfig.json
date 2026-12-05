@@ -17,6 +17,7 @@
       "@interactions/*": ["./src/interactions/*"],
       "@localization/*": ["./src/localization/*"],
       "@structures/*": ["./src/structures/*"],
+      "@test/*": ["./tests/*"],
       "@utils/*": ["./src/utils/*"]
     },
     "esModuleInterop": true,

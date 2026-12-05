@@ -8,7 +8,7 @@ import {
     MockInstance,
     vi,
 } from "vitest";
-import { ModValidationHelper } from "./ModValidationHelper";
+import { ModValidationHelper } from "@utils/helpers/ModValidationHelper";
 
 let warn: MockInstance;
 

@@ -9,7 +9,7 @@ import {
     MockInstance,
     vi,
 } from "vitest";
-import { ChallengeRankHelper } from "./ChallengeRankHelper";
+import { ChallengeRankHelper } from "@utils/helpers/ChallengeRankHelper";
 
 describe("ChallengeRankHelper.isRequirementMet", () => {
     let warn: MockInstance;

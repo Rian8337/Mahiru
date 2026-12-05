@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { StringHelper } from "./StringHelper";
+import { StringHelper } from "@utils/helpers/StringHelper";
 
 describe("StringHelper.truncate", () => {
     it("truncates descriptions to 1024 characters", () => {

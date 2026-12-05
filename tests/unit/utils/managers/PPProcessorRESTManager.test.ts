@@ -10,8 +10,8 @@ import {
     type Mock,
     vi,
 } from "vitest";
-import { PPProcessorRESTManager } from "./PPProcessorRESTManager";
-import { RESTManager } from "./RESTManager";
+import { PPProcessorRESTManager } from "@utils/managers/PPProcessorRESTManager";
+import { RESTManager } from "@utils/managers/RESTManager";
 
 function response(statusCode: number, body: unknown): RequestResponse {
     return {

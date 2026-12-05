@@ -1,7 +1,7 @@
 import { Modes } from "@rian8337/osu-base";
 import { PPVariantSummary } from "@structures/utils/PPVariantSummary";
 import { describe, expect, it } from "vitest";
-import { checkVariant, variantRejectionKey } from "./variantChoice";
+import { checkVariant, variantRejectionKey } from "@utils/pp/variantChoice";
 
 function variant(overrides: Partial<PPVariantSummary> = {}): PPVariantSummary {
     return {

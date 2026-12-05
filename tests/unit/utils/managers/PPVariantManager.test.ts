@@ -10,8 +10,8 @@ import {
     type Mock,
     vi,
 } from "vitest";
-import { PPProcessorRESTManager } from "./PPProcessorRESTManager";
-import { PPVariantManager } from "./PPVariantManager";
+import { PPProcessorRESTManager } from "@utils/managers/PPProcessorRESTManager";
+import { PPVariantManager } from "@utils/managers/PPVariantManager";
 
 function variant(
     name: string,

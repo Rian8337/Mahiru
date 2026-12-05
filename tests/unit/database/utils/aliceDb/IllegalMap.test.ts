@@ -1,7 +1,7 @@
 import { DroidAPIRequestBuilder, RequestResponse } from "@rian8337/osu-base";
 import consola from "consola";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { IllegalMap } from "./IllegalMap";
+import { IllegalMap } from "@database/utils/aliceDb/IllegalMap";
 
 const database = vi.hoisted(() => ({
     scores: [] as { id: number; mods: string }[],
