@@ -12,6 +12,7 @@
     "paths": {
       "@core/*": ["./src/core/*"],
       "@database/*": ["./src/database/*"],
+      "@dependencies/*": ["./src/dependencies/*"],
       "@enums/*": ["./src/enums/*"],
       "@events/*": ["./src/events/*"],
       "@interactions/*": ["./src/interactions/*"],

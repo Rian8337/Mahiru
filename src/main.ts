@@ -1,3 +1,4 @@
+import "reflect-metadata";
 import "./environment";
 import { Bot } from "@core/Bot";
 import {
