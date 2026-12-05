@@ -70,6 +70,7 @@
     "words-count": "^2.0.2",
     "youtube-dl-exec": "3.0.13",
     "yt-search": "^2.13.1",
-    "zlib-sync": "^0.1.10"
+    "zlib-sync": "^0.1.10",
+    "zod": "^4.6.7"
   }
 }

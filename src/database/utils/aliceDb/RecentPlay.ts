@@ -1,5 +1,5 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { officialPool } from "@database/official/OfficialDatabasePool";
+import { getOfficialPool } from "@database/official/OfficialDatabasePool";
 import {
     constructOfficialDatabaseTable,
     OfficialDatabaseTables,
@@ -152,7 +152,7 @@ export class RecentPlay extends Manager {
      */
     async getTotalScore(): Promise<number> {
         if (this.scoreMultiplier === null) {
-            const difficultyMetadata = await officialPool
+            const difficultyMetadata = await getOfficialPool()
                 .query<RowDataPacket[]>(
                     `SELECT * FROM ${constructOfficialDatabaseTable(OfficialDatabaseTables.beatmapDifficulty)} WHERE beatmap_hash = ? LIMIT 1`,
                     [this.hash],

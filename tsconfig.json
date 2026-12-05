@@ -17,6 +17,7 @@
       "@events/*": ["./src/events/*"],
       "@interactions/*": ["./src/interactions/*"],
       "@localization/*": ["./src/localization/*"],
+      "@services/*": ["./src/services/*"],
       "@structures/*": ["./src/structures/*"],
       "@test/*": ["./tests/*"],
       "@utils/*": ["./src/utils/*"]

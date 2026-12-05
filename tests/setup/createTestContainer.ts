@@ -4,6 +4,7 @@ import type { RuntimeInstances } from "@dependencies/RuntimeInstances";
 import type { Db } from "mongodb";
 import type { Pool } from "mysql2/promise";
 import { container, type DependencyContainer } from "tsyringe";
+import { testConfig } from "./testConfig";
 
 export interface TestContainerOptions {
     /**
@@ -29,6 +30,7 @@ export async function createTestContainer(
     const child = container.createChildContainer();
 
     registerDependencies(child, {
+        config: testConfig,
         discordClient: {} as Bot,
         aliceDb: {} as Db,
         elainaDb: {} as Db,

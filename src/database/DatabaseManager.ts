@@ -1,3 +1,4 @@
+import { Config } from "@core/Config";
 import { Db, MongoClient } from "mongodb";
 import consola from "consola";
 import { AliceDBCollection } from "./AliceDBCollection";
@@ -48,7 +49,7 @@ export abstract class DatabaseManager {
     private static async initElainaDB(): Promise<void> {
         const elainaURI: string =
             "mongodb://" +
-            process.env.ELAINA_DB_KEY +
+            Config.env.ELAINA_DB_KEY +
             "@elainadb-shard-00-00-r6qx3.mongodb.net:27017,elainadb-shard-00-01-r6qx3.mongodb.net:27017,elainadb-shard-00-02-r6qx3.mongodb.net:27017/test?ssl=true&replicaSet=ElainaDB-shard-0&authSource=admin&retryWrites=true";
         const elainaDb: MongoClient = await new MongoClient(elainaURI, {
             ignoreUndefined: true,
@@ -67,7 +68,7 @@ export abstract class DatabaseManager {
     private static async initAliceDB(): Promise<void> {
         const aliceURI: string =
             "mongodb+srv://" +
-            process.env.ALICE_DB_KEY +
+            Config.env.ALICE_DB_KEY +
             "@alicedb-hoexz.gcp.mongodb.net/test?retryWrites=true&w=majority";
         const aliceDb: MongoClient = await new MongoClient(aliceURI, {
             ignoreUndefined: true,

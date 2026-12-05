@@ -6,9 +6,12 @@ import { Config } from "@core/Config";
  * A REST manager for the beatmap processor.
  */
 export abstract class BeatmapProcessorRESTManager extends RESTManager {
-    private static readonly endpoint = Config.isDebug
-        ? "https://droidpp.osudroid.moe/api/beatmap/"
-        : "http://localhost:3017/api/beatmap/";
+    // A getter so that `Config.isDebug` is read at call time, not while the module loads.
+    private static get endpoint(): string {
+        return Config.isDebug
+            ? "https://droidpp.osudroid.moe/api/beatmap/"
+            : "http://localhost:3017/api/beatmap/";
+    }
 
     /**
      * Obtains a beatmap.
@@ -21,7 +24,7 @@ export abstract class BeatmapProcessorRESTManager extends RESTManager {
     ): Promise<OsuAPIResponse | null> {
         const url = new URL(`${this.endpoint}getbeatmap`);
 
-        url.searchParams.append("key", process.env.DROID_SERVER_INTERNAL_KEY!);
+        url.searchParams.append("key", Config.env.DROID_SERVER_INTERNAL_KEY);
 
         if (typeof idOrHash === "number") {
             url.searchParams.append("id", idOrHash.toString());
@@ -53,7 +56,7 @@ export abstract class BeatmapProcessorRESTManager extends RESTManager {
     ): Promise<Buffer | null> {
         const url = new URL(`${this.endpoint}getbeatmapfile`);
 
-        url.searchParams.append("key", process.env.DROID_SERVER_INTERNAL_KEY!);
+        url.searchParams.append("key", Config.env.DROID_SERVER_INTERNAL_KEY);
 
         if (typeof idOrHash === "number") {
             url.searchParams.append("id", idOrHash.toString());
@@ -83,7 +86,7 @@ export abstract class BeatmapProcessorRESTManager extends RESTManager {
     static async getBeatmapset(id: number): Promise<OsuAPIResponse[] | null> {
         const url = new URL(`${this.endpoint}getbeatmaps`);
 
-        url.searchParams.append("key", process.env.DROID_SERVER_INTERNAL_KEY!);
+        url.searchParams.append("key", Config.env.DROID_SERVER_INTERNAL_KEY);
         url.searchParams.append("id", id.toString());
 
         const result = await this.request(url).catch((e: unknown) => {

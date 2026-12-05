@@ -10,16 +10,21 @@ export abstract class EmoteManager extends Manager {
     /**
      * The osu!droid logo as emote.
      */
-    static readonly osudroidLogo = formatEmoji(
-        Config.isDebug ? "1365833549403390042" : "1365832171327066196",
-    );
+    static get osudroidLogo(): string {
+        // A getter so that `Config.isDebug` is read at call time, not while the module loads.
+        return formatEmoji(
+            Config.isDebug ? "1365833549403390042" : "1365832171327066196",
+        );
+    }
 
     /**
      * The osu!lazer logo as emote.
      */
-    static readonly osuLazerLogo = formatEmoji(
-        Config.isDebug ? "1365833887015768094" : "1365834037641613332",
-    );
+    static get osuLazerLogo(): string {
+        return formatEmoji(
+            Config.isDebug ? "1365833887015768094" : "1365834037641613332",
+        );
+    }
 
     /**
      * Gets an emoji that represents a rank.

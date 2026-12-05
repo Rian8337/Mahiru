@@ -6,15 +6,24 @@ import { bold, formatEmoji } from "discord.js";
  * A utility to create messages that will be sent to the user.
  */
 export abstract class MessageCreator {
-    private static readonly acceptPrefix = formatEmoji(
-        Config.isDebug ? "1300058883364225104" : "1300047299548024942",
-    );
-    private static readonly rejectPrefix = formatEmoji(
-        Config.isDebug ? "1300058912279761011" : "1300047123554762772",
-    );
-    private static readonly warnPrefix = formatEmoji(
-        Config.isDebug ? "1300058934811295846" : "1300047227116585020",
-    );
+    // These are getters so that `Config.isDebug` is read at call time, not while the module loads.
+    private static get acceptPrefix(): string {
+        return formatEmoji(
+            Config.isDebug ? "1300058883364225104" : "1300047299548024942",
+        );
+    }
+
+    private static get rejectPrefix(): string {
+        return formatEmoji(
+            Config.isDebug ? "1300058912279761011" : "1300047123554762772",
+        );
+    }
+
+    private static get warnPrefix(): string {
+        return formatEmoji(
+            Config.isDebug ? "1300058934811295846" : "1300047227116585020",
+        );
+    }
 
     /**
      * Creates a message indicating a success to be sent to the user.

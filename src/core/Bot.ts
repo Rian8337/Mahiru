@@ -6,7 +6,6 @@ import {
     Collection,
     GatewayIntentBits,
     Partials,
-    Snowflake,
 } from "discord.js";
 import consola from "consola";
 import { SlashCommand } from "@structures/core/SlashCommand";
@@ -112,11 +111,7 @@ export class Bot extends Client<true> {
         await LocaleHelper.loadLocales();
         await AnniversaryTriviaManager.init();
 
-        await super.login(
-            Config.isDebug
-                ? process.env.DEBUG_BOT_TOKEN
-                : process.env.BOT_TOKEN,
-        );
+        await super.login(Config.botToken);
 
         await this.initUtils();
         await this.registerDeployCommands();
@@ -549,16 +544,8 @@ export class Bot extends Client<true> {
     private async registerDeployCommands(
         forceRegister?: boolean,
     ): Promise<void> {
-        const deployCommandID = <Snowflake>(
-            (Config.isDebug
-                ? process.env.DEBUG_BOT_DEPLOY_ID
-                : process.env.BOT_DEPLOY_ID)
-        );
-        const undeployCommandID = <Snowflake>(
-            (Config.isDebug
-                ? process.env.DEBUG_BOT_UNDEPLOY_ID
-                : process.env.BOT_UNDEPLOY_ID)
-        );
+        const deployCommandID = Config.deployCommandId;
+        const undeployCommandID = Config.undeployCommandId;
 
         const registerCommand = async (name: string): Promise<void> => {
             consola.info(`Registering ${name} command`);

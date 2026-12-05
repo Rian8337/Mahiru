@@ -16,6 +16,8 @@ export function registerDependencies(
     container: DependencyContainer,
     instances: RuntimeInstances,
 ) {
+    container.registerInstance(dependencyTokens.config, instances.config);
+
     container.registerInstance(
         dependencyTokens.discordClient,
         instances.discordClient,

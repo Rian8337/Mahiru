@@ -1,6 +1,9 @@
 import { PPCalculationMethod } from "@enums/utils/PPCalculationMethod";
 import { Modes, RequestResponse } from "@rian8337/osu-base";
+import { getContainer, useContainer } from "@dependencies/container";
+import { createTestContainer } from "@test/setup/createTestContainer";
 import consola from "consola";
+import type { DependencyContainer } from "tsyringe";
 import {
     afterEach,
     beforeEach,
@@ -22,20 +25,21 @@ function response(statusCode: number, body: unknown): RequestResponse {
 
 describe("PPProcessorRESTManager", () => {
     let request: Mock<typeof RESTManager.request>;
+    let previousContainer: DependencyContainer;
+    let testContainer: DependencyContainer & AsyncDisposable;
 
-    beforeEach(() => {
-        Object.assign(process.env, {
-            DPP_BROKER_URL: "http://broker.test",
-            DPP_BROKER_KEY: "broker-key",
-            DPP_SCORE_SERVICE_URL: "http://scores.test",
-            DPP_SCORE_SERVICE_KEY: "score-key",
-        });
+    beforeEach(async () => {
+        previousContainer = getContainer();
+        testContainer = await createTestContainer();
+        useContainer(testContainer);
 
         request = vi.spyOn(RESTManager, "request");
         vi.spyOn(consola, "error").mockImplementation(() => undefined);
     });
 
-    afterEach(() => {
+    afterEach(async () => {
+        useContainer(previousContainer);
+        await testContainer[Symbol.asyncDispose]();
         vi.restoreAllMocks();
     });
 

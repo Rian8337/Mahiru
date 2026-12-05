@@ -1,22 +1,38 @@
 import "reflect-metadata";
 import "./environment";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { officialPool } from "@database/official/OfficialDatabasePool";
+import {
+    createOfficialPool,
+    getOfficialPool,
+} from "@database/official/OfficialDatabasePool";
 import {
     constructOfficialDatabaseTable,
     OfficialDatabaseTables,
 } from "@database/official/OfficialDatabaseTables";
 import { OfficialDatabaseBestScore } from "@database/official/schema/OfficialDatabaseBestScore";
 import { OfficialDatabaseScore } from "@database/official/schema/OfficialDatabaseScore";
+import { getContainer } from "@dependencies/container";
+import { dependencyTokens } from "@dependencies/tokens";
 import { PlayerTotalsCalculator } from "@rian8337/osu-droid-utilities";
+import { createConfigService } from "@services/config/configServiceFactory";
+import { url } from "inspector";
 import { RowDataPacket } from "mysql2";
+
+// Interim wiring until the bootstrap calls `registerDependencies`.
+const configService = createConfigService(process.env, !!url());
+
+getContainer().registerInstance(dependencyTokens.config, configService);
+getContainer().registerInstance(
+    dependencyTokens.officialDb,
+    createOfficialPool(configService.env),
+);
 
 function getScores(
     id: number,
 ): Promise<
     Map<string, Pick<OfficialDatabaseScore, "id" | "total_score" | "hash">>
 > {
-    return officialPool
+    return getOfficialPool()
         .query<RowDataPacket[]>(
             `SELECT id, total_score, hash FROM ${constructOfficialDatabaseTable(OfficialDatabaseTables.score)} WHERE uid = ?`,
             [id],
@@ -48,7 +64,7 @@ function getScores(
 function getBestScores(
     id: number,
 ): Promise<Map<string, Pick<OfficialDatabaseBestScore, "id" | "pp" | "hash">>> {
-    return officialPool
+    return getOfficialPool()
         .query<RowDataPacket[]>(
             `SELECT id, pp, hash FROM ${constructOfficialDatabaseTable(OfficialDatabaseTables.bestScore)} WHERE uid = ?`,
             [id],
@@ -131,7 +147,7 @@ DatabaseManager.init().then(async () => {
             );
 
             // Mark the uid as archived.
-            await officialPool.query(
+            await getOfficialPool().query(
                 `UPDATE ${userTable} SET archived = 1 WHERE id = ?`,
                 [uidToTransfer],
             );
@@ -158,7 +174,7 @@ DatabaseManager.init().then(async () => {
                 }
             }
 
-            let connection = await officialPool.getConnection();
+            let connection = await getOfficialPool().getConnection();
 
             try {
                 await connection.beginTransaction();
@@ -208,7 +224,7 @@ DatabaseManager.init().then(async () => {
                 }
             }
 
-            connection = await officialPool.getConnection();
+            connection = await getOfficialPool().getConnection();
 
             try {
                 await connection.beginTransaction();
@@ -235,7 +251,7 @@ DatabaseManager.init().then(async () => {
             }
 
             // Finally, change the uid of the scores to the transfer uid.
-            connection = await officialPool.getConnection();
+            connection = await getOfficialPool().getConnection();
 
             try {
                 await connection.beginTransaction();
@@ -281,7 +297,7 @@ DatabaseManager.init().then(async () => {
         }
 
         // Update user statistics.
-        const topScores = await officialPool
+        const topScores = await getOfficialPool()
             .query<RowDataPacket[]>(
                 `SELECT pp, accuracy FROM ${bestScoreTable} WHERE uid = ? ORDER BY pp DESC LIMIT ${PlayerTotalsCalculator.countedScores.toString()}`,
                 [transfer.transferUid],
@@ -297,7 +313,7 @@ DatabaseManager.init().then(async () => {
         const { pp: totalPP, accuracy } =
             PlayerTotalsCalculator.calculate(topScores);
 
-        const connection = await officialPool.getConnection();
+        const connection = await getOfficialPool().getConnection();
 
         try {
             await connection.query(

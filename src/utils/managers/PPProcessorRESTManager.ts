@@ -1,3 +1,4 @@
+import { Config } from "@core/Config";
 import { PPCalculationMethod } from "@enums/utils/PPCalculationMethod";
 import { Modes, RequestResponse, SerializedMod } from "@rian8337/osu-base";
 import {
@@ -51,8 +52,10 @@ export abstract class PPProcessorRESTManager extends RESTManager {
         return this.requireEnv("DPP_SCORE_SERVICE_URL");
     }
 
-    private static requireEnv(name: string): string {
-        const value = process.env[name];
+    private static requireEnv(
+        name: "DPP_BROKER_URL" | "DPP_SCORE_SERVICE_URL",
+    ): string {
+        const value = Config.env[name];
 
         if (!value) {
             throw new Error(`${name} is not set`);
@@ -158,7 +161,7 @@ export abstract class PPProcessorRESTManager extends RESTManager {
             ...options,
             headers: {
                 ...options.headers,
-                ...this.getHeaders(process.env.DPP_BROKER_KEY, actingUid),
+                ...this.getHeaders(Config.env.DPP_BROKER_KEY, actingUid),
             },
         }).catch(() => null);
 
@@ -689,7 +692,7 @@ export abstract class PPProcessorRESTManager extends RESTManager {
 
         const result = await this.request(url, {
             headers: this.getHeaders(
-                process.env.DPP_SCORE_SERVICE_KEY,
+                Config.env.DPP_SCORE_SERVICE_KEY,
                 actingUid,
             ),
         }).catch(() => null);

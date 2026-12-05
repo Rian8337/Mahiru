@@ -1,5 +1,8 @@
 import { DroidAPIRequestBuilder, RequestResponse } from "@rian8337/osu-base";
+import { getContainer, useContainer } from "@dependencies/container";
+import { createTestContainer } from "@test/setup/createTestContainer";
 import consola from "consola";
+import type { DependencyContainer } from "tsyringe";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IllegalMap } from "@database/utils/aliceDb/IllegalMap";
 
@@ -9,9 +12,9 @@ const database = vi.hoisted(() => ({
 }));
 
 vi.mock("@database/official/OfficialDatabasePool", () => ({
-    officialPool: {
+    getOfficialPool: () => ({
         query: () => Promise.resolve([database.scores.slice(0, 100)]),
-    },
+    }),
 }));
 
 vi.mock("@database/DatabaseManager", () => ({
@@ -50,8 +53,14 @@ function score(id: number, mods: string) {
 
 describe("IllegalMap.scanAndDelete", () => {
     const wiped: number[] = [];
+    let previousContainer: DependencyContainer;
+    let testContainer: DependencyContainer & AsyncDisposable;
 
-    beforeEach(() => {
+    beforeEach(async () => {
+        previousContainer = getContainer();
+        testContainer = await createTestContainer();
+        useContainer(testContainer);
+
         wiped.length = 0;
         vi.spyOn(consola, "warn").mockImplementation(() => undefined);
         // The URL cannot be built without a key.
@@ -73,7 +82,9 @@ describe("IllegalMap.scanAndDelete", () => {
         });
     });
 
-    afterEach(() => {
+    afterEach(async () => {
+        useContainer(previousContainer);
+        await testContainer[Symbol.asyncDispose]();
         vi.restoreAllMocks();
     });
 

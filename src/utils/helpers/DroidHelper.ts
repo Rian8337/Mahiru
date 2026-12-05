@@ -1,6 +1,6 @@
 import { Config } from "@core/Config";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { officialPool } from "@database/official/OfficialDatabasePool";
+import { getOfficialPool } from "@database/official/OfficialDatabasePool";
 import {
     constructOfficialDatabaseTable,
     OfficialDatabaseTables,
@@ -85,7 +85,7 @@ export abstract class DroidHelper {
             ).map((v) => new Score(v));
         }
 
-        const leaderboardQuery = await officialPool.query<RowDataPacket[]>(
+        const leaderboardQuery = await getOfficialPool().query<RowDataPacket[]>(
             `SELECT
                 score.id as id,
                 score.uid as uid,
@@ -170,7 +170,7 @@ export abstract class DroidHelper {
             return response.map((v) => v.id);
         }
 
-        const scoreQuery = await officialPool.query<RowDataPacket[]>(
+        const scoreQuery = await getOfficialPool().query<RowDataPacket[]>(
             `SELECT score.id as id
                 FROM ${constructOfficialDatabaseTable(OfficialDatabaseTables.score)} score, ${constructOfficialDatabaseTable(OfficialDatabaseTables.user)} user
                 WHERE score.hash = ? AND score.score > 0 AND user.id = score.uid ORDER BY score.total_score DESC LIMIT 100;`,
@@ -222,7 +222,7 @@ export abstract class DroidHelper {
             return response;
         }
 
-        const leaderboardQuery = await officialPool.query<RowDataPacket[]>(
+        const leaderboardQuery = await getOfficialPool().query<RowDataPacket[]>(
             `SELECT id, username, pp, playcount, accuracy FROM ${constructOfficialDatabaseTable(
                 OfficialDatabaseTables.user,
             )} WHERE banned = 0 AND restrict_mode = 0 AND archived = 0 ORDER BY pp DESC LIMIT ? OFFSET ?;`,
@@ -253,7 +253,7 @@ export abstract class DroidHelper {
             return [];
         }
 
-        const scoreQuery = await officialPool.query<RowDataPacket[]>(
+        const scoreQuery = await getOfficialPool().query<RowDataPacket[]>(
             `SELECT ${
                 // Retrieve everything if no columns are specified.
                 // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
@@ -310,7 +310,7 @@ export abstract class DroidHelper {
             ).map((v) => new Score(v));
         }
 
-        const scoreQuery = await officialPool.query<RowDataPacket[]>(
+        const scoreQuery = await getOfficialPool().query<RowDataPacket[]>(
             `SELECT
                 score.id as id,
                 score.uid as uid,
@@ -356,7 +356,7 @@ export abstract class DroidHelper {
             return Player.getInformation(uidOrUsername);
         }
 
-        const playerQuery = await officialPool.query<RowDataPacket[]>(
+        const playerQuery = await getOfficialPool().query<RowDataPacket[]>(
             `SELECT ${
                 // Retrieve everything if no columns are specified.
                 // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
@@ -385,7 +385,7 @@ export abstract class DroidHelper {
             return null;
         }
 
-        const rankQuery = await officialPool.query<RowDataPacket[]>(
+        const rankQuery = await getOfficialPool().query<RowDataPacket[]>(
             `SELECT COUNT(*) + 1 FROM ${constructOfficialDatabaseTable(
                 OfficialDatabaseTables.user,
             )} WHERE banned = 0 AND restrict_mode = 0 AND archived = 0 AND score > ?;`,
@@ -416,7 +416,7 @@ export abstract class DroidHelper {
             OfficialDatabaseTables.user,
         );
 
-        const rankQuery = await officialPool.query<RowDataPacket[]>(
+        const rankQuery = await getOfficialPool().query<RowDataPacket[]>(
             `SELECT COUNT(*) + 1 FROM ${table} WHERE banned = 0 AND restrict_mode = 0 AND archived = 0 AND pp > (SELECT pp FROM ${table} WHERE id = ?);`,
             [id],
         );
@@ -522,7 +522,7 @@ export abstract class DroidHelper {
                 : OfficialDatabaseTables.score,
         );
 
-        const scoreQuery = await officialPool.query<RowDataPacket[]>(
+        const scoreQuery = await getOfficialPool().query<RowDataPacket[]>(
             `SELECT ${
                 // Retrieve everything if no columns are specified.
                 // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
@@ -587,7 +587,7 @@ export abstract class DroidHelper {
             ).map((v) => new Score(v));
         }
 
-        const scoreQuery = await officialPool.query<RowDataPacket[]>(
+        const scoreQuery = await getOfficialPool().query<RowDataPacket[]>(
             `SELECT ${
                 // Retrieve everything if no columns are specified.
                 // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
@@ -740,7 +740,7 @@ export abstract class DroidHelper {
             );
         }
 
-        const playerQuery = await officialPool
+        const playerQuery = await getOfficialPool()
             .query<RowDataPacket[]>(
                 `SELECT username FROM ${constructOfficialDatabaseTable(OfficialDatabaseTables.user)} WHERE username LIKE ? LIMIT ${amount.toString()};`,
                 [`${name}%`],
