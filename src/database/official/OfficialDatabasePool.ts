@@ -1,7 +1,4 @@
-import { config } from "dotenv";
 import { createPool } from "mysql2/promise";
-
-config();
 
 /**
  * The game's database connection.

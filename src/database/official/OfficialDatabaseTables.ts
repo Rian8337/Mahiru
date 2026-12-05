@@ -1,7 +1,3 @@
-import { config } from "dotenv";
-
-config();
-
 /**
  * Available table names in the game's database.
  */

@@ -1,3 +1,4 @@
+import "./environment";
 import { DatabaseManager } from "@database/DatabaseManager";
 import { officialPool } from "@database/official/OfficialDatabasePool";
 import {
