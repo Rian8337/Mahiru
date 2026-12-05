@@ -1,6 +1,5 @@
 import { BeatmapDifficultyHelper } from "./BeatmapDifficultyHelper";
 import {
-    CacheableDifficultyAttributes,
     IOsuPerformanceAttributes,
     OsuDifficultyAttributes,
     OsuDifficultyCalculator,

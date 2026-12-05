@@ -1,4 +1,3 @@
-import { Config } from "@core/Config";
 import { Constants } from "@core/Constants";
 import { AntiSpamLocalization } from "@localization/events/messageCreate/antiSpam/AntiSpamLocalization";
 import { EventUtil } from "@structures/core/EventUtil";

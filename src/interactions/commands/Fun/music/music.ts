@@ -8,7 +8,6 @@ import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { GuildMember } from "discord.js";
 import { MusicLocalization } from "@localization/interactions/commands/Fun/music/MusicLocalization";
-import { Language } from "@localization/base/Language";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 
 export const run: SlashCommand["run"] = async (_, interaction) => {

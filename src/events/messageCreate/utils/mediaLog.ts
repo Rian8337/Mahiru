@@ -1,4 +1,4 @@
-import { Message, EmbedBuilder, hyperlink } from "discord.js";
+import { Message, hyperlink } from "discord.js";
 import { EventUtil } from "@structures/core/EventUtil";
 import { Constants } from "@core/Constants";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";

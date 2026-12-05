@@ -2,7 +2,6 @@ import { Message, Snowflake, TextChannel } from "discord.js";
 import { DatabaseManager } from "@database/DatabaseManager";
 import { EventUtil } from "@structures/core/EventUtil";
 import { Constants } from "@core/Constants";
-import { PlayerInfo } from "@database/utils/aliceDb/PlayerInfo";
 
 const coinCooldown: Set<Snowflake> = new Set();
 

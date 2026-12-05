@@ -13,7 +13,6 @@ import {
     Role,
     Snowflake,
 } from "discord.js";
-import { CacheManager } from "@utils/managers/CacheManager";
 
 /**
  * Represents a guild's punishment configuration.

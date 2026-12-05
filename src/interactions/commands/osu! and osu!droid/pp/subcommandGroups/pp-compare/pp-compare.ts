@@ -7,10 +7,8 @@ import {
     PPLocalization,
     PPStrings,
 } from "@localization/interactions/commands/osu!droid Elaina PP Project/pp/PPLocalization";
-import { ModUtil } from "@rian8337/osu-base";
 import { Player } from "@rian8337/osu-droid-utilities";
 import { SlashSubcommandGroup } from "@structures/core/SlashSubcommandGroup";
-import { DatabaseUserBind } from "@structures/database/elainaDb/DatabaseUserBind";
 import { OnButtonPageChange } from "@structures/utils/OnButtonPageChange";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { MessageButtonCreator } from "@utils/creators/MessageButtonCreator";

@@ -2,7 +2,6 @@ import { DatabaseManager } from "@database/DatabaseManager";
 import { RoleColorType } from "@enums/interactions/RoleColorType";
 import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { MessageCreator } from "@utils/creators/MessageCreator";
-import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 import { StringHelper } from "@utils/helpers/StringHelper";
 import { ColorResolvable, Constants, GuildFeature } from "discord.js";

@@ -9,7 +9,6 @@ import { LeaderboardLocalization } from "@localization/interactions/commands/osu
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 import { Modes } from "@rian8337/osu-base";
-import { inlineCode } from "discord.js";
 import { PPVariantManager } from "@utils/managers/PPVariantManager";
 import { DefaultPPVariants } from "@utils/pp/DefaultPPVariants";
 import { checkVariant, variantRejectionKey } from "@utils/pp/variantChoice";

@@ -3,7 +3,6 @@ import { DatabaseManager } from "@database/DatabaseManager";
 import { PlayerInfoCollectionManager } from "@database/managers/aliceDb/PlayerInfoCollectionManager";
 import { PlayerInfo } from "@database/utils/aliceDb/PlayerInfo";
 import { SlashSubcommand } from "@structures/core/SlashSubcommand";
-import { DatabasePlayerInfo } from "@structures/database/aliceDb/DatabasePlayerInfo";
 import { DailyLocalization } from "@localization/interactions/commands/osu! and osu!droid/daily/DailyLocalization";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { MessageCreator } from "@utils/creators/MessageCreator";

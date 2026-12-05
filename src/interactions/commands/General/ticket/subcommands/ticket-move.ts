@@ -5,7 +5,6 @@ import { SupportTicket } from "@database/utils/aliceDb/SupportTicket";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
 import { TicketLocalization } from "@localization/interactions/commands/General/ticket/TicketLocalization";
 import { SlashSubcommand } from "@structures/core/SlashSubcommand";
-import { DatabaseSupportTicket } from "@structures/database/aliceDb/DatabaseSupportTicket";
 import { MessageButtonCreator } from "@utils/creators/MessageButtonCreator";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";

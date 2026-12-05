@@ -1,0 +1,42 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "oxc", "import", "node", "vitest"],
+  "options": {
+    "typeAware": true
+  },
+  "ignorePatterns": ["dist/**"],
+  "rules": {
+    "typescript/no-non-null-assertion": "off",
+    "typescript/unified-signatures": "off",
+
+    // TODO(phase-2): 410 violations
+    "typescript/no-floating-promises": "off",
+    // TODO(phase-2): 44 violations
+    "typescript/restrict-template-expressions": "off",
+    // TODO(phase-2): 12 violations
+    "eslint/no-unused-expressions": "off",
+    // TODO(phase-2): 6 violations
+    "typescript/no-misused-spread": "off",
+    // TODO(phase-2): 1 violations
+    "eslint/no-constant-binary-expression": "off",
+    // TODO(phase-2): 1 violations
+    "vitest/require-mock-type-parameters": "off",
+    // TODO(phase-2): 1 violations
+    "eslint/no-eval": "off",
+    // TODO(phase-2): 1 violations
+    "eslint/no-unreachable": "off",
+    // TODO(phase-2): 1 violations
+    "typescript/no-base-to-string": "off",
+    // TODO(phase-2): 1 violations
+    "typescript/await-thenable": "off"
+  },
+  "overrides": [
+    {
+      "files": ["tests/**"],
+      "rules": {
+        "typescript/unbound-method": "off",
+        "vitest/expect-expect": "off"
+      }
+    }
+  ]
+}

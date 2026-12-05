@@ -4,10 +4,10 @@
   "description": "A Discord bot.",
   "main": "dist/main.js",
   "scripts": {
-    "analyze-code": "eslint \"src/**\"",
     "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "format-code": "prettier -w --loglevel=silent \"src/**\"",
+    "lint": "oxlint",
     "start": "node --trace-warnings .",
     "startDebug": "node --trace-warnings --inspect .",
     "startRecalculation": "node --trace-warnings dist/recalculation.js",
@@ -34,18 +34,15 @@
   "author": "Rian8337",
   "license": "MIT",
   "devDependencies": {
-    "@eslint/js": "^9.39.4",
     "@types/adm-zip": "^0.5.8",
     "@types/d3": "^6.7.8",
     "@types/node": "^26.6.11",
     "@types/yt-search": "^2.10.3",
-    "@typescript-eslint/eslint-plugin": "^8.60.1",
-    "@typescript-eslint/parser": "^8.60.1",
-    "eslint": "^9.39.4",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "prettier": "^3.8.3",
     "tsc-alias": "^1.9.12",
     "typescript": "^7.0.2",
-    "typescript-eslint": "^8.60.1",
     "vitest": "5.0.3"
   },
   "dependencies": {

@@ -6,7 +6,6 @@ import { ConstantsLocalization } from "@localization/core/constants/ConstantsLoc
 import { FetchreplayLocalization } from "@localization/interactions/commands/osu! and osu!droid/fetchreplay/FetchreplayLocalization";
 import { Accuracy, Modes } from "@rian8337/osu-base";
 import {
-    ExportedReplayJSONV3,
     ExportedReplayJSONV4,
 } from "@rian8337/osu-droid-replay-analyzer";
 import { Score } from "@rian8337/osu-droid-utilities";

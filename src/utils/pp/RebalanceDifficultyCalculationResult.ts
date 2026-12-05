@@ -1,6 +1,5 @@
 import { MapInfo } from "@rian8337/osu-base";
 import {
-    CacheableDifficultyAttributes,
     IDifficultyAttributes,
 } from "@rian8337/osu-rebalance-difficulty-calculator";
 import { IDifficultyCalculationResult } from "@structures/utils/IDifficultyCalculationResult";

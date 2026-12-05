@@ -12,7 +12,6 @@ import { LocaleHelper } from "@utils/helpers/LocaleHelper";
 import { ProfileManager } from "@utils/managers/ProfileManager";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 import { FindOptions } from "mongodb";
-import { DatabaseUserBind } from "@structures/database/elainaDb/DatabaseUserBind";
 import { DroidHelper } from "@utils/helpers/DroidHelper";
 import { OfficialDatabaseUser } from "@database/official/schema/OfficialDatabaseUser";
 

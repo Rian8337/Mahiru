@@ -1,6 +1,5 @@
 import {
     Message,
-    EmbedBuilder,
     Role,
     TextChannel,
     User,

@@ -4,7 +4,6 @@ import { Language } from "@localization/base/Language";
 import { MessageButtonCreatorLocalization } from "@localization/utils/creators/MessageButtonCreator/MessageButtonCreatorLocalization";
 import { Accuracy, Beatmap, DroidLegacyScoreMultiplierCalculator, Modes, ModUtil } from "@rian8337/osu-base";
 import {
-    ExportedReplayJSONV3,
     ExportedReplayJSONV4,
     ReplayAnalyzer,
 } from "@rian8337/osu-droid-replay-analyzer";

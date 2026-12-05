@@ -7,7 +7,6 @@ import {
 import { Language } from "@localization/base/Language";
 import { GuildMember, PermissionsBitField } from "discord.js";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { GuildPunishmentConfig } from "@database/utils/aliceDb/GuildPunishmentConfig";
 import { CacheManager } from "./CacheManager";
 
 /**
