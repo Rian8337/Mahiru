@@ -80,7 +80,7 @@
   - Run `pnpm type-check`, `pnpm build` and `pnpm test`. All must pass.
   - Fix TS 7 errors in place, with no behaviour changes.
   - `node -e "require('./dist/core/Constants')"` must load without "Cannot find module '@core/…'". That proves tsc-alias rewrote the paths.
-- [ ] **Step 6: Commit** with the message `Upgrade to TypeScript 7 with node16 resolution and tsc-alias`.
+- [ ] **Step 6: Hand over for user review** (do not commit). Suggested commit message: `Upgrade to TypeScript 7 with node16 resolution and tsc-alias`.
 
 ### Task 2: Move tests to `tests/`
 
@@ -95,7 +95,7 @@
   - Set `include` to `["tests/unit/**/*.test.ts", "tests/integration/**/*.test.ts"]`.
   - Set `setupFiles` to `["./tests/setup/setup.ts"]`, `mockReset: true` and `passWithNoTests: false`.
 - [ ] **Step 3:** Run `pnpm test`. Expect the same pass count as before the move (7 files).
-- [ ] **Step 4: Commit** with the message `Move tests to top-level tests folder`.
+- [ ] **Step 4: Hand over for user review** (do not commit). Suggested commit message: `Move tests to top-level tests folder`.
 
 ### Task 3: oxlint replaces ESLint; CI on Node 26 with a lint job
 
@@ -119,7 +119,7 @@
 - [ ] **Step 4:** In CI:
   - Change every `node-version: 24` to `26` and rename the step to `Install Node.js v26`.
   - Add a `lint` job, a copy of the build job that runs `pnpm lint` instead of `pnpm type-check`.
-- [ ] **Step 5: Commit** with the message `Replace ESLint with type-aware oxlint; run CI on Node 26`.
+- [ ] **Step 5: Hand over for user review** (do not commit). Suggested commit message: `Replace ESLint with type-aware oxlint; run CI on Node 26`.
 
 ### Task 4: oxfmt replaces Prettier
 
@@ -130,10 +130,10 @@
 - [ ] **Step 1:** Run `pnpm remove prettier` and `pnpm add -D oxfmt`.
   - Write `.oxfmtrc.json` with `$schema` `./node_modules/oxfmt/configuration_schema.json`, `tabWidth` 4, `printWidth` 80, `sortPackageJson` false, and `ignorePatterns` `["*.json", "*.yml", "*.yaml", "dist/", "node_modules/"]`.
   - Replace the `format-code` script with `"format": "oxfmt"`.
-- [ ] **Step 2: Commit the config alone** with the message `Replace Prettier with oxfmt`.
+- [ ] **Step 2: Hand over the config change for user review** (do not commit). Suggested commit message: `Replace Prettier with oxfmt`.
 - [ ] **Step 3:** Run `pnpm format`. Then run `pnpm type-check && pnpm lint && pnpm test`; all must pass.
-- [ ] **Step 4: Commit the reformat alone** with the message `Reformat codebase with oxfmt`.
-- [ ] **Step 5:** Write that commit's full hash, with a comment line, to `.git-blame-ignore-revs`. Commit with the message `Ignore oxfmt reformat in git blame`.
+- [ ] **Step 4: Hand over the reformat for user review** (do not commit). Suggested commit message: `Reformat codebase with oxfmt`.
+- [ ] **Step 5:** After the user has committed the reformat, write that commit's full hash, with a comment line, to `.git-blame-ignore-revs`. Hand over for user review (do not commit). Suggested commit message: `Ignore oxfmt reformat in git blame`.
 
 ### Task 5: Dependency updates; drop dotenv
 
@@ -162,12 +162,12 @@
   - Make `import "./environment";` the **first** import in `src/main.ts`. CommonJS evaluates imports in order, and `OfficialDatabasePool` reads `process.env` at import time.
   - Remove `config()` and the `dotenv` imports from the two official DB files and `main.ts`. Run `pnpm remove dotenv`.
 - [ ] **Step 4:** Run the test. Expect PASS.
-- [ ] **Step 5: Commit** with the message `Replace dotenv with process.loadEnvFile`.
-- [ ] **Step 6: Bulk-update minors and patches** with `pnpm update` (no `--latest`). Run `pnpm type-check && pnpm test`, then commit with the message `Update dependencies (minor/patch)`.
+- [ ] **Step 5: Hand over for user review** (do not commit). Suggested commit message: `Replace dotenv with process.loadEnvFile`.
+- [ ] **Step 6: Bulk-update minors and patches** with `pnpm update` (no `--latest`). Run `pnpm type-check && pnpm test`, then hand over for user review (do not commit). Suggested commit message: `Update dependencies (minor/patch)`.
 - [ ] **Step 7: Update the majors, one commit each.** Each one is verified by `pnpm type-check && pnpm test`, plus `pnpm build && node -e "require('./dist/<module path>')"` for the module that uses it:
-  1. `pnpm add d3@^7 && pnpm add -D @types/d3@^7`. d3 7 is ESM-only and is loaded through Node's `require(esm)`; there is one user, `BeatmapManager.ts`. Commit with the message `Update d3 to 7`.
-  2. `pnpm add @google/genai@^3`, fixing the API changes in `ask.ts` and `geminiRequest.ts`. Commit with the message `Update @google/genai to 3`.
-  3. `pnpm update-osu-libraries-beta`, and update the `minimumReleaseAgeExclude` versions to match. Commit with the message `Update osu! libraries`.
+  1. `pnpm add d3@^7 && pnpm add -D @types/d3@^7`. d3 7 is ESM-only and is loaded through Node's `require(esm)`; there is one user, `BeatmapManager.ts`. Hand over for user review (do not commit). Suggested commit message: `Update d3 to 7`.
+  2. `pnpm add @google/genai@^3`, fixing the API changes in `ask.ts` and `geminiRequest.ts`. Hand over for user review (do not commit). Suggested commit message: `Update @google/genai to 3`.
+  3. `pnpm update-osu-libraries-beta`, and update the `minimumReleaseAgeExclude` versions to match. Hand over for user review (do not commit). Suggested commit message: `Update osu! libraries`.
 
 ---
 
@@ -209,7 +209,7 @@
   - `tests/setup/setup.ts` is `import "reflect-metadata";`.
   - `register.ts` imports the barrels (`import "@services";` and so on) for their side effects. Add each barrel import in the task that creates the barrel.
 - [ ] **Step 4:** Run it and confirm it passes. Until later tasks add tokens, the completeness test iterates an empty object.
-- [ ] **Step 5: Commit** with the message `Add tsyringe dependency container and registration`.
+- [ ] **Step 5: Hand over for user review** (do not commit). Suggested commit message: `Add tsyringe dependency container and registration`.
 
 ### Task 7: Config service + legacy `Config` facade
 
@@ -240,7 +240,7 @@
 - [ ] **Step 2:** Run the tests and confirm they fail.
 - [ ] **Step 3:** Implement. `isDebug` keeps its source, `!!inspector.url()`, computed in `main.ts`. `testConfig` is a `ConfigService` built from a fixture env object, with `isDebug` false.
 - [ ] **Step 4:** Run the tests and confirm they pass. Run `pnpm type-check` as well.
-- [ ] **Step 5: Commit** with the message `Add zod-validated config service behind legacy Config facade`.
+- [ ] **Step 5: Hand over for user review** (do not commit). Suggested commit message: `Add zod-validated config service behind legacy Config facade`.
 
 ### Task 8: Logger and i18n services
 
@@ -256,7 +256,7 @@
 - Produces:
   - `interface ILogger { info(message: string, ...args: unknown[]): void; success(...); warn(...); error(...) }`. It delegates to `consola`.
   - `type Translator = (key: string, vars?: Record<string, string | number>) => string`
-  - `interface II18nService { t(language: Language, key: string, vars?): string; forNamespace(namespace: string, language: Language): Translator }`
+  - `interface II18nService { translate(language: Language, key: string, vars?): string; createTranslator(namespace: string, language: Language): Translator }`
   - Fallback language is `en`. `resources.ts` statically imports every JSON file, so tsc emits them into `dist`.
   - `i18next.d.ts` declares `CustomTypeOptions.resources` from the `en` imports, so a missing key is a type error.
   - Init is synchronous (`initImmediate: false`) inside the constructor.
@@ -268,7 +268,7 @@
   - These use a fixture namespace in `common.json` with one key present in all four languages and one present only in `en`.
 - [ ] **Step 2:** Run the tests and confirm they fail. Then implement, and confirm they pass.
 - [ ] **Step 3:** Run `pnpm build` and check that `dist/locales/en/common.json` exists.
-- [ ] **Step 4: Commit** with the message `Add logger and i18next-backed i18n service`.
+- [ ] **Step 4: Hand over for user review** (do not commit). Suggested commit message: `Add logger and i18next-backed i18n service`.
 
 ### Task 9: Mongo connections, repositories base, legacy `DatabaseManager` facade, test Mongo
 
@@ -298,7 +298,7 @@
   - `it("dispose closes both clients")`
 - [ ] **Step 2:** Run the tests and confirm they fail. Then implement, and confirm they pass.
 - [ ] **Step 3:** Run `pnpm type-check`. The legacy call `DatabaseManager.init()` in `Bot.ts` becomes a compile error; Task 19 rewires it. Until then, leave a temporary `DatabaseManager.use(await MongoConnections.connect(MongoConnections.buildUris(Config.env)))` in `Bot.start()`, so the bot still boots after this commit.
-- [ ] **Step 4: Commit** with the message `Add MongoConnections and back DatabaseManager with it`.
+- [ ] **Step 4: Hand over for user review** (do not commit). Suggested commit message: `Add MongoConnections and back DatabaseManager with it`.
 
 ### Task 10: Scheduler service + cooldown store
 
@@ -319,7 +319,7 @@
   - `it("ignores zero and negative durations")`
   - `it("scheduler dispose clears pending timers")`. The callback is not called after `vi.advanceTimersByTime`.
 - [ ] **Step 2:** Run the tests and confirm they fail. Then implement, and confirm they pass.
-- [ ] **Step 3: Commit** with the message `Add disposable scheduler and cooldown store`.
+- [ ] **Step 3: Hand over for user review** (do not commit). Suggested commit message: `Add disposable scheduler and cooldown store`.
 
 ### Task 11: Locale service
 
@@ -331,8 +331,8 @@
 
 **Interfaces:**
 - Produces:
-  - `interface ILocalePreferences { channel(id: Snowflake): Language | undefined; guild(id: Snowflake): Language | undefined; user(id: Snowflake): Language | undefined }`. It is implemented over `CacheManager.channelLocale`, `guildLocale` and `userLocale`.
-  - `interface ILocaleService { forInteraction(interaction: BaseInteraction): Language }`
+  - `interface ILocalePreferences { getChannelLanguage(id: Snowflake): Language | undefined; getGuildLanguage(id: Snowflake): Language | undefined; getUserLanguage(id: Snowflake): Language | undefined }`. It is implemented over `CacheManager.channelLocale`, `guildLocale` and `userLocale`.
+  - `interface ILocaleService { getLanguageForInteraction(interaction: BaseInteraction): Language }`
   - It ports `CommandHelper.getLocale`, lines 127–188, without `instanceof`:
     1. If `interaction.channel?.type === ChannelType.DM`, map Discord's locale: `Locale.Korean` → `kr`, `Locale.SpanishES` → `es`, `Locale.Indonesian` → `id`. Otherwise use the user's preference, then `en`.
     2. Otherwise the channel is the thread's parent if `channel?.isThread()`, else `channelId`. Return the channel preference, then the guild preference, then `en`.
@@ -344,7 +344,7 @@
   - `it("uses the parent channel for threads")`
   - `it("works with a plain-object interaction")`. This uses no discord.js classes at all; it is Review Focus groundwork.
 - [ ] **Step 2:** Run the tests and confirm they fail. Then implement, and confirm they pass.
-- [ ] **Step 3: Commit** with the message `Add injectable locale service`.
+- [ ] **Step 3: Hand over for user review** (do not commit). Suggested commit message: `Add injectable locale service`.
 
 ### Task 12: Typed discord.js fakes
 
@@ -370,7 +370,7 @@
   - `it("reply marks the interaction replied")`
   - `it("inGuild reflects guildId")`
 - [ ] **Step 2:** Run the tests and confirm they fail. Then implement, and confirm they pass.
-- [ ] **Step 3: Commit** with the message `Add typed discord.js fakes for tests`.
+- [ ] **Step 3: Hand over for user review** (do not commit). Suggested commit message: `Add typed discord.js fakes for tests`.
 
 ### Task 13: Interaction responder + legacy `InteractionHelper` facade
 
@@ -394,7 +394,7 @@
   - `it("deferReply is a no-op when already replied")`
   - `it("update omits flags when editing")`
 - [ ] **Step 2:** Run the tests and confirm they fail. Then implement, and confirm they pass.
-- [ ] **Step 3: Commit** with the message `Add injectable interaction responder behind InteractionHelper`.
+- [ ] **Step 3: Hand over for user review** (do not commit). Suggested commit message: `Add injectable interaction responder behind InteractionHelper`.
 
 ### Task 14: Discord gateway + prompt service
 
@@ -408,7 +408,7 @@
 **Interfaces:**
 - Produces:
   - `interface IDiscordGateway { getWebSocketPing(): number; reportError(error: unknown): void }`. These are implemented as `Math.abs(client.ws.ping)` and `client.emit("error", error instanceof Error ? error : new Error(String(error)))`.
-  - `interface IPromptService { confirm(interaction: RepliableInteraction, options: InteractionReplyOptions, allowedUserIds: Snowflake[], durationSeconds: number, language: Language): Promise<boolean> }`
+  - `interface IPromptService { askForConfirmation(interaction: RepliableInteraction, options: InteractionReplyOptions, allowedUserIds: Snowflake[], durationSeconds: number, language: Language): Promise<boolean> }`
   - `LegacyPromptService` delegates to `MessageButtonCreator.createConfirmation`. Collector ownership and early-exit disposal (§5.11) arrive when the collector logic is ported in a later phase; record this in a class comment.
 
 - [ ] **Step 1: Write the failing tests:**
@@ -416,7 +416,7 @@
   - `it("returns the absolute websocket ping")`
   - These use a `{ ws: { ping: -5 }, emit: vi.fn() } as unknown as Bot`.
 - [ ] **Step 2:** Run the tests and confirm they fail. Then implement, and confirm they pass.
-- [ ] **Step 3: Commit** with the message `Add Discord gateway and prompt service`.
+- [ ] **Step 3: Hand over for user review** (do not commit). Suggested commit message: `Add Discord gateway and prompt service`.
 
 ---
 
@@ -449,7 +449,7 @@
   - `it("records the kind on decorated classes")`, one case per decorator
   - `it("returns undefined for legacy module exports and plain functions")`
 - [ ] **Step 2:** Run the tests and confirm they fail. Then implement, and confirm they pass.
-- [ ] **Step 3: Commit** with the message `Add class-based interaction handler model`.
+- [ ] **Step 3: Hand over for user review** (do not commit). Suggested commit message: `Add class-based interaction handler model`.
 
 ### Task 16: Loader + registry (both worlds), legacy projection, `/deploy` support
 
@@ -465,8 +465,8 @@
 **Interfaces:**
 - Consumes: the Task 15 interfaces, decorators and `getInteractionKind`.
 - Produces:
-  - `customIdRoute(customId: string): string` returns `customId.split("#")[0]`.
-  - `subcommandKey(command: string, group: string | null, sub: string | null): string` returns `[command, group, sub].filter(Boolean).join("-")`, the existing file-naming convention.
+  - `resolveCustomIdRoute(customId: string): string` returns `customId.split("#")[0]`.
+  - `buildSubcommandKey(command: string, group: string | null, sub: string | null): string` returns `[command, group, sub].filter(Boolean).join("-")`, the existing file-naming convention.
   - `InteractionLoader.load(root: string, client: Bot, container: DependencyContainer, registry: InteractionRegistry): Promise<void>`
     - It walks the same folders as today's `Bot.ts` loaders. For each `.js` module it checks the exports with `getInteractionKind`.
     - A **new-model class** is registered with `container.registerSingleton(cls)`, resolved, and added to the registry under its path-derived key. Context menus are keyed by `data.name`; buttons and modals by file name; commands by folder name; subcommands and groups by file name.
@@ -496,7 +496,7 @@
     A command with no subcommands calls `command.run`.
 
 - [ ] **Step 1: Write the failing tests:**
-  - `routing.test.ts`: `customIdRoute("createSupportTicket")` is `"createSupportTicket"`; `customIdRoute("x#a#b")` is `"x"`; `subcommandKey("pool","leaderboard","view")` is `"pool-leaderboard-view"`.
+  - `routing.test.ts`: `resolveCustomIdRoute("createSupportTicket")` is `"createSupportTicket"`; `resolveCustomIdRoute("x#a#b")` is `"x"`; `buildSubcommandKey("pool","leaderboard","view")` is `"pool-leaderboard-view"`.
   - `InteractionRegistry.test.ts`, using small decorated handler classes defined inside the test:
     - `it("rejects a builder name that differs from its folder")`
     - `it("rejects a subcommand without a parent")`
@@ -508,7 +508,7 @@
   - `realTree.int.test.ts`: build `dist` once in `beforeAll` (`pnpm build`). Load `dist/interactions` with a stub client, and expect `registry.validate()` to equal `[]`.
 - [ ] **Step 2:** Run the tests and confirm they fail. Then implement, and confirm they pass.
 - [ ] **Step 3:** Run `pnpm type-check`. The callers of `Bot`'s `load*` methods are rewired in Task 19; until then, `Bot.start()` calls `InteractionLoader.load` directly.
-- [ ] **Step 4: Commit** with the message `Add interaction loader and registry for legacy and class handlers`.
+- [ ] **Step 4: Hand over for user review** (do not commit). Suggested commit message: `Add interaction loader and registry for legacy and class handlers`.
 
 ### Task 17: Pipeline steps (characterising today's dispatchers)
 
@@ -523,7 +523,7 @@
 **Interfaces:**
 - Consumes: `ResolvedTarget` (Task 16), `ICooldownStore`, `IConfigService`, `ILocaleService`, `IInteractionResponder`, `IDiscordGateway`, `II18nService` and `ILogger`.
 - Produces:
-  - `interface InteractionContext { readonly interaction: Exclude<RepliableInteraction, AutocompleteInteraction>; readonly kind: InteractionKind; readonly target: ResolvedTarget | undefined; readonly language: Language; readonly isOwner: boolean; readonly t: Translator }`
+  - `interface InteractionContext { readonly interaction: Exclude<RepliableInteraction, AutocompleteInteraction>; readonly kind: InteractionKind; readonly target: ResolvedTarget | undefined; readonly language: Language; readonly isOwner: boolean; readonly translate: Translator }`
   - `interface IPipelineStep { readonly kinds: ReadonlySet<InteractionKind>; execute(context: InteractionContext): Promise<"continue" | "stop"> }`
   - Each step is `@Injectable`, and the whole set is registered under the multi-token `dependencyTokens.pipelineSteps`.
   - The steps run in a fixed order, exported as `pipelineStepOrder`. Their behaviour is ported line by line from `runCommand.ts`, `runButton.ts`, `runContextMenu.ts` and `runModalSubmit.ts` in git history.
@@ -570,7 +570,7 @@
   - InstantDefer: `"defers in debug unless any meta opts out"`
   - Run: `"on throw replies commandExecutionFailed and reports the error"`
 - [ ] **Step 2:** Run `pnpm vitest run tests/unit/core/interactions/pipeline` and confirm FAIL. Then implement, and confirm PASS.
-- [ ] **Step 3: Commit** with the message `Add interaction pipeline steps ported from runX dispatchers`.
+- [ ] **Step 3: Hand over for user review** (do not commit). Suggested commit message: `Add interaction pipeline steps ported from runX dispatchers`.
 
 ### Task 18: Dispatcher; delete the five `runX.ts` utilities
 
@@ -583,7 +583,7 @@
 - Produces: `InteractionDispatcher.dispatch(interaction: BaseInteraction): Promise<void>`. It never rejects.
   - **Autocomplete:** call `registry.resolveAutocomplete`. If there is none, call `interaction.respond([])`. Errors go to `gateway.reportError`.
   - **Other kinds:**
-    1. Build the context: `language` from `localeService.forInteraction`, `isOwner` from `config.botOwners`, and `t` from `i18n.forNamespace("interactionPipeline", language)`.
+    1. Build the context: `language` from `localeService.getLanguageForInteraction`, `isOwner` from `config.botOwners`, and `translate` from `i18n.createTranslator("interactionPipeline", language)`.
     2. Run `pipelineStepOrder`, filtered by `kinds`, until a step returns `"stop"`.
     3. The whole body sits in `try/catch`, and any error goes to `gateway.reportError`.
   - Unknown interaction kinds are ignored.
@@ -595,7 +595,7 @@
   - `it("autocomplete without a handler responds []")`
 - [ ] **Step 2:** Run the tests and confirm they fail. Then implement, and confirm they pass.
 - [ ] **Step 3:** Delete the utilities and their localizations. Run `pnpm type-check && pnpm lint && pnpm test`.
-- [ ] **Step 4: Commit** with the message `Route all interactions through the dispatcher; remove runX utilities`.
+- [ ] **Step 4: Hand over for user review** (do not commit). Suggested commit message: `Route all interactions through the dispatcher; remove runX utilities`.
 
 ### Task 19: Bootstrap, slim `Bot`, graceful shutdown
 
@@ -635,7 +635,7 @@
   - Run `pnpm build && node --inspect dist/main.js` (debug mode).
   - Expected: the bot logs in, `/ping` and a legacy command such as `/help` both respond, and Ctrl+C logs the shutdown and exits within 10 seconds.
   - Record the result in the task's commit message body.
-- [ ] **Step 4: Commit** with the message `Rewrite bootstrap with DI wiring and graceful shutdown`.
+- [ ] **Step 4: Hand over for user review** (do not commit). Suggested commit message: `Rewrite bootstrap with DI wiring and graceful shutdown`.
 
 ---
 
@@ -659,7 +659,7 @@ Each handler is migrated in place: the new class replaces the legacy module in t
 - Produces:
   - `IDatabaseHealthRepository { pingElainaDb(): Promise<void>; pingAliceDb(): Promise<void> }`. Each runs `db.command({ ping: 1 })`.
   - `IDroidServerHealthClient { ping(): Promise<void> }`. It sends `new DroidAPIRequestBuilder().setRequireAPIkey(false).setEndpoint("time.php")`.
-  - `IPingService { measure(): Promise<{ discordWs: number; droidServer: number; elainaDb: number; aliceDb: number }> }`. It runs the three timings in parallel with `HelperFunctions.getFunctionExecutionTime` and rounds them. `discordWs` comes from `gateway.getWebSocketPing()`.
+  - `IPingService { measureLatencies(): Promise<{ discordWs: number; droidServer: number; elainaDb: number; aliceDb: number }> }`. It runs the three timings in parallel with `HelperFunctions.getFunctionExecutionTime` and rounds them. `discordWs` comes from `gateway.getWebSocketPing()`.
   - `@SlashCommandHandler() class PingCommand implements ISlashCommandHandler`
     - `data = new SlashCommandBuilder().setName("ping").setDescription("Pong!")`
     - `meta = { category: CommandCategory.general, examples: [{ command: "ping", description: "will give my websocket ping to Discord." }] }`
@@ -671,7 +671,7 @@ Each handler is migrated in place: the new class replaces the legacy module in t
   - Integration: `"pings both databases"` against `startTestMongo`.
   - Builder equivalence: `"builder JSON matches the legacy config"`. `new PingCommand(...).data.toJSON()` has `name: "ping"`, `description: "Pong!"` and `options: []`.
 - [ ] **Step 2:** Run the tests and confirm they fail. Then implement, and confirm they pass.
-- [ ] **Step 3: Commit** with the message `Migrate ping to the class-based handler model`.
+- [ ] **Step 3: Hand over for user review** (do not commit). Suggested commit message: `Migrate ping to the class-based handler model`.
 
 ### Task 21: `booster` tree (5 subcommands + autocomplete)
 
@@ -688,7 +688,7 @@ Each handler is migrated in place: the new class replaces the legacy module in t
 
 **Interfaces:**
 - Produces:
-  - `IBoosterRoleRepository { findByDiscordId(discordId: Snowflake): Promise<DatabaseBoosterRole | null>; count(): Promise<number>; insert(role: DatabaseBoosterRole): Promise<void>; deleteByDiscordId(discordId: Snowflake): Promise<void> }`. It works over `aliceDb.collection("boosterrole")` and returns plain documents.
+  - `IBoosterRoleRepository { findByDiscordId(discordId: Snowflake): Promise<DatabaseBoosterRole | null>; countRoles(): Promise<number>; insertRole(role: DatabaseBoosterRole): Promise<void>; deleteByDiscordId(discordId: Snowflake): Promise<void> }`. It works over `aliceDb.collection("boosterrole")` and returns plain documents.
   - `IBoosterRoleService`:
     - `checkClaim(input: { hasServerBoosterRole: boolean; isBoosting: boolean; discordId: Snowflake }): Promise<"noServerRole" | "notBoosting" | "alreadyClaimed" | "limitReached" | "ok">`. The checks run in that order, and the limit is `count >= 20`.
     - `recordClaim(discordId, roleId): Promise<void>`
@@ -719,7 +719,7 @@ Each handler is migrated in place: the new class replaces the legacy module in t
   - Builder equivalence: `"assembled booster JSON matches the legacy options"`. Compare `registry.getApplicationCommandJSON("booster", ChatInput)` with a snapshot of the legacy `config.options`, converted to API JSON by hand in the test fixture.
 - [ ] **Step 2:** Run the tests and confirm they fail. Then implement, and confirm they pass.
 - [ ] **Step 3:** Run `pnpm vitest run tests/integration/core/interactions/realTree.int.test.ts`. Expect PASS: the tree validates with booster migrated as a whole.
-- [ ] **Step 4: Commit** with the message `Migrate booster command tree to class-based handlers`.
+- [ ] **Step 4: Hand over for user review** (do not commit). Suggested commit message: `Migrate booster command tree to class-based handlers`.
 
 ### Task 22: `createSupportTicket` button + `ticket-create` modal
 
@@ -741,7 +741,7 @@ Each handler is migrated in place: the new class replaces the legacy module in t
   - Button: `"shows the ticket-create modal with localized title and two inputs"`. Assert the `showModal` argument's `toJSON()`: custom_id, title text, and component max lengths 100 and 1500.
   - Modal: `"replies success when the service succeeds"`, `"replies failure with the title and description"`
 - [ ] **Step 2:** Run the tests and confirm they fail. Then implement, and confirm they pass.
-- [ ] **Step 3: Commit** with the message `Migrate support ticket creation button and modal`.
+- [ ] **Step 3: Hand over for user review** (do not commit). Suggested commit message: `Migrate support ticket creation button and modal`.
 
 ### Task 23: `View Beatmap Leaderboard` message context menu
 
@@ -757,7 +757,7 @@ Each handler is migrated in place: the new class replaces the legacy module in t
 **Interfaces:**
 - Produces:
   - `IBeatmapLookupService { getBeatmapIdFromMessage(message: Message): number | null; getBeatmapHash(beatmapId: number): Promise<string | null> }`. It delegates to `BeatmapManager.getBeatmapIDFromMessage` and `BeatmapManager.getBeatmap(id, { checkFile: false })?.hash`.
-  - `IBeatmapLeaderboardPresenter { show(interaction: RepliableInteraction, hash: string): Promise<void> }`. It delegates to `ScoreDisplayHelper.showBeatmapLeaderboard(interaction, hash, 1, undefined, false)`.
+  - `IBeatmapLeaderboardPresenter { showLeaderboard(interaction: RepliableInteraction, hash: string): Promise<void> }`. It delegates to `ScoreDisplayHelper.showBeatmapLeaderboard(interaction, hash, 1, undefined, false)`.
   - `@MessageContextMenuHandler() class ViewBeatmapLeaderboardContextMenu`
     - `data = new ContextMenuCommandBuilder().setName("View Beatmap Leaderboard").setType(ApplicationCommandType.Message)`
     - `meta = { replyEphemeral: true }`
@@ -767,7 +767,7 @@ Each handler is migrated in place: the new class replaces the legacy module in t
   - `"replies beatmapNotFound when the beatmap lookup fails"`
   - `"shows the leaderboard for the found hash"`
 - [ ] **Step 2:** Run the tests and confirm they fail. Then implement, and confirm they pass.
-- [ ] **Step 3: Commit** with the message `Migrate View Beatmap Leaderboard context menu`.
+- [ ] **Step 3: Hand over for user review** (do not commit). Suggested commit message: `Migrate View Beatmap Leaderboard context menu`.
 
 ### Task 24: Final verification
 
