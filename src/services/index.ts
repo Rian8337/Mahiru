@@ -1,11 +1,18 @@
 export { ConfigService } from "./config/ConfigService";
 export type { Environment } from "./config/environmentSchema";
 export type { IConfigService } from "./config/IConfigService";
-export { I18nService } from "./i18n/I18nService";
-export type { II18nService, Translator } from "./i18n/II18nService";
-export { ConsolaLogger } from "./logging/ConsolaLogger";
-export type { ILogger } from "./logging/ILogger";
 export { CooldownStore } from "./cooldowns/CooldownStore";
 export type { ICooldownStore } from "./cooldowns/ICooldownStore";
+export { I18nService } from "./i18n/I18nService";
+export type { II18nService, Translator } from "./i18n/II18nService";
+export { CacheLocalePreferences } from "./locale/CacheLocalePreferences";
+export type { ILocalePreferences } from "./locale/ILocalePreferences";
+export type {
+    ILocaleService,
+    LocaleInteraction,
+} from "./locale/ILocaleService";
+export { LocaleService } from "./locale/LocaleService";
+export { ConsolaLogger } from "./logging/ConsolaLogger";
+export type { ILogger } from "./logging/ILogger";
 export type { IScheduler } from "./scheduling/IScheduler";
 export { Scheduler } from "./scheduling/Scheduler";

@@ -4,6 +4,8 @@ import type { Bot } from "@core/Bot";
 import type { ICooldownStore } from "@services/cooldowns/ICooldownStore";
 import type { IConfigService } from "@services/config/IConfigService";
 import type { II18nService } from "@services/i18n/II18nService";
+import type { ILocalePreferences } from "@services/locale/ILocalePreferences";
+import type { ILocaleService } from "@services/locale/ILocaleService";
 import type { ILogger } from "@services/logging/ILogger";
 import type { IScheduler } from "@services/scheduling/IScheduler";
 import type { Db } from "mongodb";
@@ -24,5 +26,11 @@ export const dependencyTokens = {
     cooldownStore: Symbol.for(
         "CooldownStore",
     ) as InjectionToken<ICooldownStore>,
+    localePreferences: Symbol.for(
+        "LocalePreferences",
+    ) as InjectionToken<ILocalePreferences>,
+    localeService: Symbol.for(
+        "LocaleService",
+    ) as InjectionToken<ILocaleService>,
     officialDb: Symbol.for("OfficialDb") as InjectionToken<Pool>,
 } as const;

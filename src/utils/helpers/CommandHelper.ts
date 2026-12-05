@@ -17,7 +17,6 @@ import {
     ChatInputCommandInteraction,
     CommandInteraction,
     GuildMember,
-    Locale,
     PermissionResolvable,
     SelectMenuComponentOptionData,
     Snowflake,
@@ -130,49 +129,25 @@ export abstract class CommandHelper extends Manager {
         input: BaseInteraction | BaseGuildTextChannel | Snowflake | User,
         guildId?: Snowflake,
     ): Language {
-        let language: Language | undefined;
+        if (input instanceof BaseInteraction) {
+            return getContainer()
+                .resolve(dependencyTokens.localeService)
+                .getLanguageForInteraction(input);
+        }
 
         if (
-            (input instanceof BaseInteraction &&
-                input.channel?.type === ChannelType.DM) ||
             input instanceof User ||
             // This indicates user ID.
             (typeof input === "string" && guildId === undefined)
         ) {
-            if (input instanceof BaseInteraction) {
-                switch (input.locale) {
-                    case Locale.Korean:
-                        language = "kr";
-                        break;
-                    case Locale.SpanishES:
-                        language = "es";
-                        break;
-                    case Locale.Indonesian:
-                        language = "id";
-                        break;
-                }
-            }
-
-            return (
-                language ??
-                this.getUserPreferredLocale(
-                    input instanceof BaseInteraction
-                        ? input.user.id
-                        : input instanceof User
-                          ? input.id
-                          : input,
-                )
+            return this.getUserPreferredLocale(
+                input instanceof User ? input.id : input,
             );
         }
 
         let channelId: Snowflake;
 
-        if (input instanceof BaseInteraction) {
-            channelId = input.channel?.isThread()
-                ? input.channel.parentId!
-                : input.channelId!;
-            guildId = input.guildId!;
-        } else if (input instanceof ThreadChannel) {
+        if (input instanceof ThreadChannel) {
             channelId = input.parentId!;
             guildId = input.guildId;
         } else if (input instanceof BaseGuildTextChannel) {
