@@ -13,7 +13,7 @@ import { Language } from "@localization/base/Language";
 import { Player } from "@rian8337/osu-droid-utilities";
 import { Constants } from "@core/Constants";
 import { Config } from "@core/Config";
-import { ModalRepliableInteraction } from "@structures/core/ModalRepliableInteraction";
+import { ModalRepliableInteraction } from "@discord/ModalRepliableInteraction";
 import { DatabaseSupportTicketPreset } from "@structures/database/aliceDb/DatabaseSupportTicketPreset";
 import { DroidHelper } from "@utils/helpers/DroidHelper";
 

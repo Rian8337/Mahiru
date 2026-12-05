@@ -1,7 +1,7 @@
 import type {
     ChannelCooldownKey,
     GlobalCooldownKey,
-} from "@structures/core/CooldownKey";
+} from "@services/cooldowns/CooldownKey";
 
 /**
  * Tracks which command cooldowns are currently active.

@@ -1,4 +1,4 @@
-import type { ModalRepliableInteraction } from "@structures/core/ModalRepliableInteraction";
+import type { ModalRepliableInteraction } from "@discord/ModalRepliableInteraction";
 import type {
     InteractionEditReplyOptions,
     InteractionReplyOptions,

@@ -1,6 +1,6 @@
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
-import type { ModalRepliableInteraction } from "@structures/core/ModalRepliableInteraction";
+import type { ModalRepliableInteraction } from "@discord/ModalRepliableInteraction";
 import {
     InteractionEditReplyOptions,
     InteractionReplyOptions,

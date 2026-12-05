@@ -8,7 +8,7 @@ import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 import { StringHelper } from "@utils/helpers/StringHelper";
 import { BaseInteraction } from "discord.js";
 import consola from "consola";
-import { GlobalCooldownKey } from "@structures/core/CooldownKey";
+import { GlobalCooldownKey } from "@services/cooldowns/CooldownKey";
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
 
 export const run: EventUtil["run"] = async (

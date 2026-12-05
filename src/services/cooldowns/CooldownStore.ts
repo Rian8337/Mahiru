@@ -4,7 +4,7 @@ import type { IScheduler } from "@services/scheduling/IScheduler";
 import type {
     ChannelCooldownKey,
     GlobalCooldownKey,
-} from "@structures/core/CooldownKey";
+} from "@services/cooldowns/CooldownKey";
 import { inject } from "tsyringe";
 import type { ICooldownStore } from "./ICooldownStore";
 

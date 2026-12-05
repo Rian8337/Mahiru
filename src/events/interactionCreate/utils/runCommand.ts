@@ -6,7 +6,7 @@ import { RunCommandLocalization } from "@localization/events/interactionCreate/r
 import {
     ChannelCooldownKey,
     GlobalCooldownKey,
-} from "@structures/core/CooldownKey";
+} from "@services/cooldowns/CooldownKey";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";

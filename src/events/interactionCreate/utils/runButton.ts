@@ -1,6 +1,6 @@
 import { Config } from "@core/Config";
 import { RunButtonLocalization } from "@localization/events/interactionCreate/runButton/RunButtonLocalization";
-import { GlobalCooldownKey } from "@structures/core/CooldownKey";
+import { GlobalCooldownKey } from "@services/cooldowns/CooldownKey";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";

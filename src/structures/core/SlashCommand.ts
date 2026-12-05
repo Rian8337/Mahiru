@@ -5,8 +5,9 @@ import {
     InteractionContextType,
 } from "discord.js";
 import { Bot } from "@core/Bot";
+import type { CommandExample } from "@core/interactions/meta";
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { Permission } from "@structures/core/Permission";
+import { Permission } from "@core/interactions/Permission";
 
 /**
  * Represents a slash command.
@@ -52,32 +53,7 @@ export interface SlashCommand {
         /**
          * The usage example of the command.
          */
-        readonly example: {
-            /**
-             * The command usage example that will give the desired output outlined in description.
-             */
-            readonly command: string;
-
-            /**
-             * The arguments of the command.
-             */
-            readonly arguments?: {
-                /**
-                 * The name of the argument.
-                 */
-                readonly name: string;
-
-                /**
-                 * The value of the argument.
-                 */
-                readonly value: string | number | boolean;
-            }[];
-
-            /**
-             * The description about what the command usage example will do.
-             */
-            readonly description: string;
-        }[];
+        readonly example: CommandExample[];
 
         /**
          * The permissions this command requires.
