@@ -1,24 +1,24 @@
 import {
-    ButtonHandler,
-    AutocompleteHandler,
+    ButtonInteractionHandler,
+    AutocompleteInteractionHandler,
     getInteractionKind,
     interactionKindMetadataKey,
-    MessageContextMenuHandler,
-    ModalHandler,
-    SlashCommandHandler,
-    SubcommandGroupHandler,
-    SubcommandHandler,
-    UserContextMenuHandler,
+    MessageContextMenuInteractionHandler,
+    ModalSubmitInteractionHandler,
+    ChatInputInteractionHandler,
+    SubcommandGroupInteractionHandler,
+    SubcommandInteractionHandler,
+    UserContextMenuInteractionHandler,
 } from "@core/interactions/decorators";
 import type {
-    IAutocompleteHandler,
-    IButtonHandler,
-    IMessageContextMenuHandler,
-    IModalHandler,
-    ISlashCommandHandler,
-    ISubcommandGroupHandler,
-    ISubcommandHandler,
-    IUserContextMenuHandler,
+    IAutocompleteInteractionHandler,
+    IButtonInteractionHandler,
+    IMessageContextMenuInteractionHandler,
+    IModalSubmitInteractionHandler,
+    IChatInputInteractionHandler,
+    ISubcommandGroupInteractionHandler,
+    ISubcommandInteractionHandler,
+    IUserContextMenuInteractionHandler,
 } from "@core/interactions/handlers";
 import { InteractionKind } from "@core/interactions/InteractionKind";
 import type { CommandExample } from "@core/interactions/meta";
@@ -44,8 +44,8 @@ import { describe, expect, expectTypeOf, it } from "vitest";
 // Sample handlers, one per kind. Compiling them proves each interface is
 // implementable with real builders and the matching decorator.
 
-@SlashCommandHandler()
-class SampleSlashCommand implements ISlashCommandHandler {
+@ChatInputInteractionHandler()
+class SampleChatInputCommand implements IChatInputInteractionHandler {
     readonly data = new SlashCommandBuilder()
         .setName("sample")
         .setDescription("A sample command.")
@@ -64,7 +64,7 @@ class SampleSlashCommand implements ISlashCommandHandler {
         ],
         permissions: ["BotOwner"],
         cooldown: 5,
-    } satisfies ISlashCommandHandler["meta"];
+    } satisfies IChatInputInteractionHandler["meta"];
 
     async run(_interaction: ChatInputCommandInteraction): Promise<void> {}
 
@@ -75,8 +75,8 @@ class SampleSlashCommand implements ISlashCommandHandler {
     }
 }
 
-@SlashCommandHandler()
-class SampleSubcommandsOnlyCommand implements ISlashCommandHandler {
+@ChatInputInteractionHandler()
+class SampleSubcommandsOnlyChatInputCommand implements IChatInputInteractionHandler {
     readonly data = new SlashCommandBuilder()
         .setName("sample")
         .setDescription("A command with subcommands.")
@@ -87,11 +87,11 @@ class SampleSubcommandsOnlyCommand implements ISlashCommandHandler {
     readonly meta = {
         category: CommandCategory.tools,
         examples: [],
-    } satisfies ISlashCommandHandler["meta"];
+    } satisfies IChatInputInteractionHandler["meta"];
 }
 
-@SubcommandGroupHandler()
-class SampleSubcommandGroup implements ISubcommandGroupHandler {
+@SubcommandGroupInteractionHandler()
+class SampleSubcommandGroup implements ISubcommandGroupInteractionHandler {
     readonly data = new SlashCommandSubcommandGroupBuilder()
         .setName("group")
         .setDescription("A group.");
@@ -105,21 +105,21 @@ class SampleSubcommandGroup implements ISubcommandGroupHandler {
     }
 }
 
-@SubcommandHandler()
-class SampleSubcommand implements ISubcommandHandler {
+@SubcommandInteractionHandler()
+class SampleSubcommand implements ISubcommandInteractionHandler {
     readonly data = new SlashCommandSubcommandBuilder()
         .setName("child")
         .setDescription("A subcommand.");
 
     readonly meta = {
         permissions: ["Special"],
-    } satisfies ISubcommandHandler["meta"];
+    } satisfies ISubcommandInteractionHandler["meta"];
 
     async run(_interaction: ChatInputCommandInteraction): Promise<void> {}
 }
 
-@UserContextMenuHandler()
-class SampleUserContextMenu implements IUserContextMenuHandler {
+@UserContextMenuInteractionHandler()
+class SampleUserContextMenu implements IUserContextMenuInteractionHandler {
     readonly data = new ContextMenuCommandBuilder()
         .setName("Sample user")
         .setType(ApplicationCommandType.User);
@@ -129,8 +129,8 @@ class SampleUserContextMenu implements IUserContextMenuHandler {
     async run(_interaction: UserContextMenuCommandInteraction): Promise<void> {}
 }
 
-@MessageContextMenuHandler()
-class SampleMessageContextMenu implements IMessageContextMenuHandler {
+@MessageContextMenuInteractionHandler()
+class SampleMessageContextMenu implements IMessageContextMenuInteractionHandler {
     readonly data = new ContextMenuCommandBuilder()
         .setName("Sample message")
         .setType(ApplicationCommandType.Message);
@@ -142,52 +142,60 @@ class SampleMessageContextMenu implements IMessageContextMenuHandler {
     ): Promise<void> {}
 }
 
-@ButtonHandler()
-class SampleButton implements IButtonHandler {
+@ButtonInteractionHandler()
+class SampleButton implements IButtonInteractionHandler {
     readonly meta = { cooldown: 1, replyEphemeral: true };
 
     async run(_interaction: ButtonInteraction): Promise<void> {}
 }
 
-@ModalHandler()
-class SampleModal implements IModalHandler {
+@ModalSubmitInteractionHandler()
+class SampleModalSubmit implements IModalSubmitInteractionHandler {
     readonly meta = { replyEphemeral: true };
 
     async run(_interaction: ModalSubmitInteraction): Promise<void> {}
 }
 
-@AutocompleteHandler()
-class SampleAutocomplete implements IAutocompleteHandler {
+@AutocompleteInteractionHandler()
+class SampleAutocomplete implements IAutocompleteInteractionHandler {
     async run(_interaction: AutocompleteInteraction): Promise<void> {}
 }
 
 describe("interaction handler decorators", () => {
     it.each([
         [
-            "SlashCommandHandler",
-            SampleSlashCommand,
-            InteractionKind.SlashCommand,
+            "ChatInputInteractionHandler",
+            SampleChatInputCommand,
+            InteractionKind.ChatInput,
         ],
         [
-            "SubcommandGroupHandler",
+            "SubcommandGroupInteractionHandler",
             SampleSubcommandGroup,
             InteractionKind.SubcommandGroup,
         ],
-        ["SubcommandHandler", SampleSubcommand, InteractionKind.Subcommand],
         [
-            "UserContextMenuHandler",
+            "SubcommandInteractionHandler",
+            SampleSubcommand,
+            InteractionKind.Subcommand,
+        ],
+        [
+            "UserContextMenuInteractionHandler",
             SampleUserContextMenu,
             InteractionKind.UserContextMenu,
         ],
         [
-            "MessageContextMenuHandler",
+            "MessageContextMenuInteractionHandler",
             SampleMessageContextMenu,
             InteractionKind.MessageContextMenu,
         ],
-        ["ButtonHandler", SampleButton, InteractionKind.Button],
-        ["ModalHandler", SampleModal, InteractionKind.Modal],
+        ["ButtonInteractionHandler", SampleButton, InteractionKind.Button],
         [
-            "AutocompleteHandler",
+            "ModalSubmitInteractionHandler",
+            SampleModalSubmit,
+            InteractionKind.ModalSubmit,
+        ],
+        [
+            "AutocompleteInteractionHandler",
             SampleAutocomplete,
             InteractionKind.Autocomplete,
         ],
@@ -213,7 +221,7 @@ describe("interaction handler decorators", () => {
         expect(getInteractionKind(legacyConfig)).toBeUndefined();
         expect(getInteractionKind(function plain() {})).toBeUndefined();
         expect(getInteractionKind(UndecoratedClass)).toBeUndefined();
-        expect(getInteractionKind("SlashCommand")).toBeUndefined();
+        expect(getInteractionKind("ChatInput")).toBeUndefined();
         expect(getInteractionKind(null)).toBeUndefined();
         expect(getInteractionKind(undefined)).toBeUndefined();
         expect(getInteractionKind(42)).toBeUndefined();
@@ -231,10 +239,12 @@ describe("interaction handler decorators", () => {
     });
 
     it("lets a decorated subclass record its own kind", () => {
-        @ModalHandler()
-        class ReusedAsModal extends SampleButton {}
+        @ModalSubmitInteractionHandler()
+        class ReusedAsModalSubmit extends SampleButton {}
 
-        expect(getInteractionKind(ReusedAsModal)).toBe(InteractionKind.Modal);
+        expect(getInteractionKind(ReusedAsModalSubmit)).toBe(
+            InteractionKind.ModalSubmit,
+        );
         expect(getInteractionKind(SampleButton)).toBe(InteractionKind.Button);
     });
 
@@ -243,7 +253,7 @@ describe("interaction handler decorators", () => {
             Reflect.getMetadata(injectableClassesKey, globalThis) ?? [];
 
         expect(classes).not.toContain(SampleButton);
-        expect(classes).not.toContain(SampleSlashCommand);
+        expect(classes).not.toContain(SampleChatInputCommand);
 
         // `registerDependencies` throws for a listed class that has no
         // registration token, so building the container also proves the
@@ -251,7 +261,7 @@ describe("interaction handler decorators", () => {
         await using container = await createTestContainer();
 
         expect(container.isRegistered(SampleButton)).toBe(false);
-        expect(container.isRegistered(SampleSlashCommand)).toBe(false);
+        expect(container.isRegistered(SampleChatInputCommand)).toBe(false);
     });
 
     it("lets the container construct a decorated handler once registered", async () => {
@@ -264,10 +274,10 @@ describe("interaction handler decorators", () => {
 });
 
 describe("handler interface types", () => {
-    it("accepts real slash command builders without a cast", () => {
+    it("accepts real chat input command builders without a cast", () => {
         expectTypeOf(
             new SlashCommandBuilder().setName("a").setDescription("b"),
-        ).toExtend<ISlashCommandHandler["data"]>();
+        ).toExtend<IChatInputInteractionHandler["data"]>();
 
         expectTypeOf(
             new SlashCommandBuilder()
@@ -276,7 +286,7 @@ describe("handler interface types", () => {
                 .addStringOption((option) =>
                     option.setName("c").setDescription("d"),
                 ),
-        ).toExtend<ISlashCommandHandler["data"]>();
+        ).toExtend<IChatInputInteractionHandler["data"]>();
 
         expectTypeOf(
             new SlashCommandBuilder()
@@ -285,30 +295,32 @@ describe("handler interface types", () => {
                 .addSubcommand((subcommand) =>
                     subcommand.setName("c").setDescription("d"),
                 ),
-        ).toExtend<ISlashCommandHandler["data"]>();
+        ).toExtend<IChatInputInteractionHandler["data"]>();
 
-        expectTypeOf(new SampleSlashCommand().data).toExtend<
-            ISlashCommandHandler["data"]
+        expectTypeOf(new SampleChatInputCommand().data).toExtend<
+            IChatInputInteractionHandler["data"]
         >();
-        expectTypeOf(new SampleSubcommandsOnlyCommand().data).toExtend<
-            ISlashCommandHandler["data"]
+        expectTypeOf(new SampleSubcommandsOnlyChatInputCommand().data).toExtend<
+            IChatInputInteractionHandler["data"]
         >();
     });
 
     it("types the run parameter of each context menu interface precisely", () => {
         expectTypeOf<
-            Parameters<IUserContextMenuHandler["run"]>[0]
+            Parameters<IUserContextMenuInteractionHandler["run"]>[0]
         >().toEqualTypeOf<UserContextMenuCommandInteraction>();
 
         expectTypeOf<
-            Parameters<IMessageContextMenuHandler["run"]>[0]
+            Parameters<IMessageContextMenuInteractionHandler["run"]>[0]
         >().toEqualTypeOf<MessageContextMenuCommandInteraction>();
     });
 
     it("types the subcommand group hook parameter", () => {
         expectTypeOf<
             Parameters<
-                NonNullable<ISubcommandGroupHandler["beforeSubcommand"]>
+                NonNullable<
+                    ISubcommandGroupInteractionHandler["beforeSubcommand"]
+                >
             >[0]
         >().toEqualTypeOf<ChatInputCommandInteraction>();
     });

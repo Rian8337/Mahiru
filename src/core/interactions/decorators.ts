@@ -19,54 +19,58 @@ function createHandlerDecorator(kind: InteractionKind): () => ClassDecorator {
 }
 
 /**
- * Marks a class as a top-level slash command handler.
+ * Marks a class as a chat input command handler.
  */
-export const SlashCommandHandler = createHandlerDecorator(
-    InteractionKind.SlashCommand,
+export const ChatInputInteractionHandler = createHandlerDecorator(
+    InteractionKind.ChatInput,
 );
 
 /**
  * Marks a class as a subcommand group handler.
  */
-export const SubcommandGroupHandler = createHandlerDecorator(
+export const SubcommandGroupInteractionHandler = createHandlerDecorator(
     InteractionKind.SubcommandGroup,
 );
 
 /**
  * Marks a class as a subcommand handler.
  */
-export const SubcommandHandler = createHandlerDecorator(
+export const SubcommandInteractionHandler = createHandlerDecorator(
     InteractionKind.Subcommand,
 );
 
 /**
  * Marks a class as a user context menu command handler.
  */
-export const UserContextMenuHandler = createHandlerDecorator(
+export const UserContextMenuInteractionHandler = createHandlerDecorator(
     InteractionKind.UserContextMenu,
 );
 
 /**
  * Marks a class as a message context menu command handler.
  */
-export const MessageContextMenuHandler = createHandlerDecorator(
+export const MessageContextMenuInteractionHandler = createHandlerDecorator(
     InteractionKind.MessageContextMenu,
 );
 
 /**
  * Marks a class as a button handler.
  */
-export const ButtonHandler = createHandlerDecorator(InteractionKind.Button);
+export const ButtonInteractionHandler = createHandlerDecorator(
+    InteractionKind.Button,
+);
 
 /**
- * Marks a class as a modal handler.
+ * Marks a class as a modal submit handler.
  */
-export const ModalHandler = createHandlerDecorator(InteractionKind.Modal);
+export const ModalSubmitInteractionHandler = createHandlerDecorator(
+    InteractionKind.ModalSubmit,
+);
 
 /**
  * Marks a class as an autocomplete handler.
  */
-export const AutocompleteHandler = createHandlerDecorator(
+export const AutocompleteInteractionHandler = createHandlerDecorator(
     InteractionKind.Autocomplete,
 );
 

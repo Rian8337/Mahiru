@@ -2,12 +2,12 @@
  * The kinds of interaction handler.
  */
 export enum InteractionKind {
-    SlashCommand,
+    ChatInput,
     SubcommandGroup,
     Subcommand,
     UserContextMenu,
     MessageContextMenu,
     Button,
-    Modal,
+    ModalSubmit,
     Autocomplete,
 }

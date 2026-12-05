@@ -14,15 +14,15 @@ import type {
 import type {
     ButtonMeta,
     ContextMenuMeta,
-    ModalMeta,
-    SlashCommandMeta,
+    ModalSubmitMeta,
+    ChatInputMeta,
     SubcommandMeta,
 } from "./meta";
 
 /**
- * A top-level slash command.
+ * A top-level chat input command.
  */
-export interface ISlashCommandHandler {
+export interface IChatInputInteractionHandler {
     /**
      * The definition of the command. Any `SlashCommandBuilder` chain is accepted,
      * including the narrowed builders returned by `addSubcommand` and the option
@@ -35,7 +35,7 @@ export interface ISlashCommandHandler {
     /**
      * Bot-specific metadata of the command.
      */
-    readonly meta: SlashCommandMeta;
+    readonly meta: ChatInputMeta;
 
     /**
      * Executes the command. Omit it for a command that only has subcommands.
@@ -56,9 +56,9 @@ export interface ISlashCommandHandler {
 }
 
 /**
- * A subcommand group of a slash command.
+ * A subcommand group of a chat input command.
  */
-export interface ISubcommandGroupHandler {
+export interface ISubcommandGroupInteractionHandler {
     /**
      * The definition of the subcommand group.
      */
@@ -81,9 +81,9 @@ export interface ISubcommandGroupHandler {
 }
 
 /**
- * A subcommand of a slash command or of a subcommand group.
+ * A subcommand of a chat input command or of a subcommand group.
  */
-export interface ISubcommandHandler {
+export interface ISubcommandInteractionHandler {
     /**
      * The definition of the subcommand.
      */
@@ -105,7 +105,7 @@ export interface ISubcommandHandler {
 /**
  * A user context menu command.
  */
-export interface IUserContextMenuHandler {
+export interface IUserContextMenuInteractionHandler {
     /**
      * The definition of the context menu command.
      */
@@ -127,7 +127,7 @@ export interface IUserContextMenuHandler {
 /**
  * A message context menu command.
  */
-export interface IMessageContextMenuHandler {
+export interface IMessageContextMenuInteractionHandler {
     /**
      * The definition of the context menu command.
      */
@@ -149,7 +149,7 @@ export interface IMessageContextMenuHandler {
 /**
  * A button.
  */
-export interface IButtonHandler {
+export interface IButtonInteractionHandler {
     /**
      * Bot-specific metadata of the button.
      */
@@ -164,13 +164,13 @@ export interface IButtonHandler {
 }
 
 /**
- * A modal.
+ * A modal submission.
  */
-export interface IModalHandler {
+export interface IModalSubmitInteractionHandler {
     /**
-     * Bot-specific metadata of the modal.
+     * Bot-specific metadata of the modal submission.
      */
-    readonly meta: ModalMeta;
+    readonly meta: ModalSubmitMeta;
 
     /**
      * Handles a submission of the modal.
@@ -183,7 +183,7 @@ export interface IModalHandler {
 /**
  * An autocomplete handler.
  */
-export interface IAutocompleteHandler {
+export interface IAutocompleteInteractionHandler {
     /**
      * Responds to an autocomplete interaction.
      *

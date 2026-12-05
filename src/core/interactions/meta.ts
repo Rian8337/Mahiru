@@ -2,7 +2,7 @@ import type { CommandCategory } from "@enums/core/CommandCategory";
 import type { Permission } from "@core/interactions/Permission";
 
 /**
- * A usage example of a slash command.
+ * A usage example of a chat input command.
  */
 export interface CommandExample {
     /**
@@ -32,9 +32,9 @@ export interface CommandExample {
 }
 
 /**
- * Bot-specific metadata of a slash command.
+ * Bot-specific metadata of a chat input command.
  */
-export interface SlashCommandMeta {
+export interface ChatInputMeta {
     /**
      * The category of the command.
      */
@@ -71,7 +71,7 @@ export interface SlashCommandMeta {
  * Bot-specific metadata of a subcommand or subcommand group.
  */
 export type SubcommandMeta = Pick<
-    SlashCommandMeta,
+    ChatInputMeta,
     "permissions" | "cooldown" | "replyEphemeral" | "instantDeferInDebug"
 >;
 
@@ -79,7 +79,7 @@ export type SubcommandMeta = Pick<
  * Bot-specific metadata of a user or message context menu command.
  */
 export type ContextMenuMeta = Pick<
-    SlashCommandMeta,
+    ChatInputMeta,
     "cooldown" | "replyEphemeral" | "instantDeferInDebug"
 >;
 
@@ -89,9 +89,9 @@ export type ContextMenuMeta = Pick<
 export type ButtonMeta = ContextMenuMeta;
 
 /**
- * Bot-specific metadata of a modal.
+ * Bot-specific metadata of a modal submission.
  */
-export type ModalMeta = Pick<
-    SlashCommandMeta,
+export type ModalSubmitMeta = Pick<
+    ChatInputMeta,
     "replyEphemeral" | "instantDeferInDebug"
 >;
