@@ -3,6 +3,7 @@ import type { ILocalePreferences } from "@services/locale/ILocalePreferences";
 import type { LocaleInteraction } from "@services/locale/ILocaleService";
 import { LocaleService } from "@services/locale/LocaleService";
 import { dependencyTokens } from "@dependencies/tokens";
+import { createFakeChannel, createFakeChatInput } from "@test/fakes";
 import { createTestContainer } from "@test/setup/createTestContainer";
 import { ChannelType, Locale } from "discord.js";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -213,6 +214,38 @@ describe("LocaleService", () => {
                 guildId: "g1",
             }),
         ).toBe("es");
+    });
+
+    describe("with a typed fake interaction", () => {
+        it("resolves a DM from the Discord locale", () => {
+            expect(
+                service.getLanguageForInteraction(
+                    createFakeChatInput({
+                        commandName: "ping",
+                        channel: createFakeChannel({ type: ChannelType.DM }),
+                        guildId: null,
+                        locale: Locale.Korean,
+                    }),
+                ),
+            ).toBe("kr");
+        });
+
+        it("resolves a thread from its parent channel preference", () => {
+            preferences.channels.set("channel", "kr");
+            preferences.channels.set("parent", "es");
+
+            expect(
+                service.getLanguageForInteraction(
+                    createFakeChatInput({
+                        commandName: "ping",
+                        channel: createFakeChannel({
+                            type: ChannelType.PublicThread,
+                            parentId: "parent",
+                        }),
+                    }),
+                ),
+            ).toBe("es");
+        });
     });
 
     it("is resolved from the container over the registered preferences", async () => {
