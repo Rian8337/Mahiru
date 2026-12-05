@@ -1,5 +1,7 @@
 import { Config } from "@core/Config";
 import { Constants } from "@core/Constants";
+import { getContainer } from "@dependencies/container";
+import { dependencyTokens } from "@dependencies/tokens";
 import { Language } from "@localization/base/Language";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
 import { CommandHelperLocalization } from "@localization/utils/helpers/CommandHelper/CommandHelperLocalization";
@@ -509,15 +511,9 @@ export abstract class CommandHelper extends Manager {
         key: ChannelCooldownKey | GlobalCooldownKey,
         cooldown: number,
     ): void {
-        if (cooldown === 0) {
-            return;
-        }
-
-        CacheManager.activeCommandCooldowns.add(key);
-
-        setTimeout(() => {
-            CacheManager.activeCommandCooldowns.delete(key);
-        }, cooldown * 1000);
+        getContainer()
+            .resolve(dependencyTokens.cooldownStore)
+            .activate(key, cooldown);
     }
 
     /**
@@ -529,7 +525,9 @@ export abstract class CommandHelper extends Manager {
     static isCooldownActive(
         key: ChannelCooldownKey | GlobalCooldownKey,
     ): boolean {
-        return CacheManager.activeCommandCooldowns.has(key);
+        return getContainer()
+            .resolve(dependencyTokens.cooldownStore)
+            .isActive(key);
     }
 
     /**

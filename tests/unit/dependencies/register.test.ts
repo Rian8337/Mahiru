@@ -31,6 +31,22 @@ describe("registerDependencies", () => {
         expect(unregisteredNames).toEqual([]);
     });
 
+    it("resolves the cooldown store with its scheduler on a fresh container", async () => {
+        await using container = await createTestContainer();
+
+        const store = container.resolve(dependencyTokens.cooldownStore);
+        const scheduler = container.resolve(dependencyTokens.scheduler);
+
+        try {
+            expect(store.isActive("1:ping")).toBe(false);
+            expect(container.resolve(dependencyTokens.scheduler)).toBe(
+                scheduler,
+            );
+        } finally {
+            scheduler[Symbol.dispose]();
+        }
+    });
+
     it("registers instances by their token", async () => {
         const discordClient = {} as never;
 

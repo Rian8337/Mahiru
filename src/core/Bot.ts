@@ -22,6 +22,10 @@ import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { ModalCommand } from "@structures/core/ModalCommand";
 import { BotInteractions } from "@structures/core/BotInteractions";
 import { ContextMenuCommand } from "@structures/core/ContextMenuCommand";
+import { getContainer } from "@dependencies/container";
+import { registerDependencies } from "@dependencies/register";
+import { dependencyTokens } from "@dependencies/tokens";
+import { getOfficialPool } from "@database/official/OfficialDatabasePool";
 import { Config } from "./Config";
 import { AutocompleteHandler } from "@structures/core/AutocompleteHandler";
 import { AutocompleteSubhandler } from "@structures/core/AutocompleteSubhandler";
@@ -109,11 +113,24 @@ export class Bot extends Client<true> {
         await this.loadButtonCommands();
         await this.loadEvents();
         // Task 19 owns the connections and closes them on shutdown.
-        DatabaseManager.use(
-            await MongoConnections.connect(
-                MongoConnections.buildUris(Config.env),
-            ),
+        const mongoConnections = await MongoConnections.connect(
+            MongoConnections.buildUris(Config.env),
         );
+
+        DatabaseManager.use(mongoConnections);
+
+        // Interim wiring until Task 19 consolidates startup. It runs once and
+        // before login, so services resolve from a registered container. The
+        // config and official pool are the instances main.ts registered by hand,
+        // and Task 19 removes those manual registerInstance calls.
+        registerDependencies(getContainer(), {
+            config: getContainer().resolve(dependencyTokens.config),
+            discordClient: this,
+            aliceDb: mongoConnections.aliceDb,
+            elainaDb: mongoConnections.elainaDb,
+            officialDb: getOfficialPool(),
+        });
+
         await LocaleHelper.loadLocales();
         await AnniversaryTriviaManager.init();
 

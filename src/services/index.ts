@@ -5,3 +5,7 @@ export { I18nService } from "./i18n/I18nService";
 export type { II18nService, Translator } from "./i18n/II18nService";
 export { ConsolaLogger } from "./logging/ConsolaLogger";
 export type { ILogger } from "./logging/ILogger";
+export { CooldownStore } from "./cooldowns/CooldownStore";
+export type { ICooldownStore } from "./cooldowns/ICooldownStore";
+export type { IScheduler } from "./scheduling/IScheduler";
+export { Scheduler } from "./scheduling/Scheduler";

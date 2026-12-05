@@ -1,9 +1,11 @@
 // Only import interfaces here with `import type`, otherwise the token file and
 // the classes that use it form a runtime import cycle.
 import type { Bot } from "@core/Bot";
+import type { ICooldownStore } from "@services/cooldowns/ICooldownStore";
 import type { IConfigService } from "@services/config/IConfigService";
 import type { II18nService } from "@services/i18n/II18nService";
 import type { ILogger } from "@services/logging/ILogger";
+import type { IScheduler } from "@services/scheduling/IScheduler";
 import type { Db } from "mongodb";
 import type { Pool } from "mysql2/promise";
 import type { InjectionToken } from "tsyringe";
@@ -18,5 +20,9 @@ export const dependencyTokens = {
     elainaDb: Symbol.for("ElainaDb") as InjectionToken<Db>,
     logger: Symbol.for("Logger") as InjectionToken<ILogger>,
     i18n: Symbol.for("I18n") as InjectionToken<II18nService>,
+    scheduler: Symbol.for("Scheduler") as InjectionToken<IScheduler>,
+    cooldownStore: Symbol.for(
+        "CooldownStore",
+    ) as InjectionToken<ICooldownStore>,
     officialDb: Symbol.for("OfficialDb") as InjectionToken<Pool>,
 } as const;
