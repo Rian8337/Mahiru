@@ -1,3 +1,5 @@
+export * from "./fakeDiscordGateway";
+export * from "./fakePromptService";
 export * from "./fakeResponder";
 export * from "./createStrictProxy";
 export * from "./fakeChannel";
