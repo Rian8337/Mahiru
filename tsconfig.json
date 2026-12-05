@@ -16,6 +16,7 @@
       "@enums/*": ["./src/enums/*"],
       "@events/*": ["./src/events/*"],
       "@interactions/*": ["./src/interactions/*"],
+      "@locales/*": ["./src/locales/*"],
       "@localization/*": ["./src/localization/*"],
       "@services/*": ["./src/services/*"],
       "@structures/*": ["./src/structures/*"],

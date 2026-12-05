@@ -1,0 +1,9 @@
+{
+    "test": {
+        "everyLanguage": "모든 언어에 있는 키",
+        "greeting": "안녕하세요, {{name}}님!",
+        "itemCount_other": "항목 {{count}}개",
+        "pluralProbe_one": "one form (unreachable in Korean)",
+        "pluralProbe_other": "other form"
+    }
+}

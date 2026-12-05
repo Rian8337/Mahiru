@@ -1,0 +1,8 @@
+{
+    "test": {
+        "everyLanguage": "Clave presente en todos los idiomas",
+        "greeting": "¡Hola, {{name}}!",
+        "itemCount_one": "{{count}} elemento",
+        "itemCount_other": "{{count}} elementos"
+    }
+}

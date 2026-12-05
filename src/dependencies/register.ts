@@ -4,6 +4,7 @@ import type { RuntimeInstances } from "./RuntimeInstances";
 import { dependencyTokens } from "./tokens";
 
 // Side-effect imports of each folder's barrel go here, so decorators run.
+import "@services/index";
 
 /**
  * Registers the runtime instances, then every class decorated with `Injectable`

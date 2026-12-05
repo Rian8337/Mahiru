@@ -16,6 +16,7 @@ export default defineConfig({
             alias("enums", "enums"),
             alias("events", "events"),
             alias("interactions", "interactions"),
+            alias("locales", "locales"),
             alias("localization", "localization"),
             alias("services", "services"),
             alias("structures", "structures"),

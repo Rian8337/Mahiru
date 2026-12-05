@@ -61,6 +61,7 @@
     "discord.js": "^14.28.1",
     "erlpack": "github:discord/erlpack",
     "html-entities": "^2.6.0",
+    "i18next": "^27.2.10",
     "mongodb": "^7.10.0",
     "mysql2": "^3.26.1",
     "reflect-metadata": "^0.2.2",

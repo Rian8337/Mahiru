@@ -233,6 +233,9 @@ importers:
       html-entities:
         specifier: ^2.6.0
         version: 2.6.0
+      i18next:
+        specifier: ^27.2.10
+        version: 27.2.10(typescript@7.0.2)
       mongodb:
         specifier: ^7.10.0
         version: 7.10.0
@@ -1784,6 +1787,15 @@ packages:
 
   human-time@0.0.2:
     resolution: {integrity: sha512-sbYI90YhYmstslPTb70BLGjy6mdESa0lxL7uDR4fIVAx9Iobz8fLEqi7FqF4Q/6vblrzZALg//MsYJlIPBU8SA==}
+
+  i18next@27.2.10:
+    resolution: {integrity: sha512-v2hQPOZ4yvfhK5CNyXevVjneTX85rDxgTKSV96tftmp89yrF1MEFIDV0i6jYKEnzR3lnWDe62HktDFy6624/UQ==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      typescript: ^5 || ^6 || ^7
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   iconv-lite@0.6.3:
     resolution: {integrity: sha512-4fCk79wshMdzMp2rH06qWrJE4iolqLhCUH+OiuIgU++RB0+94NlDL81atO7GX55uUKueo0txHNtvEyI6D7WdMw==}
@@ -4114,6 +4126,10 @@ snapshots:
   human-signals@5.0.0: {}
 
   human-time@0.0.2: {}
+
+  i18next@27.2.10(typescript@7.0.2):
+    optionalDependencies:
+      typescript: 7.0.2
 
   iconv-lite@0.6.3:
     dependencies:

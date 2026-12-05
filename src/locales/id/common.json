@@ -1,0 +1,8 @@
+{
+    "test": {
+        "everyLanguage": "Kunci yang ada di setiap bahasa",
+        "greeting": "Halo, {{name}}!",
+        "itemCount_one": "{{count}} item",
+        "itemCount_other": "{{count}} item"
+    }
+}
