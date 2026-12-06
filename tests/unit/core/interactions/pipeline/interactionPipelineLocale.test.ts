@@ -2,82 +2,84 @@ import { Constants } from "@core/Constants";
 import { resources } from "@locales/resources";
 import type { Language } from "@localization/base/Language";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
-import { RunButtonLocalization } from "@localization/events/interactionCreate/runButton/RunButtonLocalization";
-import { RunCommandLocalization } from "@localization/events/interactionCreate/runCommand/RunCommandLocalization";
-import { RunContextMenuLocalization } from "@localization/events/interactionCreate/runContextMenu/RunContextMenuLocalization";
-import { RunModalSubmitLocalization } from "@localization/events/interactionCreate/runModalSubmit/RunModalSubmitLocalization";
 import { I18nService } from "@services/i18n/I18nService";
-import { StringHelper } from "@utils/helpers/StringHelper";
 import { describe, expect, it } from "vitest";
 
 const languages: readonly Language[] = ["en", "kr", "id", "es"];
 
-type SharedKey =
+type Key =
     | "debugModeActive"
     | "commandNotFound"
     | "maintenanceMode"
+    | "noPermissionToExecuteCommand"
+    | "requiredPermissions"
+    | "commandInCooldown"
     | "commandExecutionFailed";
 
-interface LegacyTexts {
-    getShared(key: SharedKey): string;
-
-    // Modal submissions have no cooldown, so their localization has no such text.
-    getCommandInCooldown(): string | undefined;
-}
-
-// The legacy localizations of the four dispatchers, which carried the same texts.
-const legacyLocalizations: readonly (readonly [
-    name: string,
-    create: (language: Language) => LegacyTexts,
-])[] = [
-    [
-        "runCommand",
-        (language) => {
-            const legacy = new RunCommandLocalization(language);
-
-            return {
-                getShared: (key) => legacy.getTranslation(key),
-                getCommandInCooldown: () =>
-                    legacy.getTranslation("commandInCooldown"),
-            };
-        },
-    ],
-    [
-        "runButton",
-        (language) => {
-            const legacy = new RunButtonLocalization(language);
-
-            return {
-                getShared: (key) => legacy.getTranslation(key),
-                getCommandInCooldown: () =>
-                    legacy.getTranslation("commandInCooldown"),
-            };
-        },
-    ],
-    [
-        "runContextMenu",
-        (language) => {
-            const legacy = new RunContextMenuLocalization(language);
-
-            return {
-                getShared: (key) => legacy.getTranslation(key),
-                getCommandInCooldown: () =>
-                    legacy.getTranslation("commandInCooldown"),
-            };
-        },
-    ],
-    [
-        "runModalSubmit",
-        (language) => {
-            const legacy = new RunModalSubmitLocalization(language);
-
-            return {
-                getShared: (key) => legacy.getTranslation(key),
-                getCommandInCooldown: () => undefined,
-            };
-        },
-    ],
-];
+// The texts as users see them. They were ported verbatim from the
+// `Run*Localization` classes of the legacy dispatchers, and Indonesian has no
+// translation of its own for most of them, as it had none there, so it shows
+// the English text. They are pinned here because the JSON is the only source
+// now: changing a text on purpose means changing it here too.
+const pinnedTexts: Record<Language, Record<Key, string>> = {
+    en: {
+        debugModeActive:
+            "I'm sorry, I'm in debug mode now. I cannot accept commands from anyone beside bot owners!",
+        commandNotFound: "I'm sorry, I cannot find the command with that name.",
+        maintenanceMode:
+            "I'm sorry, I'm currently under maintenance due to `{{reason}}`. Please try again later!",
+        noPermissionToExecuteCommand:
+            "I'm sorry, you do not have the permission to execute this command.",
+        requiredPermissions: "You need these permissions: {{permissions}}",
+        commandInCooldown:
+            "Hey, calm down with the command! I need to rest too, you know.",
+        commandExecutionFailed:
+            "I'm sorry, I encountered an error when processing the command.",
+    },
+    kr: {
+        debugModeActive:
+            "죄송해요, 전 지금 디버그 모드에요. 오직 봇 소유자들의 명령어만 받을 수 있어요!",
+        commandNotFound: "죄송해요, 그런 이름의 명령어를 찾지 못했어요.",
+        maintenanceMode:
+            "죄송해요, 전 다음 이유로 점검중이에요: `{{reason}}`. 나중에 다시 시도해 주세요!",
+        noPermissionToExecuteCommand:
+            "죄송해요, 이 명령어를 실행할 권한이 없어요.",
+        requiredPermissions: "이 권한들이 필요해요: {{permissions}}",
+        commandInCooldown:
+            "저기, 명령어를 천천히 사용해 주세요! 아시다시피, 저도 좀 쉬어야죠.",
+        commandExecutionFailed:
+            "죄송합니다, 명령을 처리하는 중에 오류가 발생했습니다.",
+    },
+    id: {
+        debugModeActive:
+            "I'm sorry, I'm in debug mode now. I cannot accept commands from anyone beside bot owners!",
+        commandNotFound: "I'm sorry, I cannot find the command with that name.",
+        maintenanceMode:
+            "I'm sorry, I'm currently under maintenance due to `{{reason}}`. Please try again later!",
+        noPermissionToExecuteCommand:
+            "Maaf, kamu tidak memiliki izin untuk mengeksekusi perintah ini.",
+        requiredPermissions: "You need these permissions: {{permissions}}",
+        commandInCooldown:
+            "Hey, calm down with the command! I need to rest too, you know.",
+        commandExecutionFailed:
+            "I'm sorry, I encountered an error when processing the command.",
+    },
+    es: {
+        debugModeActive:
+            "Lo siento, estoy en modo de pruebas ahora. No puedo aceptar comandos de nadie, excepto dueños del bot!",
+        commandNotFound:
+            "Lo siento, no puedo encontrar el comando con ese nombre.",
+        maintenanceMode:
+            "Lo siento, me encuentro en mantenimiento con motivo de `{{reason}}`. Por favor, intenta de nuevo más tarde!",
+        noPermissionToExecuteCommand:
+            "Lo siento, no tienes permisos para usar este comando.",
+        requiredPermissions: "Tu necesitas estos permisos: {{permissions}}",
+        commandInCooldown:
+            "Hey, tranquilo con los comandos! Necesito descansar no?",
+        commandExecutionFailed:
+            "Lo siento, encontré un error al procesar el comando.",
+    },
+};
 
 // Special characters that i18next could treat as syntax or as replacement patterns.
 const awkwardValue = "$& $1 {{reason}} $t(x) <b>&amp;</b> `tick` 100%";
@@ -88,15 +90,7 @@ describe("the interactionPipeline namespace", () => {
     it("has the same keys in every language", () => {
         const keys = Object.keys(resources.en.interactionPipeline).sort();
 
-        expect(keys).toEqual([
-            "commandExecutionFailed",
-            "commandInCooldown",
-            "commandNotFound",
-            "debugModeActive",
-            "maintenanceMode",
-            "noPermissionToExecuteCommand",
-            "requiredPermissions",
-        ]);
+        expect(keys).toEqual(Object.keys(pinnedTexts.en).sort());
 
         for (const language of languages) {
             expect(
@@ -106,70 +100,51 @@ describe("the interactionPipeline namespace", () => {
     });
 
     describe.each(languages)("in %s", (language) => {
-        describe.each(legacyLocalizations)("against %s", (_, create) => {
-            const legacy = create(language);
-
-            it.each([
-                "debugModeActive",
-                "commandNotFound",
-                "commandExecutionFailed",
-            ] as const)("keeps %s verbatim", (key) => {
-                expect(
-                    i18n.translate(language, `interactionPipeline:${key}`),
-                ).toBe(legacy.getShared(key));
-            });
-
-            it("keeps commandInCooldown verbatim where legacy had it", () => {
-                const legacyText = legacy.getCommandInCooldown();
-
-                if (legacyText === undefined) {
-                    return;
-                }
-
-                expect(
-                    i18n.translate(
-                        language,
-                        "interactionPipeline:commandInCooldown",
-                    ),
-                ).toBe(legacyText);
-            });
-
-            it("keeps maintenanceMode verbatim, with the reason interpolated", () => {
-                expect(
-                    i18n.translate(
-                        language,
-                        "interactionPipeline:maintenanceMode",
-                        { reason: awkwardValue },
-                    ),
-                ).toBe(
-                    StringHelper.formatString(
-                        legacy.getShared("maintenanceMode"),
-                        awkwardValue,
-                    ),
-                );
-            });
+        it.each([
+            "debugModeActive",
+            "commandNotFound",
+            "noPermissionToExecuteCommand",
+            "commandInCooldown",
+            "commandExecutionFailed",
+        ] as const)("keeps %s as it was ported", (key) => {
+            expect(i18n.translate(language, `interactionPipeline:${key}`)).toBe(
+                pinnedTexts[language][key],
+            );
         });
 
-        it("keeps requiredPermissions verbatim, with the permissions interpolated", () => {
-            const legacy = new RunCommandLocalization(language);
-
+        it("keeps maintenanceMode as it was ported, with the reason interpolated", () => {
             expect(
                 i18n.translate(
                     language,
-                    "interactionPipeline:requiredPermissions",
+                    "interactionPipeline:maintenanceMode",
                     {
-                        permissions: awkwardValue,
+                        reason: awkwardValue,
                     },
                 ),
             ).toBe(
-                StringHelper.formatString(
-                    legacy.getTranslation("requiredPermissions"),
-                    awkwardValue,
+                pinnedTexts[language].maintenanceMode.replace(
+                    "{{reason}}",
+                    () => awkwardValue,
                 ),
             );
         });
 
-        it("keeps noPermissionToExecuteCommand verbatim", () => {
+        it("keeps requiredPermissions as it was ported, with the permissions interpolated", () => {
+            expect(
+                i18n.translate(
+                    language,
+                    "interactionPipeline:requiredPermissions",
+                    { permissions: awkwardValue },
+                ),
+            ).toBe(
+                pinnedTexts[language].requiredPermissions.replace(
+                    "{{permissions}}",
+                    () => awkwardValue,
+                ),
+            );
+        });
+
+        it("keeps noPermissionToExecuteCommand equal to the shared no-permission text", () => {
             expect(
                 i18n.translate(
                     language,
@@ -193,9 +168,7 @@ describe("the interactionPipeline namespace", () => {
         }
     });
 
-    // The legacy Run* localizations have no Indonesian translation and fall back
-    // to English, so Indonesian users saw the English text.
-    it("keeps Indonesian on the English text where legacy had no translation", () => {
+    it("keeps Indonesian on the English text where it has no translation", () => {
         const { en, id } = resources;
 
         expect(id.interactionPipeline.debugModeActive).toBe(

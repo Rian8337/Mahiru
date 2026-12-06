@@ -8,5 +8,6 @@ export * from "./fakeInteractions";
 export * from "./fakeLogger";
 export * from "./fakeMember";
 export * from "./fakeMessage";
+export * from "./fakeRole";
 export * from "./fakeUser";
 export * from "./fakeBot";

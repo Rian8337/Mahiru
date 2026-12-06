@@ -19,6 +19,7 @@ import { StringHelper } from "@utils/helpers/StringHelper";
 import { Manager } from "@utils/base/Manager";
 import { BotInteractions } from "@structures/core/BotInteractions";
 import { InteractionLoader } from "@core/interactions/InteractionLoader";
+import { listEventUtilityNames } from "@core/listEventUtilityNames";
 import { loadCommonJsModule } from "@core/loadCommonJsModule";
 import { getContainer } from "@dependencies/container";
 import { registerDependencies } from "@dependencies/register";
@@ -159,17 +160,20 @@ export class Bot extends Client<true> {
 
             super.on(event, file.run.bind(null, this));
 
-            const eventUtils = await readdir(join(eventsPath, event, "utils"));
+            const eventUtils = await listEventUtilityNames(
+                join(eventsPath, event),
+            );
 
-            this.eventUtilities.set(event, new Collection());
+            // An event without utilities is not listed among the toggleable ones.
+            if (eventUtils.length > 0) {
+                this.eventUtilities.set(event, new Collection());
+            }
 
             ++i;
 
             let j = 0;
 
-            for (const eventUtil of eventUtils
-                .filter((v) => v.endsWith(".js"))
-                .map((v) => v.substring(0, v.length - 3))) {
+            for (const eventUtil of eventUtils) {
                 consola.success(
                     "%d.%d. %s :: %s event utility loaded",
                     i,

@@ -114,7 +114,7 @@ export abstract class CacheManager {
     };
 
     /**
-     * IDs of buttons that will not be listened by the `runButton` event utility.
+     * IDs of buttons that are not handled by the interaction dispatcher, because a collector listens to them.
      */
     static readonly exemptedButtonCustomIds = new Set<string>();
 

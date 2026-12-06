@@ -563,9 +563,9 @@ export class ChatInputRouter
         };
     }
 
-    // Runs the chain in the order of the legacy `runCommand` and
-    // `CommandHelper.runSlashSubOrGroup`: the command's hook, the group's
-    // permissions and hook, then the subcommand's permissions and `run`.
+    // Runs the chain in the order of `CommandHelper.runSlashSubOrGroup`: the
+    // command's hook, the group's permissions and hook, then the subcommand's
+    // permissions and `run`.
     private async runChain(
         interaction: ChatInputCommandInteraction,
         node: ChatInputNode,

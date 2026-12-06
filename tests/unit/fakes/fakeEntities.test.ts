@@ -127,7 +127,28 @@ describe("createFakeChannel", () => {
     });
 
     it("throws on unexpected property access", () => {
-        expect(() => Reflect.get(createFakeChannel(), "name")).toThrow(
+        expect(() => Reflect.get(createFakeChannel(), "unknown")).toThrow(
+            'Fake channel: unexpected access to "unknown"',
+        );
+    });
+
+    it("exposes the name of a guild channel", () => {
+        expect(createFakeChannel({ name: "general" }).name).toBe("general");
+    });
+
+    it("throws when reading a name that was not given", () => {
+        expect(() => createFakeChannel().name).toThrow(
+            'Fake channel: unexpected access to "name"',
+        );
+    });
+
+    it("has no name for a DM channel, even if one is given", () => {
+        const channel = createFakeChannel({
+            type: ChannelType.DM,
+            name: "ignored",
+        });
+
+        expect(() => channel.name).toThrow(
             'Fake channel: unexpected access to "name"',
         );
     });

@@ -14,6 +14,8 @@ import {
     type MessageContextMenuCommandInteraction,
     type ModalSubmitInteraction,
     type PermissionsString,
+    type StringSelectMenuInteraction,
+    type Role,
     type Snowflake,
     type User,
     type UserContextMenuCommandInteraction,
@@ -25,7 +27,25 @@ import { createFakeGuild } from "./fakeGuild";
 import { createFakeMember } from "./fakeMember";
 import { createFakeUser } from "./fakeUser";
 
-type OptionValue = string | number | boolean | User | null;
+type OptionValue = string | number | boolean | User | FakeChannel | Role | null;
+
+// The object values are told apart by members that only one of them has. The
+// `in` operator does not trip the strict proxy of a fake channel.
+function isUserValue(value: NonNullable<OptionValue>): value is User {
+    return typeof value === "object" && "tag" in value;
+}
+
+function isChannelValue(value: NonNullable<OptionValue>): value is FakeChannel {
+    return typeof value === "object" && "isThread" in value;
+}
+
+function isRoleValue(value: NonNullable<OptionValue>): value is Role {
+    return (
+        typeof value === "object" &&
+        !isUserValue(value) &&
+        !isChannelValue(value)
+    );
+}
 
 interface FakeInteractionOptions {
     readonly user?: User;
@@ -57,6 +77,10 @@ export interface FakeChatInputOptions extends FakeInteractionOptions {
 }
 
 export interface FakeButtonOptions extends FakeInteractionOptions {
+    readonly customId: string;
+}
+
+export interface FakeStringSelectMenuOptions extends FakeInteractionOptions {
     readonly customId: string;
 }
 
@@ -264,7 +288,7 @@ function buildUpdateDeferral(state: ResponseState) {
     };
 }
 
-function inferOptionType(value: string | number | boolean | User) {
+function inferOptionType(value: string | number | boolean) {
     switch (typeof value) {
         case "string":
             return ApplicationCommandOptionType.String;
@@ -274,9 +298,38 @@ function inferOptionType(value: string | number | boolean | User) {
                 : ApplicationCommandOptionType.Number;
         case "boolean":
             return ApplicationCommandOptionType.Boolean;
-        default:
-            return ApplicationCommandOptionType.User;
     }
+}
+
+function buildOptionDatum(name: string, value: NonNullable<OptionValue>) {
+    if (isUserValue(value)) {
+        return {
+            name,
+            type: ApplicationCommandOptionType.User,
+            user: value,
+            value: value.id,
+        };
+    }
+
+    if (isChannelValue(value)) {
+        return {
+            name,
+            type: ApplicationCommandOptionType.Channel,
+            channel: value,
+            value: value.id,
+        };
+    }
+
+    if (isRoleValue(value)) {
+        return {
+            name,
+            type: ApplicationCommandOptionType.Role,
+            role: value,
+            value: value.id,
+        };
+    }
+
+    return { name, type: inferOptionType(value), value };
 }
 
 function buildOptionData(
@@ -285,18 +338,7 @@ function buildOptionData(
     group: string | undefined,
 ) {
     const data: unknown[] = Object.entries(values).flatMap(([name, value]) =>
-        value === null
-            ? []
-            : [
-                  typeof value === "object"
-                      ? {
-                            name,
-                            type: ApplicationCommandOptionType.User,
-                            user: value,
-                            value: value.id,
-                        }
-                      : { name, type: inferOptionType(value), value },
-              ],
+        value === null ? [] : [buildOptionDatum(name, value)],
     );
 
     const nested = subcommand
@@ -407,13 +449,17 @@ function buildChatInputOptions(
                 (value): value is boolean => typeof value === "boolean",
             ),
         getUser: (name: string, required = false) =>
+            buildOptionReader(values, name, required, "a user", isUserValue),
+        getChannel: (name: string, required = false) =>
             buildOptionReader(
                 values,
                 name,
                 required,
-                "a user",
-                (value): value is User => typeof value === "object",
+                "a channel",
+                isChannelValue,
             ),
+        getRole: (name: string, required = false) =>
+            buildOptionReader(values, name, required, "a role", isRoleValue),
     };
 }
 
@@ -483,6 +529,35 @@ export function createFakeButton({
     return finalizeFake(
         buildCommonMembers(common),
         buildTypeGuards(["isButton", "isMessageComponent", "isRepliable"]),
+        buildResponseMembers(state),
+        buildModalShowing(state),
+        buildUpdateDeferral(state),
+        {
+            customId,
+        },
+    );
+}
+
+/**
+ * Creates a fake string select menu interaction.
+ *
+ * @param options What the interaction carries.
+ * @returns The fake interaction, typed as a discord.js `StringSelectMenuInteraction`.
+ */
+export function createFakeStringSelectMenu({
+    customId,
+    ...common
+}: FakeStringSelectMenuOptions): StringSelectMenuInteraction {
+    const state = { deferred: false, replied: false };
+
+    return finalizeFake(
+        buildCommonMembers(common),
+        buildTypeGuards([
+            "isStringSelectMenu",
+            "isAnySelectMenu",
+            "isMessageComponent",
+            "isRepliable",
+        ]),
         buildResponseMembers(state),
         buildModalShowing(state),
         buildUpdateDeferral(state),

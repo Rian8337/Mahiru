@@ -8,6 +8,8 @@ import {
     createFakeMessage,
     createFakeMessageContextMenu,
     createFakeModal,
+    createFakeRole,
+    createFakeStringSelectMenu,
     createFakeUser,
     createFakeUserContextMenu,
 } from "@test/fakes";
@@ -349,6 +351,49 @@ describe("fake interactions", () => {
             expect(options.getUser("target")).toBe(user);
         });
 
+        it("reads channel and role option values, and describes them in the data", () => {
+            const channel = createFakeChannel({ id: "c1", name: "lounge" });
+            const role = createFakeRole({ id: "r1", name: "Admin" });
+
+            const { options } = createFakeChatInput({
+                commandName: "ping",
+                options: { where: channel, rank: role, who: user },
+            });
+
+            expect(options.getChannel("where")).toBe(channel);
+            expect(options.getRole("rank")).toBe(role);
+            expect(options.getUser("who")).toBe(user);
+            expect(options.data).toEqual([
+                {
+                    name: "where",
+                    type: ApplicationCommandOptionType.Channel,
+                    channel,
+                    value: "c1",
+                },
+                {
+                    name: "rank",
+                    type: ApplicationCommandOptionType.Role,
+                    role,
+                    value: "r1",
+                },
+                {
+                    name: "who",
+                    type: ApplicationCommandOptionType.User,
+                    user,
+                    value: "target",
+                },
+            ]);
+            expect(() => options.getRole("where")).toThrow(
+                'Option "where" is not a role',
+            );
+            expect(() => options.getChannel("who")).toThrow(
+                'Option "who" is not a channel',
+            );
+            expect(() => options.getUser("rank")).toThrow(
+                'Option "rank" is not a user',
+            );
+        });
+
         it("returns null for missing options", () => {
             const { options } = interaction();
 
@@ -465,6 +510,21 @@ describe("fake interactions", () => {
             await expect(interaction.deferUpdate()).rejects.toMatchObject({
                 code: DiscordjsErrorCodes.InteractionAlreadyReplied,
             });
+        });
+
+        it("string select menu, which is not a button", () => {
+            const interaction = createFakeStringSelectMenu({
+                customId: "pick",
+            });
+
+            expect(interaction.customId).toBe("pick");
+            expect(interaction.isStringSelectMenu()).toBe(true);
+            expect(interaction.isAnySelectMenu()).toBe(true);
+            expect(interaction.isMessageComponent()).toBe(true);
+            expect(interaction.isRepliable()).toBe(true);
+            expect(interaction.isButton()).toBe(false);
+            expect(interaction.isChatInputCommand()).toBe(false);
+            expect(interaction.isModalSubmit()).toBe(false);
         });
 
         it("modal", () => {

@@ -4,6 +4,7 @@ import type { Bot } from "@core/Bot";
 import type { IDiscordGateway } from "@discord/IDiscordGateway";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { IPromptService } from "@discord/IPromptService";
+import type { IInteractionDispatcher } from "@core/interactions/IInteractionDispatcher";
 import type { IPipelineStep } from "@core/interactions/pipeline/IPipelineStep";
 import type { IInteractionRouter } from "@core/interactions/routers/IInteractionRouter";
 import type { IInteractionRegistry } from "@core/interactions/IInteractionRegistry";
@@ -60,4 +61,7 @@ export const dependencyTokens = {
     interactionRegistry: Symbol.for(
         "InteractionRegistry",
     ) as InjectionToken<IInteractionRegistry>,
+    interactionDispatcher: Symbol.for(
+        "InteractionDispatcher",
+    ) as InjectionToken<IInteractionDispatcher>,
 } as const;

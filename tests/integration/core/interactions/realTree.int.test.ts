@@ -1,3 +1,4 @@
+import { listEventUtilityNames } from "@core/listEventUtilityNames";
 import { loadCommonJsModule } from "@core/loadCommonJsModule";
 import { InteractionLoader } from "@core/interactions/InteractionLoader";
 import type { IInteractionRegistry } from "@core/interactions/IInteractionRegistry";
@@ -58,9 +59,7 @@ async function listEventModules(): Promise<
     const result: { event: string; modules: string[] }[] = [];
 
     for (const event of await readdir(eventsPath)) {
-        const utilities = (await readdir(join(eventsPath, event, "utils")))
-            .filter((name) => name.endsWith(".js"))
-            .map((name) => name.substring(0, name.length - 3));
+        const utilities = await listEventUtilityNames(join(eventsPath, event));
 
         result.push({
             event,

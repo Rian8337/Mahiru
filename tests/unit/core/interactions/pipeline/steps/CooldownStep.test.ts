@@ -102,7 +102,7 @@ describe("CooldownStep", () => {
             ]),
         );
 
-        // Legacy `runModalSubmit` never set a cooldown, so modals are not in the set.
+        // Modal submissions never had a cooldown, so they are not in the set.
         expect(step.kinds.has(InteractionKind.ModalSubmit)).toBe(false);
     });
 

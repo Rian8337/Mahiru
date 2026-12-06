@@ -9,6 +9,7 @@ import {
     createFakeMessage,
     createFakeMessageContextMenu,
     createFakeModal,
+    createFakeRole,
     createFakeUser,
     createFakeUserContextMenu,
 } from "@test/fakes";
@@ -20,12 +21,7 @@ import {
 } from "../createPipelineContext";
 
 function createNamedChannel(name: string) {
-    const channel = createFakeChannel();
-
-    // The fake channel does not model a name, so it is added for the log line.
-    Reflect.set(channel, "name", name);
-
-    return channel;
+    return createFakeChannel({ name });
 }
 
 function createDmChannel() {
@@ -194,14 +190,12 @@ describe("UsageLogStep", () => {
             const interaction = createFakeChatInput({
                 commandName: "ping",
                 channel: createNamedChannel("general"),
+                options: {
+                    where: createFakeChannel({ name: "lounge" }),
+                    who: createFakeUser({ username: "carol" }),
+                    rank: createFakeRole({ name: "Admin" }),
+                },
             });
-
-            // The fake cannot build channel and role options, so the data is replaced.
-            Reflect.set(interaction.options, "data", [
-                { name: "where", channel: { name: "lounge" }, value: "1" },
-                { name: "who", user: { tag: "carol" }, value: "2" },
-                { name: "rank", role: { name: "Admin" }, value: "3" },
-            ]);
 
             await step.execute(createPipelineContext({ interaction }));
 
