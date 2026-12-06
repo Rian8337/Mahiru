@@ -162,7 +162,7 @@ describe("InteractionRegistry", () => {
 
     it("is what the loader takes", () => {
         expectTypeOf<
-            Parameters<typeof InteractionLoader.load>[3]
+            ConstructorParameters<typeof InteractionLoader>[2]
         >().toEqualTypeOf<IInteractionRegistry>();
     });
 

@@ -1,6 +1,7 @@
 import type { Bot } from "@core/Bot";
 import type { IConfigService } from "@services/config/IConfigService";
 import type { Db } from "mongodb";
+import type { IResourceDisposer } from "@core/startup/IResourceDisposer";
 import type { Pool } from "mysql2/promise";
 
 /**
@@ -32,4 +33,25 @@ export interface RuntimeInstances {
      * The official game database, which is only available after the bot has connected to it.
      */
     officialDb: Pool;
+
+    /**
+     * The stack that owns the resources to release on shutdown.
+     */
+    resourceDisposableStack: AsyncDisposableStack;
+
+    /**
+     * The disposer that shutdown uses. It is created before the container
+     * exists, so that a failed start can dispose resources without it.
+     */
+    resourceDisposer: IResourceDisposer;
+
+    /**
+     * Ends the process with an exit code.
+     */
+    processExit: (code: number) => void;
+
+    /**
+     * How long shutdown may take before the process is force-exited, in milliseconds.
+     */
+    shutdownTimeoutMs: number;
 }

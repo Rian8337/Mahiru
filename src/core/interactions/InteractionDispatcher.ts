@@ -63,8 +63,8 @@ export class InteractionDispatcher implements IInteractionDispatcher {
         }
     }
 
-    // Sorting once makes a missing or extra step fail at startup, not at the
-    // first interaction.
+    // A missing, duplicated or unexpected step throws when the dispatcher is
+    // constructed, which happens at startup because `BotStarter` depends on it.
     private static sortSteps(steps: readonly IPipelineStep[]): IPipelineStep[] {
         const sorted: IPipelineStep[] = [];
         const missing: string[] = [];

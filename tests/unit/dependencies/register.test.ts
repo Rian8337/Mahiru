@@ -59,6 +59,14 @@ describe("registerDependencies", () => {
         );
     });
 
+    it("registers the container that it registers into", async () => {
+        await using container = await createTestContainer();
+
+        expect(container.resolve(dependencyTokens.dependencyContainer)).toBe(
+            container,
+        );
+    });
+
     it("registers an injectable class under its token", () => {
         const token = Symbol.for("TestInjectable");
 

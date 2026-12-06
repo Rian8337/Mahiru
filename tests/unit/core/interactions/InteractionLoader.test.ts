@@ -20,7 +20,6 @@ import type {
     IUserContextMenuInteractionHandler,
 } from "@core/interactions/handlers";
 import { InteractionKind } from "@core/interactions/InteractionKind";
-import { InteractionLoader } from "@core/interactions/InteractionLoader";
 import type { IInteractionRegistry } from "@core/interactions/IInteractionRegistry";
 import type { ChatInputMeta, SubcommandMeta } from "@core/interactions/meta";
 import { dependencyTokens } from "@dependencies/tokens";
@@ -286,12 +285,9 @@ describe("InteractionLoader", () => {
     }
 
     function load(fixture: Fixture) {
-        return InteractionLoader.load(
-            fixture.root,
-            fixture.bot,
-            fixture.container,
-            fixture.registry,
-        );
+        return fixture.container
+            .resolve(dependencyTokens.interactionLoader)
+            .load(fixture.root);
     }
 
     const newTree = {

@@ -4,6 +4,12 @@ import type { Bot } from "@core/Bot";
 import type { IDiscordGateway } from "@discord/IDiscordGateway";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { IPromptService } from "@discord/IPromptService";
+import type { IBotStarter } from "@core/startup/IBotStarter";
+import type { IEventLoader } from "@core/startup/IEventLoader";
+import type { ILegacyStartup } from "@core/startup/ILegacyStartup";
+import type { IResourceDisposer } from "@core/startup/IResourceDisposer";
+import type { IShutdownHandler } from "@core/startup/IShutdownHandler";
+import type { IInteractionLoader } from "@core/interactions/IInteractionLoader";
 import type { IInteractionDispatcher } from "@core/interactions/IInteractionDispatcher";
 import type { IPipelineStep } from "@core/interactions/pipeline/IPipelineStep";
 import type { IInteractionRouter } from "@core/interactions/routers/IInteractionRouter";
@@ -17,7 +23,7 @@ import type { ILogger } from "@services/logging/ILogger";
 import type { IScheduler } from "@services/scheduling/IScheduler";
 import type { Db } from "mongodb";
 import type { Pool } from "mysql2/promise";
-import type { InjectionToken } from "tsyringe";
+import type { DependencyContainer, InjectionToken } from "tsyringe";
 
 /**
  * Tokens that dependencies are registered and resolved by.
@@ -64,4 +70,33 @@ export const dependencyTokens = {
     interactionDispatcher: Symbol.for(
         "InteractionDispatcher",
     ) as InjectionToken<IInteractionDispatcher>,
+    // The container that the dependencies were registered into, for the code
+    // that registers classes into it at runtime.
+    dependencyContainer: Symbol.for(
+        "DependencyContainer",
+    ) as InjectionToken<DependencyContainer>,
+    // The stack that owns what must be released on shutdown, in reverse order of acquisition.
+    resourceDisposableStack: Symbol.for(
+        "ResourceDisposableStack",
+    ) as InjectionToken<AsyncDisposableStack>,
+    resourceDisposer: Symbol.for(
+        "ResourceDisposer",
+    ) as InjectionToken<IResourceDisposer>,
+    processExit: Symbol.for("ProcessExit") as InjectionToken<
+        (code: number) => void
+    >,
+    shutdownTimeoutMs: Symbol.for(
+        "ShutdownTimeoutMs",
+    ) as InjectionToken<number>,
+    interactionLoader: Symbol.for(
+        "InteractionLoader",
+    ) as InjectionToken<IInteractionLoader>,
+    eventLoader: Symbol.for("EventLoader") as InjectionToken<IEventLoader>,
+    legacyStartup: Symbol.for(
+        "LegacyStartup",
+    ) as InjectionToken<ILegacyStartup>,
+    botStarter: Symbol.for("BotStarter") as InjectionToken<IBotStarter>,
+    shutdownHandler: Symbol.for(
+        "ShutdownHandler",
+    ) as InjectionToken<IShutdownHandler>,
 } as const;

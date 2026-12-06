@@ -11,3 +11,4 @@ export * from "./fakeMessage";
 export * from "./fakeRole";
 export * from "./fakeUser";
 export * from "./fakeBot";
+export * from "./fakeResourceDisposer";

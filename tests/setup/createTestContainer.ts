@@ -1,4 +1,5 @@
 import type { Bot } from "@core/Bot";
+import { ResourceDisposer } from "@core/startup/ResourceDisposer";
 import { registerDependencies } from "@dependencies/register";
 import type { RuntimeInstances } from "@dependencies/RuntimeInstances";
 import type { Db } from "mongodb";
@@ -29,12 +30,21 @@ export async function createTestContainer(
 ): Promise<DependencyContainer & AsyncDisposable> {
     const child = container.createChildContainer();
 
+    // A stack that the caller did not supply is the container's, so it is
+    // disposed with it.
+    const defaultResourceDisposableStack = new AsyncDisposableStack();
+
     registerDependencies(child, {
         config: testConfig,
         discordClient: {} as Bot,
         aliceDb: {} as Db,
         elainaDb: {} as Db,
         officialDb: {} as Pool,
+        resourceDisposableStack: defaultResourceDisposableStack,
+        resourceDisposer: new ResourceDisposer(),
+        // The process must never exit from a test.
+        processExit: () => undefined,
+        shutdownTimeoutMs: 10_000,
         ...options.instances,
     });
 
@@ -43,6 +53,7 @@ export async function createTestContainer(
     return Object.assign(child, {
         [Symbol.asyncDispose]: async () => {
             await child.dispose();
+            await defaultResourceDisposableStack.disposeAsync();
         },
     });
 }

@@ -1,6 +1,5 @@
 import { listEventUtilityNames } from "@core/listEventUtilityNames";
 import { loadCommonJsModule } from "@core/loadCommonJsModule";
-import { InteractionLoader } from "@core/interactions/InteractionLoader";
 import type { IInteractionRegistry } from "@core/interactions/IInteractionRegistry";
 import { dependencyTokens } from "@dependencies/tokens";
 import { createEmptyBotInteractions, createFakeBot } from "@test/fakes";
@@ -51,7 +50,7 @@ async function buildTree() {
 }
 
 // Lists the names of the event modules and, for each, its utility modules, the
-// way `Bot.loadEvents` finds them.
+// way `EventLoader.load` finds them.
 async function listEventModules(): Promise<
     { event: string; modules: string[] }[]
 > {
@@ -97,12 +96,9 @@ describe("the real interaction tree", () => {
         consola.pauseLogs();
 
         try {
-            await InteractionLoader.load(
-                join(outDir, "interactions"),
-                bot,
-                container,
-                registry,
-            );
+            await container
+                .resolve(dependencyTokens.interactionLoader)
+                .load(join(outDir, "interactions"));
         } finally {
             consola.resumeLogs();
         }
@@ -143,7 +139,7 @@ describe("the real interaction tree", () => {
         expect(Math.max(...subcommandCounts)).toBeGreaterThan(0);
     });
 
-    // `Bot.loadEvents` loads these modules through `loadCommonJsModule`, and a
+    // `EventLoader.load` loads these modules through `loadCommonJsModule`, and a
     // failure there stops every start of the bot. Logging in is not needed to
     // find that out.
     it("loads every event module and event utility, each with a run function", async () => {

@@ -5,6 +5,8 @@ import { dependencyTokens } from "./tokens";
 
 // Side-effect imports of each folder's barrel go here, so decorators run.
 import "@core/interactions/InteractionDispatcher";
+import "@core/interactions/InteractionLoader";
+import "@core/startup/index";
 import "@core/interactions/InteractionRegistry";
 import "@core/interactions/pipeline/index";
 import "@core/interactions/routers/index";
@@ -23,6 +25,27 @@ export function registerDependencies(
     instances: RuntimeInstances,
 ) {
     container.registerInstance(dependencyTokens.config, instances.config);
+
+    container.registerInstance(dependencyTokens.dependencyContainer, container);
+    container.registerInstance(
+        dependencyTokens.resourceDisposableStack,
+        instances.resourceDisposableStack,
+    );
+
+    container.registerInstance(
+        dependencyTokens.resourceDisposer,
+        instances.resourceDisposer,
+    );
+
+    container.registerInstance(
+        dependencyTokens.processExit,
+        instances.processExit,
+    );
+
+    container.registerInstance(
+        dependencyTokens.shutdownTimeoutMs,
+        instances.shutdownTimeoutMs,
+    );
 
     container.registerInstance(
         dependencyTokens.discordClient,

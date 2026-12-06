@@ -19,7 +19,9 @@ import { createConfigService } from "@services/config/configServiceFactory";
 import { url } from "inspector";
 import { RowDataPacket } from "mysql2";
 
-// Interim wiring until the bootstrap calls `registerDependencies`.
+// This script has no bot and resolves no injectable class, so it registers only
+// the config and the pool that it reads, instead of calling
+// `registerDependencies` as the bootstrap does.
 const configService = createConfigService(process.env, !!url());
 
 getContainer().registerInstance(dependencyTokens.config, configService);
@@ -95,7 +97,7 @@ function getBestScores(
 }
 
 async function connectDatabases(): Promise<void> {
-    // Task 19 owns the connections and closes them on shutdown.
+    // The connections stay open until the script's process exits.
     DatabaseManager.use(
         await MongoConnections.connect(
             MongoConnections.buildUris(configService.env),

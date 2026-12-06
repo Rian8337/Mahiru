@@ -1,4 +1,8 @@
 import type { Bot } from "@core/Bot";
+import { Injectable } from "@dependencies/decorator";
+import { dependencyTokens } from "@dependencies/tokens";
+import type { ILogger } from "@services/logging/ILogger";
+import { inject } from "tsyringe";
 import { loadCommonJsModule } from "@core/loadCommonJsModule";
 import type { AutocompleteHandler } from "@structures/core/AutocompleteHandler";
 import type { AutocompleteSubhandler } from "@structures/core/AutocompleteSubhandler";
@@ -8,10 +12,10 @@ import type { ModalCommand } from "@structures/core/ModalCommand";
 import type { SlashCommand } from "@structures/core/SlashCommand";
 import type { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import type { UserContextMenuCommand } from "@structures/core/UserContextMenuCommand";
-import consola from "consola";
 import { lstat, readdir } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import type { DependencyContainer } from "tsyringe";
+import type { IInteractionLoader } from "./IInteractionLoader";
 import { getInteractionKind } from "./decorators";
 import { InteractionKind } from "./InteractionKind";
 import type {
@@ -29,6 +33,7 @@ interface LoadContext {
     readonly root: string;
     readonly container: DependencyContainer;
     readonly registry: IInteractionRegistration;
+    readonly logger: ILogger;
 }
 
 function findHandlerClasses(exported: unknown): HandlerConstructor[] {
@@ -129,19 +134,19 @@ function removeExtension(fileName: string): string {
 }
 
 async function loadChatInputs(context: LoadContext): Promise<void> {
-    consola.info("Loading slash commands");
+    context.logger.info("Loading slash commands");
 
     const commandPath = join(context.root, "commands");
 
     let i = 0;
 
     for (const folder of await readdir(commandPath)) {
-        consola.info("%d. Loading folder %s", ++i, folder);
+        context.logger.info("%d. Loading folder %s", ++i, folder);
 
         let j = 0;
 
         for (const name of await readdir(join(commandPath, folder))) {
-            consola.success("%d.%d. %s loaded", i, ++j, name);
+            context.logger.success("%d.%d. %s loaded", i, ++j, name);
 
             const directory = join(commandPath, folder, name);
             const file = join(directory, name);
@@ -259,12 +264,16 @@ async function loadContextMenus(context: LoadContext): Promise<void> {
     for (const folder of ["message", "user"] as const) {
         const files = await listModuleFiles(join(contextMenuPath, folder));
 
-        consola.info("Loading %s context menu commands", folder);
+        context.logger.info("Loading %s context menu commands", folder);
 
         let i = 0;
 
         for (const fileName of files) {
-            consola.success("%d. %s loaded", ++i, removeExtension(fileName));
+            context.logger.success(
+                "%d. %s loaded",
+                ++i,
+                removeExtension(fileName),
+            );
 
             const file = join(contextMenuPath, folder, fileName);
             const exported = loadCommonJsModule<
@@ -309,21 +318,21 @@ async function loadContextMenus(context: LoadContext): Promise<void> {
 }
 
 async function loadModalSubmits(context: LoadContext): Promise<void> {
-    consola.info("Loading modal submit commands");
+    context.logger.info("Loading modal submit commands");
 
     const modalPath = join(context.root, "modals");
 
     let i = 0;
 
     for (const folder of await readdir(modalPath)) {
-        consola.info("%d. Loading folder %s", ++i, folder);
+        context.logger.info("%d. Loading folder %s", ++i, folder);
 
         let j = 0;
 
         for (const fileName of await listModuleFiles(join(modalPath, folder))) {
             const name = removeExtension(fileName);
 
-            consola.success("%d.%d. %s loaded", i, ++j, name);
+            context.logger.success("%d.%d. %s loaded", i, ++j, name);
 
             const file = join(modalPath, folder, fileName);
             const exported = loadCommonJsModule<ModalCommand>(file);
@@ -350,19 +359,19 @@ async function loadModalSubmits(context: LoadContext): Promise<void> {
 }
 
 async function loadAutocompletes(context: LoadContext): Promise<void> {
-    consola.info("Loading autocomplete handlers");
+    context.logger.info("Loading autocomplete handlers");
 
     const autocompletePath = join(context.root, "autocomplete");
 
     let i = 0;
 
     for (const folder of await readdir(autocompletePath)) {
-        consola.info("%d. Loading folder %s", ++i, folder);
+        context.logger.info("%d. Loading folder %s", ++i, folder);
 
         let j = 0;
 
         for (const command of await readdir(join(autocompletePath, folder))) {
-            consola.success("%d.%d. %s loaded", i, ++j, command);
+            context.logger.success("%d.%d. %s loaded", i, ++j, command);
 
             const directory = join(autocompletePath, folder, command);
             const file = join(directory, command);
@@ -486,14 +495,14 @@ async function loadAutocompleteSubcommands(
 }
 
 async function loadButtons(context: LoadContext): Promise<void> {
-    consola.info("Loading button commands");
+    context.logger.info("Loading button commands");
 
     const buttonPath = join(context.root, "buttons");
 
     let i = 0;
 
     for (const folder of await readdir(buttonPath)) {
-        consola.info("%d. Loading folder %s", ++i, folder);
+        context.logger.info("%d. Loading folder %s", ++i, folder);
 
         let j = 0;
 
@@ -502,7 +511,7 @@ async function loadButtons(context: LoadContext): Promise<void> {
         )) {
             const name = removeExtension(fileName);
 
-            consola.success("%d.%d. %s loaded", i, ++j, name);
+            context.logger.success("%d.%d. %s loaded", i, ++j, name);
 
             const file = join(buttonPath, folder, fileName);
             const exported = loadCommonJsModule<ButtonCommand>(file);
@@ -528,38 +537,28 @@ async function loadButtons(context: LoadContext): Promise<void> {
     }
 }
 
-/**
- * Loads every interaction handler of the bot.
- */
-export abstract class InteractionLoader {
-    /**
-     * Loads the handlers in an interactions folder.
-     *
-     * Each module is a legacy handler or a class-based one, and is handed to the
-     * registry, which gives it to the router of its kind. Class-based handlers
-     * are resolved from the container first. Once everything is loaded, the
-     * registry is validated, and then makes class-based chat input commands
-     * visible to the legacy collections.
-     *
-     * @param root The interactions folder, which holds the `commands`, `contextmenus`, `modals`, `autocomplete` and `buttons` folders of compiled modules.
-     * @param client The bot that class-based chat input commands are projected into. Legacy handlers are put into the bot's collections by the routers.
-     * @param container The container to register and resolve class-based handlers with.
-     * @param registry The registry to hand handlers to.
-     * @throws If the registry finds mistakes in the handlers.
-     */
-    // The loader takes the registry and not the routers, because the registry is
-    // what finds the router of a kind, and so the loader only maps folders to
-    // kinds. The legacy collections belong to the bot that the routers hold.
-    static async load(
-        root: string,
-        client: Bot,
-        container: DependencyContainer,
-        registry: IInteractionRegistry,
-    ) {
+@Injectable(dependencyTokens.interactionLoader)
+export class InteractionLoader implements IInteractionLoader {
+    constructor(
+        @inject(dependencyTokens.discordClient)
+        private readonly client: Bot,
+        @inject(dependencyTokens.dependencyContainer)
+        private readonly container: DependencyContainer,
+        @inject(dependencyTokens.interactionRegistry)
+        private readonly registry: IInteractionRegistry,
+        @inject(dependencyTokens.logger)
+        private readonly logger: ILogger,
+    ) {}
+
+    // The loader takes the registry and not the routers, because the registry
+    // is what finds the router of a kind, and so the loader only maps folders
+    // to kinds. The legacy collections belong to the bot that the routers hold.
+    async load(root: string = join(__dirname, "..", "..", "interactions")) {
         const context: LoadContext = {
             root,
-            container,
-            registry,
+            container: this.container,
+            registry: this.registry,
+            logger: this.logger,
         };
 
         await loadChatInputs(context);
@@ -568,7 +567,7 @@ export abstract class InteractionLoader {
         await loadAutocompletes(context);
         await loadButtons(context);
 
-        const errors = registry.validate();
+        const errors = this.registry.validate();
 
         if (errors.length > 0) {
             throw new Error(
@@ -576,6 +575,6 @@ export abstract class InteractionLoader {
             );
         }
 
-        registry.projectIntoLegacy(client);
+        this.registry.projectIntoLegacy(this.client);
     }
 }

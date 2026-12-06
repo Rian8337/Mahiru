@@ -42,7 +42,7 @@ export abstract class DatabaseManager {
      *
      * @param connections The connections to build the databases over.
      */
-    static use(connections: MongoConnections) {
+    static use(connections: Pick<MongoConnections, "aliceDb" | "elainaDb">) {
         this.elainaDb = {
             instance: connections.elainaDb,
             collections: new ElainaDBCollection(connections.elainaDb),
