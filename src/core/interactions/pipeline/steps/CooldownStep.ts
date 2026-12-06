@@ -1,0 +1,143 @@
+import { Injectable } from "@dependencies/decorator";
+import { dependencyTokens } from "@dependencies/tokens";
+import type {
+    ChannelCooldownKey,
+    GlobalCooldownKey,
+} from "@services/cooldowns/CooldownKey";
+import type { ICooldownStore } from "@services/cooldowns/ICooldownStore";
+import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
+import { inject } from "tsyringe";
+import { InteractionKind } from "../../InteractionKind";
+import type { InteractionContext } from "../InteractionContext";
+import { PipelineStepResult } from "../IPipelineStep";
+import type { IPipelineStep } from "../IPipelineStep";
+import { cooldownPipelineKinds } from "../pipelineKinds";
+import { sendGateRejection } from "./sendGateRejection";
+
+/**
+ * Turns away a user who used a handler too recently, and otherwise starts the
+ * handler's cooldown. Bot owners are never subject to cooldowns.
+ */
+@Injectable(dependencyTokens.interactionPipelineStep)
+export class CooldownStep implements IPipelineStep {
+    readonly kinds = cooldownPipelineKinds;
+
+    constructor(
+        @inject(dependencyTokens.cooldownStore)
+        private readonly cooldownStore: ICooldownStore,
+    ) {}
+
+    async execute(context: InteractionContext): Promise<PipelineStepResult> {
+        if (context.isOwner) {
+            return PipelineStepResult.Continue;
+        }
+
+        return context.kind === InteractionKind.ChatInput
+            ? this.startChatInputCooldown(context)
+            : this.startGlobalCooldown(context);
+    }
+
+    // Buttons and context menus have a single key per user and handler.
+    private async startGlobalCooldown(
+        context: InteractionContext,
+    ): Promise<PipelineStepResult> {
+        const { interaction } = context;
+        const target = this.requireTarget(context);
+
+        const key: GlobalCooldownKey = `${interaction.user.id}:${target.logName}`;
+
+        if (this.cooldownStore.isActive(key)) {
+            await this.rejectForCooldown(context);
+
+            return PipelineStepResult.Stop;
+        }
+
+        this.cooldownStore.activate(
+            key,
+            Math.max(
+                target.cooldownSeconds,
+                CommandUtilManager.globalCommandCooldown,
+            ),
+        );
+
+        return PipelineStepResult.Continue;
+    }
+
+    // Chat input commands have a channel key and a global key per user and
+    // command, and set whichever one the larger cooldown belongs to.
+    private async startChatInputCooldown(
+        context: InteractionContext,
+    ): Promise<PipelineStepResult> {
+        const { interaction } = context;
+        const target = this.requireTarget(context);
+        const commandName = target.logName;
+
+        const channelKey: ChannelCooldownKey = `${interaction.user.id}:${interaction.channelId}:${commandName}`;
+        const globalKey: GlobalCooldownKey = `${interaction.user.id}:${commandName}`;
+
+        if (
+            this.cooldownStore.isActive(channelKey) ||
+            this.cooldownStore.isActive(globalKey)
+        ) {
+            await this.rejectForCooldown(context);
+
+            return PipelineStepResult.Stop;
+        }
+
+        const channelCooldown = Math.max(
+            // The handler's own cooldown, merged across the command, group and subcommand
+            target.cooldownSeconds,
+            // Guild command cooldown
+            (interaction.guildId === null
+                ? undefined
+                : CommandUtilManager.guildDisabledCommands
+                      .get(interaction.guildId)
+                      ?.get(commandName)?.cooldown) ?? 0,
+            // Channel command cooldown
+            (interaction.channelId === null
+                ? undefined
+                : CommandUtilManager.channelDisabledCommands
+                      .get(interaction.channelId)
+                      ?.get(commandName)?.cooldown) ?? 0,
+        );
+
+        const globalCooldown = Math.max(
+            // Global command cooldown
+            CommandUtilManager.globallyDisabledCommands.get(commandName) ?? 0,
+            // Global cooldown
+            CommandUtilManager.globalCommandCooldown,
+        );
+
+        // A disabled command has a cooldown of -1, which never wins the maxima above.
+        this.cooldownStore.activate(
+            globalCooldown > channelCooldown ||
+                (globalCooldown === channelCooldown &&
+                    (CommandUtilManager.globallyDisabledCommands.get(
+                        commandName,
+                    ) ||
+                        CommandUtilManager.globalCommandCooldown))
+                ? globalKey
+                : channelKey,
+            Math.max(channelCooldown, globalCooldown),
+        );
+
+        return PipelineStepResult.Continue;
+    }
+
+    private async rejectForCooldown(context: InteractionContext) {
+        await sendGateRejection(
+            context.interaction,
+            context.translate("commandInCooldown"),
+        );
+    }
+
+    private requireTarget(context: InteractionContext) {
+        if (!context.target) {
+            throw new Error(
+                "CooldownStep needs a target, so NotFoundStep must run before it.",
+            );
+        }
+
+        return context.target;
+    }
+}

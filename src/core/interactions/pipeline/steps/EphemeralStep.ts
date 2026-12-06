@@ -1,0 +1,50 @@
+import { Injectable } from "@dependencies/decorator";
+import { dependencyTokens } from "@dependencies/tokens";
+import type { IConfigService } from "@services/config/IConfigService";
+import { CommandHelper } from "@utils/helpers/CommandHelper";
+import { inject } from "tsyringe";
+import { InteractionKind } from "../../InteractionKind";
+import { narrowToChatInput } from "../../routers/routerSupport";
+import type { InteractionContext } from "../InteractionContext";
+import { PipelineStepResult } from "../IPipelineStep";
+import type { IPipelineStep } from "../IPipelineStep";
+import { allPipelineKinds } from "../pipelineKinds";
+
+/**
+ * Decides whether the reply to the interaction is ephemeral, and records it in
+ * `interaction.ephemeral`, which the responder reads.
+ */
+@Injectable(dependencyTokens.interactionPipelineStep)
+export class EphemeralStep implements IPipelineStep {
+    readonly kinds = allPipelineKinds;
+
+    constructor(
+        @inject(dependencyTokens.config)
+        private readonly config: IConfigService,
+    ) {}
+
+    async execute(context: InteractionContext): Promise<PipelineStepResult> {
+        const { interaction, kind, target } = context;
+
+        if (!target) {
+            throw new Error(
+                "EphemeralStep needs a target, so NotFoundStep must run before it.",
+            );
+        }
+
+        if (kind === InteractionKind.ChatInput) {
+            const chatInput = narrowToChatInput(interaction);
+
+            chatInput.ephemeral =
+                chatInput.inGuild() &&
+                (target.replyEphemeral ||
+                    this.config.maintenance ||
+                    !CommandHelper.isCommandEnabled(chatInput));
+        } else {
+            interaction.ephemeral =
+                target.replyEphemeral || this.config.maintenance;
+        }
+
+        return PipelineStepResult.Continue;
+    }
+}

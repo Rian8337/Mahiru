@@ -1,0 +1,38 @@
+import { Injectable } from "@dependencies/decorator";
+import { dependencyTokens } from "@dependencies/tokens";
+import type { IConfigService } from "@services/config/IConfigService";
+import { inject } from "tsyringe";
+import type { InteractionContext } from "../InteractionContext";
+import { PipelineStepResult } from "../IPipelineStep";
+import type { IPipelineStep } from "../IPipelineStep";
+import { allPipelineKinds } from "../pipelineKinds";
+import { sendGateRejection } from "./sendGateRejection";
+
+/**
+ * Turns away everyone but bot owners while the bot is in maintenance mode, and
+ * tells them why.
+ */
+@Injectable(dependencyTokens.interactionPipelineStep)
+export class MaintenanceStep implements IPipelineStep {
+    readonly kinds = allPipelineKinds;
+
+    constructor(
+        @inject(dependencyTokens.config)
+        private readonly config: IConfigService,
+    ) {}
+
+    async execute(context: InteractionContext): Promise<PipelineStepResult> {
+        if (!this.config.maintenance || context.isOwner) {
+            return PipelineStepResult.Continue;
+        }
+
+        await sendGateRejection(
+            context.interaction,
+            context.translate("maintenanceMode", {
+                reason: this.config.maintenanceReason,
+            }),
+        );
+
+        return PipelineStepResult.Stop;
+    }
+}

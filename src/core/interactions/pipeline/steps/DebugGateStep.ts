@@ -1,0 +1,35 @@
+import { Injectable } from "@dependencies/decorator";
+import { dependencyTokens } from "@dependencies/tokens";
+import type { IConfigService } from "@services/config/IConfigService";
+import { inject } from "tsyringe";
+import type { InteractionContext } from "../InteractionContext";
+import { PipelineStepResult } from "../IPipelineStep";
+import type { IPipelineStep } from "../IPipelineStep";
+import { allPipelineKinds } from "../pipelineKinds";
+import { sendGateRejection } from "./sendGateRejection";
+
+/**
+ * Turns away everyone but bot owners while the bot runs in debug mode.
+ */
+@Injectable(dependencyTokens.interactionPipelineStep)
+export class DebugGateStep implements IPipelineStep {
+    readonly kinds = allPipelineKinds;
+
+    constructor(
+        @inject(dependencyTokens.config)
+        private readonly config: IConfigService,
+    ) {}
+
+    async execute(context: InteractionContext): Promise<PipelineStepResult> {
+        if (!this.config.isDebug || context.isOwner) {
+            return PipelineStepResult.Continue;
+        }
+
+        await sendGateRejection(
+            context.interaction,
+            context.translate("debugModeActive"),
+        );
+
+        return PipelineStepResult.Stop;
+    }
+}

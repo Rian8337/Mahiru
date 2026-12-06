@@ -1,0 +1,53 @@
+import type { IDiscordGateway } from "@discord/IDiscordGateway";
+import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import { Injectable } from "@dependencies/decorator";
+import { dependencyTokens } from "@dependencies/tokens";
+import { MessageCreator } from "@utils/creators/MessageCreator";
+import { inject } from "tsyringe";
+import type { InteractionContext } from "../InteractionContext";
+import { PipelineStepResult } from "../IPipelineStep";
+import type { IPipelineStep } from "../IPipelineStep";
+import { allPipelineKinds } from "../pipelineKinds";
+
+/**
+ * Runs the handler. If it throws, tells the user that the command failed and
+ * reports the error to the Discord client's error handling.
+ */
+@Injectable(dependencyTokens.interactionPipelineStep)
+export class RunStep implements IPipelineStep {
+    readonly kinds = allPipelineKinds;
+
+    constructor(
+        @inject(dependencyTokens.interactionResponder)
+        private readonly responder: IInteractionResponder,
+        @inject(dependencyTokens.discordGateway)
+        private readonly gateway: IDiscordGateway,
+    ) {}
+
+    async execute(context: InteractionContext): Promise<PipelineStepResult> {
+        if (!context.target) {
+            throw new Error(
+                "RunStep needs a target, so NotFoundStep must run before it.",
+            );
+        }
+
+        try {
+            await context.target.run(context.interaction);
+        } catch (e) {
+            // The failure reply is started and not awaited, and the error is
+            // reported right after, as the legacy dispatchers did. A failure of
+            // the reply therefore stays unhandled, and never blocks the report.
+            void this.responder.reply(context.interaction, {
+                content: MessageCreator.createReject(
+                    context.translate("commandExecutionFailed"),
+                ),
+            });
+
+            this.gateway.reportError(e);
+
+            return PipelineStepResult.Stop;
+        }
+
+        return PipelineStepResult.Continue;
+    }
+}

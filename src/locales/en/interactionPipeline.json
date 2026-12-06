@@ -1,0 +1,9 @@
+{
+    "debugModeActive": "I'm sorry, I'm in debug mode now. I cannot accept commands from anyone beside bot owners!",
+    "commandNotFound": "I'm sorry, I cannot find the command with that name.",
+    "maintenanceMode": "I'm sorry, I'm currently under maintenance due to `{{reason}}`. Please try again later!",
+    "noPermissionToExecuteCommand": "I'm sorry, you do not have the permission to execute this command.",
+    "requiredPermissions": "You need these permissions: {{permissions}}",
+    "commandInCooldown": "Hey, calm down with the command! I need to rest too, you know.",
+    "commandExecutionFailed": "I'm sorry, I encountered an error when processing the command."
+}

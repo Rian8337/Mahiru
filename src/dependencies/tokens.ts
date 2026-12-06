@@ -4,6 +4,7 @@ import type { Bot } from "@core/Bot";
 import type { IDiscordGateway } from "@discord/IDiscordGateway";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { IPromptService } from "@discord/IPromptService";
+import type { IPipelineStep } from "@core/interactions/pipeline/IPipelineStep";
 import type { IInteractionRouter } from "@core/interactions/routers/IInteractionRouter";
 import type { IInteractionRegistry } from "@core/interactions/IInteractionRegistry";
 import type { ICooldownStore } from "@services/cooldowns/ICooldownStore";
@@ -51,6 +52,11 @@ export const dependencyTokens = {
     interactionRouter: Symbol.for(
         "InteractionRouter",
     ) as InjectionToken<IInteractionRouter>,
+    // Every pipeline step registers under this one token. The dispatcher runs
+    // them in the order of `pipelineStepOrder`, not in registration order.
+    interactionPipelineStep: Symbol.for(
+        "InteractionPipelineStep",
+    ) as InjectionToken<IPipelineStep>,
     interactionRegistry: Symbol.for(
         "InteractionRegistry",
     ) as InjectionToken<IInteractionRegistry>,
