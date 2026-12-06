@@ -36,5 +36,6 @@ export default defineConfig({
         setupFiles: ["./tests/setup/setup.ts"],
         mockReset: true,
         passWithNoTests: false,
+        maxWorkers: "25%",
     },
 });
