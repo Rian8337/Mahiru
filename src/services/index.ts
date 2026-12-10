@@ -33,3 +33,5 @@ export type { IPingService, PingLatencies } from "./ping/IPingService";
 export { PingService } from "./ping/PingService";
 export type { IScheduler } from "./scheduling/IScheduler";
 export { Scheduler } from "./scheduling/Scheduler";
+export type { ISupportTicketService } from "./tickets/ISupportTicketService";
+export { LegacySupportTicketService } from "./tickets/LegacySupportTicketService";

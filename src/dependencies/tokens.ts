@@ -26,6 +26,7 @@ import type { ILocaleService } from "@services/locale/ILocaleService";
 import type { ILogger } from "@services/logging/ILogger";
 import type { IPingService } from "@services/ping/IPingService";
 import type { IScheduler } from "@services/scheduling/IScheduler";
+import type { ISupportTicketService } from "@services/tickets/ISupportTicketService";
 import type { Db } from "mongodb";
 import type { Pool } from "mysql2/promise";
 import type { DependencyContainer, InjectionToken } from "tsyringe";
@@ -73,6 +74,9 @@ export const dependencyTokens = {
     boosterRoleService: Symbol.for(
         "BoosterRoleService",
     ) as InjectionToken<IBoosterRoleService>,
+    supportTicketService: Symbol.for(
+        "SupportTicketService",
+    ) as InjectionToken<ISupportTicketService>,
     // Every router registers under this one token, and the registry resolves them all.
     interactionRouter: Symbol.for(
         "InteractionRouter",

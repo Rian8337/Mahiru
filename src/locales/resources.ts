@@ -1,7 +1,9 @@
 import type { Language } from "@localization/base/Language";
 import enCommon from "./en/common.json";
+import enCreateSupportTicket from "./en/createSupportTicket.json";
 import enInteractionPipeline from "./en/interactionPipeline.json";
 import enPing from "./en/ping.json";
+import enTicketCreate from "./en/ticketCreate.json";
 import esCommon from "./es/common.json";
 import esInteractionPipeline from "./es/interactionPipeline.json";
 import esPing from "./es/ping.json";
@@ -21,7 +23,9 @@ export const resources = {
     en: {
         common: enCommon,
         interactionPipeline: enInteractionPipeline,
+        createSupportTicket: enCreateSupportTicket,
         ping: enPing,
+        ticketCreate: enTicketCreate,
     },
     kr: {
         common: krCommon,

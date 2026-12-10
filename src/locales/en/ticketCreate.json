@@ -1,0 +1,4 @@
+{
+    "createTicketFailed": "I'm sorry, I could not make your ticket. For copying convenience, here were your title and description:\n\n**Title**: %s\n\n**Description**: %s",
+    "createTicketSuccess": "Successfully created your ticket."
+}
