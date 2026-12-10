@@ -22,6 +22,7 @@ export function createFakeUser({
         username,
         tag: username,
         bot,
+        avatarURL: () => `https://cdn.discordapp.com/avatars/${id}.png`,
         displayAvatarURL: () => `https://cdn.discordapp.com/avatars/${id}.png`,
         toString: () => `<@${id}>`,
     };

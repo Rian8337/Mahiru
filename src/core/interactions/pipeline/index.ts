@@ -1,7 +1,7 @@
 export type {
-    InteractionContext,
+    InteractionPipelineContext,
     PipelineInteraction,
-} from "./InteractionContext";
+} from "./InteractionPipelineContext";
 export { PipelineStepResult } from "./IPipelineStep";
 export type { IPipelineStep } from "./IPipelineStep";
 export { pipelineStepOrder } from "./pipelineStepOrder";

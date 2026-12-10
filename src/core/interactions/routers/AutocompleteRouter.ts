@@ -8,6 +8,7 @@ import {
 } from "discord.js";
 import { inject } from "tsyringe";
 import type { IAutocompleteInteractionHandler } from "../handlers";
+import type { InteractionHandlerContext } from "../InteractionHandlerContext";
 import { InteractionKind } from "../InteractionKind";
 import { buildSubcommandKey } from "../routing";
 import type { ClassHandlerEntry, LegacyHandlerEntry } from "./HandlerEntry";
@@ -179,7 +180,11 @@ export class AutocompleteRouter
 
     resolveAutocomplete(
         interaction: AutocompleteInteraction,
-    ): ((interaction: AutocompleteInteraction) => Promise<void>) | undefined {
+    ):
+        | ((
+              context: InteractionHandlerContext<AutocompleteInteraction>,
+          ) => Promise<void>)
+        | undefined {
         const command = interaction.commandName;
         const node = this.nodes.get(command);
 
@@ -200,7 +205,7 @@ export class AutocompleteRouter
                     : undefined) ??
                 node.handler;
 
-            return (autocomplete) => handler.run(autocomplete);
+            return (context) => handler.run(context);
         }
 
         const legacy = this.client.interactions.autocomplete.get(command);
@@ -209,7 +214,7 @@ export class AutocompleteRouter
             return undefined;
         }
 
-        return async (autocomplete) => {
+        return async ({ interaction: autocomplete }) => {
             await legacy.run(this.client, autocomplete);
         };
     }

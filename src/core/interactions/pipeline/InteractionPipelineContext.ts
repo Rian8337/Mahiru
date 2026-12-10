@@ -15,7 +15,7 @@ export type PipelineInteraction = Exclude<
 /**
  * What the steps of the pipeline know about the interaction they run for.
  */
-export interface InteractionContext {
+export interface InteractionPipelineContext {
     /**
      * The interaction that is being handled.
      */

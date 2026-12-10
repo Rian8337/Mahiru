@@ -14,6 +14,7 @@ import {
     describeIncompleteHandler,
     hasMembers,
     mergeMeta,
+    narrowContext,
     narrowToButton,
 } from "./routerSupport";
 
@@ -86,8 +87,8 @@ export class ButtonRouter implements IInteractionRouter, ITargetResolver {
                 kind: InteractionKind.Button,
                 logName: route,
                 ...mergeMeta([handler.meta]),
-                run: async (target) => {
-                    await handler.run(narrowToButton(target));
+                run: async (context) => {
+                    await handler.run(narrowContext(context, narrowToButton));
                 },
             };
         }
@@ -102,8 +103,8 @@ export class ButtonRouter implements IInteractionRouter, ITargetResolver {
             kind: InteractionKind.Button,
             logName: route,
             ...mergeMeta(legacy.config ? [legacy.config] : []),
-            run: async (target) => {
-                await legacy.run(this.client, narrowToButton(target));
+            run: async ({ interaction }) => {
+                await legacy.run(this.client, narrowToButton(interaction));
             },
         };
     }

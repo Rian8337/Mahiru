@@ -6,6 +6,7 @@ import type {
     RESTPostAPIApplicationCommandsJSONBody,
 } from "discord.js";
 import type { ResolvedTarget } from "./ResolvedTarget";
+import type { InteractionHandlerContext } from "./InteractionHandlerContext";
 import type {
     ClassHandlerEntry,
     LegacyHandlerEntry,
@@ -31,7 +32,11 @@ export interface IInteractionLookup {
      */
     resolveAutocomplete(
         interaction: AutocompleteInteraction,
-    ): ((interaction: AutocompleteInteraction) => Promise<void>) | undefined;
+    ):
+        | ((
+              context: InteractionHandlerContext<AutocompleteInteraction>,
+          ) => Promise<void>)
+        | undefined;
 
     /**
      * Gets what to send to Discord to deploy a command.

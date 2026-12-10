@@ -5,6 +5,7 @@ import {
     ChannelType,
     Locale,
     PermissionsBitField,
+    type APIInteractionGuildMember,
     type AutocompleteInteraction,
     type ButtonInteraction,
     type ChatInputCommandInteraction,
@@ -51,9 +52,10 @@ interface FakeInteractionOptions {
     readonly user?: User;
 
     /**
-     * The guild member who triggered the interaction.
+     * The guild member who triggered the interaction. It is a raw member for a
+     * guild that is not cached.
      */
-    readonly member?: GuildMember | null;
+    readonly member?: GuildMember | APIInteractionGuildMember | null;
     readonly guildId?: Snowflake | null;
 
     /**
@@ -171,14 +173,16 @@ function buildCommonMembers(options: FakeInteractionOptions) {
                 : new PermissionsBitField()
             : new PermissionsBitField([...options.memberPermissions]);
 
+    const member =
+        options.member === undefined
+            ? guildId === null
+                ? null
+                : createFakeMember({ user, guildId })
+            : options.member;
+
     return {
         user,
-        member:
-            options.member === undefined
-                ? guildId === null
-                    ? null
-                    : createFakeMember({ user, guildId })
-                : options.member,
+        member,
         guildId,
         guild,
         channel,
@@ -187,7 +191,8 @@ function buildCommonMembers(options: FakeInteractionOptions) {
         memberPermissions,
         ephemeral: null,
         inGuild: () => guildId !== null,
-        inCachedGuild: () => guild !== null,
+        // Like discord.js, a guild interaction is cached only if it has both.
+        inCachedGuild: () => Boolean(guild && member),
     };
 }
 

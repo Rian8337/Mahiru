@@ -28,6 +28,7 @@ import {
     describeIncompleteHandler,
     hasMembers,
     mergeMeta,
+    narrowContext,
     narrowToMessageContextMenu,
     narrowToUserContextMenu,
 } from "./routerSupport";
@@ -156,8 +157,10 @@ export class ContextMenuRouter
                     kind: InteractionKind.UserContextMenu,
                     logName: name,
                     ...mergeMeta([handler.meta]),
-                    run: async (target) => {
-                        await handler.run(narrowToUserContextMenu(target));
+                    run: async (context) => {
+                        await handler.run(
+                            narrowContext(context, narrowToUserContextMenu),
+                        );
                     },
                 };
             }
@@ -169,10 +172,10 @@ export class ContextMenuRouter
                       kind: InteractionKind.UserContextMenu,
                       logName: name,
                       ...mergeMeta([legacy.config]),
-                      run: async (target) => {
+                      run: async ({ interaction }) => {
                           await legacy.run(
                               this.client,
-                              narrowToUserContextMenu(target),
+                              narrowToUserContextMenu(interaction),
                           );
                       },
                   }
@@ -188,8 +191,10 @@ export class ContextMenuRouter
                     kind: InteractionKind.MessageContextMenu,
                     logName: name,
                     ...mergeMeta([handler.meta]),
-                    run: async (target) => {
-                        await handler.run(narrowToMessageContextMenu(target));
+                    run: async (context) => {
+                        await handler.run(
+                            narrowContext(context, narrowToMessageContextMenu),
+                        );
                     },
                 };
             }
@@ -202,10 +207,10 @@ export class ContextMenuRouter
                       kind: InteractionKind.MessageContextMenu,
                       logName: name,
                       ...mergeMeta([legacy.config]),
-                      run: async (target) => {
+                      run: async ({ interaction }) => {
                           await legacy.run(
                               this.client,
-                              narrowToMessageContextMenu(target),
+                              narrowToMessageContextMenu(interaction),
                           );
                       },
                   }

@@ -25,6 +25,7 @@ import {
     createFakeBot,
     createFakeButton,
     createFakeChatInput,
+    createFakeHandlerContext,
 } from "@test/fakes";
 import {
     ApplicationCommandType,
@@ -207,7 +208,7 @@ describe("InteractionRegistry", () => {
 
         expect(runner).toBeDefined();
 
-        await runner?.(interaction);
+        await runner?.(createFakeHandlerContext(interaction));
 
         expect(interaction.respond).toHaveBeenCalledExactlyOnceWith([]);
     });

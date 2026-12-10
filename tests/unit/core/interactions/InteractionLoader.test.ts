@@ -25,6 +25,7 @@ import type { ChatInputMeta, SubcommandMeta } from "@core/interactions/meta";
 import { dependencyTokens } from "@dependencies/tokens";
 import { CommandCategory } from "@enums/core/CommandCategory";
 import {
+    createFakeHandlerContext,
     createEmptyBotInteractions,
     createFakeAutocomplete,
     createFakeBot,
@@ -452,10 +453,14 @@ describe("InteractionLoader", () => {
                 focused: { name: "a", value: "" },
             });
 
-            await fixture.registry.resolve(chatInput)?.run(chatInput);
-            await fixture.registry.resolve(user)?.run(user);
+            await fixture.registry
+                .resolve(chatInput)
+                ?.run(createFakeHandlerContext(chatInput));
+            await fixture.registry
+                .resolve(user)
+                ?.run(createFakeHandlerContext(user));
             await fixture.registry.resolveAutocomplete(autocomplete)?.(
-                autocomplete,
+                createFakeHandlerContext(autocomplete),
             );
 
             expect(calls).toEqual([
@@ -474,7 +479,9 @@ describe("InteractionLoader", () => {
 
             const button = createFakeButton({ customId: "poolRefresh#1" });
 
-            await fixture.registry.resolve(button)?.run(button);
+            await fixture.registry
+                .resolve(button)
+                ?.run(createFakeHandlerContext(button));
 
             expect(calls).toEqual(["refresh.run with pool service"]);
             expect(

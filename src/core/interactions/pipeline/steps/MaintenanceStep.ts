@@ -2,7 +2,7 @@ import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { IConfigService } from "@services/config/IConfigService";
 import { inject } from "tsyringe";
-import type { InteractionContext } from "../InteractionContext";
+import type { InteractionPipelineContext } from "../InteractionPipelineContext";
 import { PipelineStepResult } from "../IPipelineStep";
 import type { IPipelineStep } from "../IPipelineStep";
 import { allPipelineKinds } from "../pipelineKinds";
@@ -21,7 +21,9 @@ export class MaintenanceStep implements IPipelineStep {
         private readonly config: IConfigService,
     ) {}
 
-    async execute(context: InteractionContext): Promise<PipelineStepResult> {
+    async execute(
+        context: InteractionPipelineContext,
+    ): Promise<PipelineStepResult> {
         if (!this.config.maintenance || context.isOwner) {
             return PipelineStepResult.Continue;
         }

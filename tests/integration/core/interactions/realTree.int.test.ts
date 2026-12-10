@@ -4,7 +4,13 @@ import type { IInteractionRegistry } from "@core/interactions/IInteractionRegist
 import { dependencyTokens } from "@dependencies/tokens";
 import { createEmptyBotInteractions, createFakeBot } from "@test/fakes";
 import { createTestContainer } from "@test/setup/createTestContainer";
+import { CommandCategory } from "@enums/core/CommandCategory";
 import consola from "consola";
+import {
+    ApplicationCommandType,
+    ApplicationIntegrationType,
+    InteractionContextType,
+} from "discord.js";
 import { execFile } from "node:child_process";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
@@ -129,6 +135,44 @@ describe("the real interaction tree", () => {
         const names = [...interactions.chatInput.keys()];
 
         expect(names).toEqual([...names].sort());
+    });
+
+    it("loads ping as a class-based command that /help and /deploy can see", () => {
+        // A command that the registry deploys is class-based: legacy commands have no builder.
+        expect(
+            registry.getApplicationCommandJSON(
+                "ping",
+                ApplicationCommandType.ChatInput,
+            ),
+        ).toMatchObject({
+            name: "ping",
+            description: "Pong!",
+            options: [],
+            contexts: [
+                InteractionContextType.Guild,
+                InteractionContextType.BotDM,
+                InteractionContextType.PrivateChannel,
+            ],
+            integration_types: [
+                ApplicationIntegrationType.GuildInstall,
+                ApplicationIntegrationType.UserInstall,
+            ],
+            default_member_permissions: null,
+        });
+
+        expect(interactions.chatInput.get("ping")).toMatchObject({
+            category: CommandCategory.general,
+            config: {
+                name: "ping",
+                description: "Pong!",
+                example: [
+                    {
+                        command: "ping",
+                        description: "will give my websocket ping to Discord.",
+                    },
+                ],
+            },
+        });
     });
 
     it("loads subcommands of at least one chat input command", () => {

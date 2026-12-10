@@ -3,12 +3,13 @@ import type { IModalSubmitInteractionHandler } from "@core/interactions/handlers
 import { InteractionKind } from "@core/interactions/InteractionKind";
 import { ModalSubmitRouter } from "@core/interactions/routers/ModalSubmitRouter";
 import {
+    createFakeHandlerContext,
     createEmptyBotInteractions,
     createFakeBot,
     createFakeModal,
     createFakeChatInput,
 } from "@test/fakes";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
     addModalSubmit,
     createLegacyModal,
@@ -69,9 +70,30 @@ describe("ModalSubmitRouter", () => {
             instantDeferInDebug: false,
         });
 
-        await target?.run(interaction);
+        await target?.run(createFakeHandlerContext(interaction));
 
         expect(calls).toEqual(["form.run"]);
+    });
+
+    it("runs a new modal with its interaction and the language", async () => {
+        const { router } = createRouter();
+        const run = vi.fn(async () => undefined);
+
+        addModalSubmit(router, "poolForm", { meta: {}, run });
+
+        const interaction = createFakeModal({
+            customId: "poolForm#1",
+            fields: {},
+        });
+
+        await router
+            .resolve(interaction)
+            ?.run(createFakeHandlerContext(interaction, "id"));
+
+        expect(run).toHaveBeenCalledExactlyOnceWith({
+            interaction,
+            language: "id",
+        });
     });
 
     it("returns nothing for a route no modal is registered for", () => {
@@ -92,7 +114,11 @@ describe("ModalSubmitRouter", () => {
         );
 
         await expect(
-            target?.run(createFakeChatInput({ commandName: "pool" })),
+            target?.run(
+                createFakeHandlerContext(
+                    createFakeChatInput({ commandName: "pool" }),
+                ),
+            ),
         ).rejects.toThrow(TypeError);
     });
 
@@ -121,7 +147,7 @@ describe("ModalSubmitRouter", () => {
                 replyEphemeral: true,
             });
 
-            await target?.run(interaction);
+            await target?.run(createFakeHandlerContext(interaction));
 
             expect(button.run).toHaveBeenCalledExactlyOnceWith(
                 bot,

@@ -193,7 +193,7 @@ export function createGroupHandler(
 export function createSubcommandHandler(
     name: string,
     meta: SubcommandMeta = {},
-    run: () => Promise<void> = async () => undefined,
+    run: ISubcommandInteractionHandler["run"] = async () => undefined,
 ): ISubcommandInteractionHandler {
     return {
         data: new SlashCommandSubcommandBuilder()

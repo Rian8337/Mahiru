@@ -9,6 +9,7 @@ import type {
 } from "discord.js";
 import { injectAll } from "tsyringe";
 import type { IInteractionRegistry } from "./IInteractionRegistry";
+import type { InteractionHandlerContext } from "./InteractionHandlerContext";
 import { InteractionKind } from "./InteractionKind";
 import type { ResolvedTarget } from "./ResolvedTarget";
 import type {
@@ -64,7 +65,11 @@ export class InteractionRegistry implements IInteractionRegistry {
 
     resolveAutocomplete(
         interaction: AutocompleteInteraction,
-    ): ((interaction: AutocompleteInteraction) => Promise<void>) | undefined {
+    ):
+        | ((
+              context: InteractionHandlerContext<AutocompleteInteraction>,
+          ) => Promise<void>)
+        | undefined {
         const router = this.routers.find(
             (candidate) =>
                 isAutocompleteResolver(candidate) &&

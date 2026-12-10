@@ -14,12 +14,15 @@ import type { IInteractionDispatcher } from "@core/interactions/IInteractionDisp
 import type { IPipelineStep } from "@core/interactions/pipeline/IPipelineStep";
 import type { IInteractionRouter } from "@core/interactions/routers/IInteractionRouter";
 import type { IInteractionRegistry } from "@core/interactions/IInteractionRegistry";
+import type { IDatabaseHealthRepository } from "@repositories/IDatabaseHealthRepository";
 import type { ICooldownStore } from "@services/cooldowns/ICooldownStore";
+import type { IDroidServerHealthClient } from "@services/droid/IDroidServerHealthClient";
 import type { IConfigService } from "@services/config/IConfigService";
 import type { II18nService } from "@services/i18n/II18nService";
 import type { ILocalePreferences } from "@services/locale/ILocalePreferences";
 import type { ILocaleService } from "@services/locale/ILocaleService";
 import type { ILogger } from "@services/logging/ILogger";
+import type { IPingService } from "@services/ping/IPingService";
 import type { IScheduler } from "@services/scheduling/IScheduler";
 import type { Db } from "mongodb";
 import type { Pool } from "mysql2/promise";
@@ -55,6 +58,13 @@ export const dependencyTokens = {
         "PromptService",
     ) as InjectionToken<IPromptService>,
     officialDb: Symbol.for("OfficialDb") as InjectionToken<Pool>,
+    databaseHealthRepository: Symbol.for(
+        "DatabaseHealthRepository",
+    ) as InjectionToken<IDatabaseHealthRepository>,
+    droidServerHealthClient: Symbol.for(
+        "DroidServerHealthClient",
+    ) as InjectionToken<IDroidServerHealthClient>,
+    pingService: Symbol.for("PingService") as InjectionToken<IPingService>,
     // Every router registers under this one token, and the registry resolves them all.
     interactionRouter: Symbol.for(
         "InteractionRouter",

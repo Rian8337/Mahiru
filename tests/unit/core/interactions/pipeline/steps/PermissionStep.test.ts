@@ -3,15 +3,15 @@ import { InteractionKind } from "@core/interactions/InteractionKind";
 import type { Permission } from "@core/interactions/Permission";
 import { PermissionStep } from "@core/interactions/pipeline/steps/PermissionStep";
 import { createFakeChatInput } from "@test/fakes";
+import { createHandlerScope } from "@test/setup/createHandlerScope";
 import { buildTestConfig } from "@test/setup/testConfig";
 import type { PermissionsString } from "discord.js";
 import { describe, expect, it } from "vitest";
 import {
     createFakeTarget,
-    createPipelineContext,
-    createPipelineScope,
+    createInteractionPipelineContext,
     expectGateRejection,
-} from "../createPipelineContext";
+} from "../createInteractionPipelineContext";
 
 const noPermission =
     "I'm sorry, you do not have the permission to execute this command.";
@@ -34,7 +34,7 @@ async function run(
     isOwner = false,
 ) {
     return new PermissionStep().execute(
-        createPipelineContext({
+        createInteractionPipelineContext({
             interaction,
             isOwner,
             target: createFakeTarget({ topLevelPermissions }),
@@ -50,7 +50,9 @@ describe("PermissionStep", () => {
     });
 
     it("passes a command that needs no permissions", async () => {
-        await using _scope = await createPipelineScope(buildTestConfig());
+        await using _scope = await createHandlerScope({
+            instances: { config: buildTestConfig() },
+        });
         const interaction = createGuildInteraction([]);
 
         await expect(run(interaction, undefined)).resolves.toBe(
@@ -64,7 +66,9 @@ describe("PermissionStep", () => {
     });
 
     it("rejects a guild member lacking a permission", async () => {
-        await using _scope = await createPipelineScope(buildTestConfig());
+        await using _scope = await createHandlerScope({
+            instances: { config: buildTestConfig() },
+        });
         const interaction = createGuildInteraction([]);
 
         await expect(run(interaction, ["ManageGuild"])).resolves.toBe(
@@ -75,7 +79,9 @@ describe("PermissionStep", () => {
     });
 
     it("admits a guild member holding the permission", async () => {
-        await using _scope = await createPipelineScope(buildTestConfig());
+        await using _scope = await createHandlerScope({
+            instances: { config: buildTestConfig() },
+        });
         const interaction = createGuildInteraction(["ManageGuild"]);
 
         await expect(run(interaction, ["ManageGuild"])).resolves.toBe(
@@ -86,7 +92,9 @@ describe("PermissionStep", () => {
     });
 
     it("requires every permission, and lists all of them", async () => {
-        await using _scope = await createPipelineScope(buildTestConfig());
+        await using _scope = await createHandlerScope({
+            instances: { config: buildTestConfig() },
+        });
         const interaction = createGuildInteraction(["ManageGuild"]);
 
         await expect(
@@ -100,7 +108,9 @@ describe("PermissionStep", () => {
     });
 
     it("rejects a non-owner in DMs for any permission", async () => {
-        await using _scope = await createPipelineScope(buildTestConfig());
+        await using _scope = await createHandlerScope({
+            instances: { config: buildTestConfig() },
+        });
         const interaction = createDmInteraction();
 
         await expect(run(interaction, ["SendMessages"])).resolves.toBe(
@@ -112,7 +122,9 @@ describe("PermissionStep", () => {
 
     // Owners are only exempt through the `BotOwner` permission, not for ordinary ones.
     it("rejects an owner in DMs for an ordinary permission", async () => {
-        await using _scope = await createPipelineScope(buildTestConfig());
+        await using _scope = await createHandlerScope({
+            instances: { config: buildTestConfig() },
+        });
         const interaction = createDmInteraction();
 
         await expect(run(interaction, ["SendMessages"], true)).resolves.toBe(
@@ -123,7 +135,9 @@ describe("PermissionStep", () => {
     });
 
     it("BotOwner permission admits only owners", async () => {
-        await using _scope = await createPipelineScope(buildTestConfig());
+        await using _scope = await createHandlerScope({
+            instances: { config: buildTestConfig() },
+        });
         const ownerInteraction = createDmInteraction();
         const memberInteraction = createGuildInteraction(["Administrator"]);
 
@@ -139,7 +153,9 @@ describe("PermissionStep", () => {
     });
 
     it("Special admits everyone", async () => {
-        await using _scope = await createPipelineScope(buildTestConfig());
+        await using _scope = await createHandlerScope({
+            instances: { config: buildTestConfig() },
+        });
         const interaction = createDmInteraction();
 
         await expect(run(interaction, ["Special"])).resolves.toBe(
@@ -152,7 +168,9 @@ describe("PermissionStep", () => {
     // The permissions are scanned in order for `BotOwner` and `Special`, and the
     // first of them decides, so the ordinary permissions beside it are ignored.
     it("lets a BotOwner entry decide even when the member holds the ordinary permissions", async () => {
-        await using _scope = await createPipelineScope(buildTestConfig());
+        await using _scope = await createHandlerScope({
+            instances: { config: buildTestConfig() },
+        });
         const interaction = createGuildInteraction(["ManageGuild"]);
 
         await expect(
@@ -166,7 +184,9 @@ describe("PermissionStep", () => {
     });
 
     it("lets a Special entry admit a member lacking the ordinary permissions", async () => {
-        await using _scope = await createPipelineScope(buildTestConfig());
+        await using _scope = await createHandlerScope({
+            instances: { config: buildTestConfig() },
+        });
         const interaction = createGuildInteraction([]);
 
         await expect(
@@ -188,11 +208,13 @@ describe("PermissionStep", () => {
             "Maaf, kamu tidak memiliki izin untuk mengeksekusi perintah ini. You need these permissions: Manage Guild",
         ],
     ] as const)("rejects in %s", async (language, text) => {
-        await using _scope = await createPipelineScope(buildTestConfig());
+        await using _scope = await createHandlerScope({
+            instances: { config: buildTestConfig() },
+        });
         const interaction = createGuildInteraction([]);
 
         await new PermissionStep().execute(
-            createPipelineContext({
+            createInteractionPipelineContext({
                 interaction,
                 language,
                 target: createFakeTarget({

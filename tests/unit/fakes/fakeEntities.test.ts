@@ -1,4 +1,5 @@
 import {
+    createFakeApiMember,
     createFakeChannel,
     createFakeGuild,
     createFakeMember,
@@ -17,6 +18,7 @@ describe("createFakeUser", () => {
         expect(user.tag).toBe("alice");
         expect(user.bot).toBe(false);
         expect(user.displayAvatarURL()).toContain("u1");
+        expect(user.avatarURL()).toContain("u1");
         expect(user.toString()).toBe("<@u1>");
         expect(`${user}`).toBe("<@u1>");
     });
@@ -40,6 +42,12 @@ describe("createFakeMember", () => {
         expect(member.toString()).toBe("<@u1>");
     });
 
+    it("can have a display color", () => {
+        expect(createFakeMember({ displayColor: 0xff0000 }).displayColor).toBe(
+            0xff0000,
+        );
+    });
+
     it("has roles and permissions", () => {
         const member = createFakeMember({ permissions: ["ManageMessages"] });
 
@@ -47,6 +55,15 @@ describe("createFakeMember", () => {
         expect(member.roles.cache.size).toBe(0);
         expect(member.permissions.has("ManageMessages")).toBe(true);
         expect(member.permissions.has("Administrator")).toBe(false);
+    });
+});
+
+describe("createFakeApiMember", () => {
+    it("is the raw member of a user, without the getters of a guild member", () => {
+        const member = createFakeApiMember(createFakeUser({ id: "u1" }));
+
+        expect(member.user.id).toBe("u1");
+        expect(member).not.toHaveProperty("displayColor");
     });
 });
 

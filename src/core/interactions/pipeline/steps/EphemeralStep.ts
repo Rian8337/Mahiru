@@ -5,7 +5,7 @@ import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { inject } from "tsyringe";
 import { InteractionKind } from "../../InteractionKind";
 import { narrowToChatInput } from "../../routers/routerSupport";
-import type { InteractionContext } from "../InteractionContext";
+import type { InteractionPipelineContext } from "../InteractionPipelineContext";
 import { PipelineStepResult } from "../IPipelineStep";
 import type { IPipelineStep } from "../IPipelineStep";
 import { allPipelineKinds } from "../pipelineKinds";
@@ -23,7 +23,9 @@ export class EphemeralStep implements IPipelineStep {
         private readonly config: IConfigService,
     ) {}
 
-    async execute(context: InteractionContext): Promise<PipelineStepResult> {
+    async execute(
+        context: InteractionPipelineContext,
+    ): Promise<PipelineStepResult> {
         const { interaction, kind, target } = context;
 
         if (!target) {

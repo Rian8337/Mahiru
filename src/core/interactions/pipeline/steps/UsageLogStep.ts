@@ -10,9 +10,9 @@ import { inject } from "tsyringe";
 import { InteractionKind } from "../../InteractionKind";
 import { narrowToChatInput } from "../../routers/routerSupport";
 import type {
-    InteractionContext,
+    InteractionPipelineContext,
     PipelineInteraction,
-} from "../InteractionContext";
+} from "../InteractionPipelineContext";
 import { PipelineStepResult } from "../IPipelineStep";
 import type { IPipelineStep } from "../IPipelineStep";
 import { allPipelineKinds } from "../pipelineKinds";
@@ -38,7 +38,9 @@ export class UsageLogStep implements IPipelineStep {
         private readonly logger: ILogger,
     ) {}
 
-    async execute(context: InteractionContext): Promise<PipelineStepResult> {
+    async execute(
+        context: InteractionPipelineContext,
+    ): Promise<PipelineStepResult> {
         const { interaction, kind, target } = context;
 
         if (!target) {

@@ -6,6 +6,7 @@ import type {
     RESTPostAPIApplicationCommandsJSONBody,
 } from "discord.js";
 import type { InteractionKind } from "../InteractionKind";
+import type { InteractionHandlerContext } from "../InteractionHandlerContext";
 import type { ResolvedTarget } from "../ResolvedTarget";
 import type { ClassHandlerEntry, LegacyHandlerEntry } from "./HandlerEntry";
 
@@ -88,7 +89,11 @@ export interface IAutocompleteResolver {
      */
     resolveAutocomplete(
         interaction: AutocompleteInteraction,
-    ): ((interaction: AutocompleteInteraction) => Promise<void>) | undefined;
+    ):
+        | ((
+              context: InteractionHandlerContext<AutocompleteInteraction>,
+          ) => Promise<void>)
+        | undefined;
 }
 
 /**

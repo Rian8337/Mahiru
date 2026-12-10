@@ -11,6 +11,7 @@ import "@core/interactions/InteractionRegistry";
 import "@core/interactions/pipeline/index";
 import "@core/interactions/routers/index";
 import "@discord/index";
+import "@repositories/index";
 import "@services/index";
 
 /**

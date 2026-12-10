@@ -1,5 +1,5 @@
 import type { InteractionKind } from "../InteractionKind";
-import type { InteractionContext } from "./InteractionContext";
+import type { InteractionPipelineContext } from "./InteractionPipelineContext";
 
 /**
  * What a step tells the pipeline to do after it ran.
@@ -35,5 +35,5 @@ export interface IPipelineStep {
      * @param context The interaction and what is known about it.
      * @returns `PipelineStepResult.Stop` if the step ended the handling of the interaction, usually by replying to it, or `PipelineStepResult.Continue` to go on to the next step.
      */
-    execute(context: InteractionContext): Promise<PipelineStepResult>;
+    execute(context: InteractionPipelineContext): Promise<PipelineStepResult>;
 }

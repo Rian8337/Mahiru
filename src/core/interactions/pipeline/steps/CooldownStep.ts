@@ -8,7 +8,7 @@ import type { ICooldownStore } from "@services/cooldowns/ICooldownStore";
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
 import { inject } from "tsyringe";
 import { InteractionKind } from "../../InteractionKind";
-import type { InteractionContext } from "../InteractionContext";
+import type { InteractionPipelineContext } from "../InteractionPipelineContext";
 import { PipelineStepResult } from "../IPipelineStep";
 import type { IPipelineStep } from "../IPipelineStep";
 import { cooldownPipelineKinds } from "../pipelineKinds";
@@ -27,7 +27,9 @@ export class CooldownStep implements IPipelineStep {
         private readonly cooldownStore: ICooldownStore,
     ) {}
 
-    async execute(context: InteractionContext): Promise<PipelineStepResult> {
+    async execute(
+        context: InteractionPipelineContext,
+    ): Promise<PipelineStepResult> {
         if (context.isOwner) {
             return PipelineStepResult.Continue;
         }
@@ -39,7 +41,7 @@ export class CooldownStep implements IPipelineStep {
 
     // Buttons and context menus have a single key per user and handler.
     private async startGlobalCooldown(
-        context: InteractionContext,
+        context: InteractionPipelineContext,
     ): Promise<PipelineStepResult> {
         const { interaction } = context;
         const target = this.requireTarget(context);
@@ -66,7 +68,7 @@ export class CooldownStep implements IPipelineStep {
     // Chat input commands have a channel key and a global key per user and
     // command, and set whichever one the larger cooldown belongs to.
     private async startChatInputCooldown(
-        context: InteractionContext,
+        context: InteractionPipelineContext,
     ): Promise<PipelineStepResult> {
         const { interaction } = context;
         const target = this.requireTarget(context);
@@ -124,14 +126,14 @@ export class CooldownStep implements IPipelineStep {
         return PipelineStepResult.Continue;
     }
 
-    private async rejectForCooldown(context: InteractionContext) {
+    private async rejectForCooldown(context: InteractionPipelineContext) {
         await sendGateRejection(
             context.interaction,
             context.translate("commandInCooldown"),
         );
     }
 
-    private requireTarget(context: InteractionContext) {
+    private requireTarget(context: InteractionPipelineContext) {
         if (!context.target) {
             throw new Error(
                 "CooldownStep needs a target, so NotFoundStep must run before it.",

@@ -1,6 +1,7 @@
 import { InteractionKind } from "@core/interactions/InteractionKind";
 import { ContextMenuRouter } from "@core/interactions/routers/ContextMenuRouter";
 import {
+    createFakeHandlerContext,
     createEmptyBotInteractions,
     createFakeBot,
     createFakeButton,
@@ -15,7 +16,7 @@ import {
     ContextMenuCommandBuilder,
     InteractionContextType,
 } from "discord.js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
     addMessageContextMenu,
     addUserContextMenu,
@@ -100,20 +101,43 @@ describe("ContextMenuRouter", () => {
 
         addUserContextMenu(router, {
             ...createUserContextMenuHandler("View Pool"),
-            run: async (interaction) => {
-                seen.push(interaction.commandName);
+            run: async ({ interaction, language }) => {
+                seen.push(`${interaction.commandName} in ${language}`);
             },
         });
 
         const interaction = createUserInteraction("View Pool");
         const target = router.resolve(interaction);
 
-        await target?.run(interaction);
+        await target?.run(createFakeHandlerContext(interaction, "id"));
 
-        expect(seen).toEqual(["View Pool"]);
+        expect(seen).toEqual(["View Pool in id"]);
         await expect(
-            target?.run(createMessageInteraction("View Pool")),
+            target?.run(
+                createFakeHandlerContext(createMessageInteraction("View Pool")),
+            ),
         ).rejects.toThrow(TypeError);
+    });
+
+    it("runs a new message context menu with its interaction and the language", async () => {
+        const { router } = createRouter();
+        const run = vi.fn(async () => undefined);
+
+        addMessageContextMenu(router, {
+            ...createMessageContextMenuHandler("Report Pool"),
+            run,
+        });
+
+        const interaction = createMessageInteraction("Report Pool");
+
+        await router
+            .resolve(interaction)
+            ?.run(createFakeHandlerContext(interaction, "kr"));
+
+        expect(run).toHaveBeenCalledExactlyOnceWith({
+            interaction,
+            language: "kr",
+        });
     });
 
     describe("for legacy handlers", () => {
@@ -146,7 +170,7 @@ describe("ContextMenuRouter", () => {
                 cooldownSeconds: 8,
             });
 
-            await target?.run(interaction);
+            await target?.run(createFakeHandlerContext(interaction));
 
             expect(userMenu.run).toHaveBeenCalledExactlyOnceWith(
                 bot,

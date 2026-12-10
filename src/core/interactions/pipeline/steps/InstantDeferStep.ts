@@ -3,7 +3,7 @@ import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { IConfigService } from "@services/config/IConfigService";
 import { inject } from "tsyringe";
-import type { InteractionContext } from "../InteractionContext";
+import type { InteractionPipelineContext } from "../InteractionPipelineContext";
 import { PipelineStepResult } from "../IPipelineStep";
 import type { IPipelineStep } from "../IPipelineStep";
 import { allPipelineKinds } from "../pipelineKinds";
@@ -23,7 +23,9 @@ export class InstantDeferStep implements IPipelineStep {
         private readonly responder: IInteractionResponder,
     ) {}
 
-    async execute(context: InteractionContext): Promise<PipelineStepResult> {
+    async execute(
+        context: InteractionPipelineContext,
+    ): Promise<PipelineStepResult> {
         if (!context.target) {
             throw new Error(
                 "InstantDeferStep needs a target, so NotFoundStep must run before it.",

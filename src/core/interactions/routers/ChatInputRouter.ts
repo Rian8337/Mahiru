@@ -2,7 +2,7 @@ import type { Bot } from "@core/Bot";
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
-import type { ILocaleService } from "@services/locale/ILocaleService";
+import type { InteractionHandlerContext } from "../InteractionHandlerContext";
 import type { CachedSlashCommand } from "@structures/core/CachedSlashCommand";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import {
@@ -50,6 +50,7 @@ import {
     describeIncompleteHandler,
     hasMembers,
     mergeMeta,
+    narrowContext,
     narrowToChatInput,
     type RunMeta,
 } from "./routerSupport";
@@ -220,8 +221,6 @@ export class ChatInputRouter
         private readonly client: Bot,
         @inject(dependencyTokens.interactionResponder)
         private readonly responder: IInteractionResponder,
-        @inject(dependencyTokens.localeService)
-        private readonly localeService: ILocaleService,
     ) {}
 
     canRoute(interaction: BaseInteraction): boolean {
@@ -552,9 +551,9 @@ export class ChatInputRouter
             ...mergeMeta(metas),
             group: groupKey,
             subcommand: subcommandKey,
-            run: async (target) => {
+            run: async (context) => {
                 await this.runChain(
-                    narrowToChatInput(target),
+                    narrowContext(context, narrowToChatInput),
                     node,
                     group,
                     subcommand,
@@ -567,13 +566,15 @@ export class ChatInputRouter
     // command's hook, the group's permissions and hook, then the subcommand's
     // permissions and `run`.
     private async runChain(
-        interaction: ChatInputCommandInteraction,
+        context: InteractionHandlerContext<ChatInputCommandInteraction>,
         node: ChatInputNode,
         group: SubcommandGroupNode | undefined,
         subcommand: ISubcommandInteractionHandler | undefined,
     ): Promise<void> {
+        const { interaction } = context;
+
         if (!subcommand) {
-            await node.handler.run?.(interaction);
+            await node.handler.run?.(context);
 
             return;
         }
@@ -585,7 +586,7 @@ export class ChatInputRouter
         if (group) {
             if (
                 !(await this.checkPermissions(
-                    interaction,
+                    context,
                     group.handler.meta.permissions,
                 ))
             ) {
@@ -600,20 +601,20 @@ export class ChatInputRouter
         }
 
         if (
-            !(await this.checkPermissions(
-                interaction,
-                subcommand.meta.permissions,
-            ))
+            !(await this.checkPermissions(context, subcommand.meta.permissions))
         ) {
             return;
         }
 
-        await subcommand.run(interaction);
+        await subcommand.run(context);
     }
 
     // Replies with a rejection and returns `false` if the user lacks the permissions.
     private async checkPermissions(
-        interaction: ChatInputCommandInteraction,
+        {
+            interaction,
+            language,
+        }: InteractionHandlerContext<ChatInputCommandInteraction>,
         permissions: Permission[] | undefined,
     ): Promise<boolean> {
         if (
@@ -630,7 +631,7 @@ export class ChatInputRouter
 
         await this.responder.reply(interaction, {
             content: CommandHelper.buildPermissionRejection(
-                this.localeService.getLanguageForInteraction(interaction),
+                language,
                 permissions,
             ),
         });
@@ -684,8 +685,8 @@ export class ChatInputRouter
             ...mergeMeta(metas),
             group: group ? groupKey : undefined,
             subcommand: subcommand ? subcommandKey : undefined,
-            run: async (target) => {
-                await command.run(this.client, narrowToChatInput(target));
+            run: async ({ interaction }) => {
+                await command.run(this.client, narrowToChatInput(interaction));
             },
         };
     }

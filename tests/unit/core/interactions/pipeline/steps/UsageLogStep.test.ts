@@ -17,8 +17,8 @@ import { ChannelType } from "discord.js";
 import { describe, expect, it } from "vitest";
 import {
     createFakeTarget,
-    createPipelineContext,
-} from "../createPipelineContext";
+    createInteractionPipelineContext,
+} from "../createInteractionPipelineContext";
 
 function createNamedChannel(name: string) {
     return createFakeChannel({ name });
@@ -52,7 +52,7 @@ describe("UsageLogStep", () => {
             const { logger, step } = createStep();
 
             const result = await step.execute(
-                createPipelineContext({
+                createInteractionPipelineContext({
                     interaction: createFakeChatInput({
                         commandName: "pool",
                         group: "leaderboard",
@@ -81,7 +81,7 @@ describe("UsageLogStep", () => {
             const { logger, step } = createStep();
 
             await step.execute(
-                createPipelineContext({
+                createInteractionPipelineContext({
                     interaction: createFakeChatInput({
                         commandName: "pool",
                         subcommand: "view",
@@ -101,7 +101,7 @@ describe("UsageLogStep", () => {
             const { logger, step } = createStep();
 
             await step.execute(
-                createPipelineContext({
+                createInteractionPipelineContext({
                     interaction: createFakeChatInput({
                         commandName: "ping",
                         options: { text: "hi" },
@@ -120,7 +120,7 @@ describe("UsageLogStep", () => {
             const { logger, step } = createStep();
 
             await step.execute(
-                createPipelineContext({
+                createInteractionPipelineContext({
                     interaction: createFakeChatInput({
                         commandName: "ping",
                         channel: createNamedChannel("general"),
@@ -137,7 +137,7 @@ describe("UsageLogStep", () => {
             const { logger, step } = createStep();
 
             await step.execute(
-                createPipelineContext({
+                createInteractionPipelineContext({
                     interaction: createFakeChatInput({
                         commandName: "ping",
                         guildId: null,
@@ -155,7 +155,7 @@ describe("UsageLogStep", () => {
             const { logger, step } = createStep();
 
             await step.execute(
-                createPipelineContext({
+                createInteractionPipelineContext({
                     interaction: createFakeChatInput({
                         commandName: "ping",
                         channel: null,
@@ -171,7 +171,7 @@ describe("UsageLogStep", () => {
             const { logger, step } = createStep();
 
             await step.execute(
-                createPipelineContext({
+                createInteractionPipelineContext({
                     interaction: createFakeChatInput({
                         commandName: "ping",
                         options: { count: 0, flag: false, text: "" },
@@ -197,7 +197,9 @@ describe("UsageLogStep", () => {
                 },
             });
 
-            await step.execute(createPipelineContext({ interaction }));
+            await step.execute(
+                createInteractionPipelineContext({ interaction }),
+            );
 
             expect(logger.info).toHaveBeenCalledWith(
                 "Slash: username (#general): ping where:#lounge who:@carol rank:@Admin",
@@ -210,7 +212,7 @@ describe("UsageLogStep", () => {
             const { logger, step } = createStep();
 
             await step.execute(
-                createPipelineContext({
+                createInteractionPipelineContext({
                     interaction: createFakeButton({
                         customId: "vote#1#2",
                         guildId: null,
@@ -233,7 +235,7 @@ describe("UsageLogStep", () => {
             const { logger, step } = createStep();
 
             await step.execute(
-                createPipelineContext({
+                createInteractionPipelineContext({
                     interaction: createFakeButton({
                         customId: "vote#1#2",
                         channel: createNamedChannel("general"),
@@ -256,7 +258,7 @@ describe("UsageLogStep", () => {
             const { logger, step } = createStep();
 
             await step.execute(
-                createPipelineContext({
+                createInteractionPipelineContext({
                     interaction: createFakeUserContextMenu({
                         commandName: "Report",
                         targetUser: createFakeUser({ id: "target" }),
@@ -278,7 +280,7 @@ describe("UsageLogStep", () => {
             const { logger, step } = createStep();
 
             await step.execute(
-                createPipelineContext({
+                createInteractionPipelineContext({
                     interaction: createFakeMessageContextMenu({
                         commandName: "Report",
                         targetMessage: createFakeMessage(),
@@ -303,7 +305,7 @@ describe("UsageLogStep", () => {
             const { logger, step } = createStep();
 
             await step.execute(
-                createPipelineContext({
+                createInteractionPipelineContext({
                     interaction: createFakeModal({
                         customId: "form#1",
                         fields: {},

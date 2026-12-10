@@ -1,5 +1,6 @@
 import {
     Collection,
+    type APIInteractionGuildMember,
     PermissionsBitField,
     type GuildMember,
     type PermissionResolvable,
@@ -13,6 +14,7 @@ export interface FakeMemberOptions {
     readonly user?: User;
     readonly guildId?: Snowflake;
     readonly displayName?: string;
+    readonly displayColor?: number;
     readonly roles?: Collection<Snowflake, Role>;
     readonly permissions?: PermissionResolvable;
 }
@@ -27,6 +29,7 @@ export function createFakeMember({
     user = createFakeUser(),
     guildId = "guild",
     displayName = user.username,
+    displayColor = 0,
     roles = new Collection(),
     permissions = 0n,
 }: FakeMemberOptions = {}): GuildMember {
@@ -34,7 +37,7 @@ export function createFakeMember({
         id: user.id,
         user,
         displayName,
-        displayColor: 0,
+        displayColor,
         premiumSince: null,
         guild: { id: guildId },
         roles: { cache: roles },
@@ -44,4 +47,32 @@ export function createFakeMember({
 
     // The members are only those handlers read, so the fake is not a full `GuildMember`.
     return members as unknown as GuildMember;
+}
+
+/**
+ * Creates the raw member that Discord sends for a guild the bot has not cached.
+ *
+ * Unlike a `GuildMember`, it has no `displayColor` or other getters.
+ *
+ * @param user The user the member belongs to.
+ * @returns The raw member.
+ */
+export function createFakeApiMember(
+    user: User = createFakeUser(),
+): APIInteractionGuildMember {
+    return {
+        user: {
+            id: user.id,
+            username: user.username,
+            discriminator: "0",
+            global_name: null,
+            avatar: null,
+        },
+        roles: [],
+        joined_at: "2020-01-01T00:00:00.000Z",
+        deaf: false,
+        mute: false,
+        flags: 0,
+        permissions: "0",
+    };
 }

@@ -11,9 +11,9 @@ import type { IInteractionDispatcher } from "./IInteractionDispatcher";
 import type { IInteractionLookup } from "./IInteractionRegistry";
 import { InteractionKind } from "./InteractionKind";
 import type {
-    InteractionContext,
+    InteractionPipelineContext,
     PipelineInteraction,
-} from "./pipeline/InteractionContext";
+} from "./pipeline/InteractionPipelineContext";
 import { PipelineStepResult } from "./pipeline/IPipelineStep";
 import type { IPipelineStep } from "./pipeline/IPipelineStep";
 import { pipelineStepOrder } from "./pipeline/pipelineStepOrder";
@@ -162,7 +162,10 @@ export class InteractionDispatcher implements IInteractionDispatcher {
             return;
         }
 
-        await handler(interaction);
+        await handler({
+            interaction,
+            language: this.localeService.getLanguageForInteraction(interaction),
+        });
     }
 
     private async runPipeline(
@@ -172,7 +175,7 @@ export class InteractionDispatcher implements IInteractionDispatcher {
         const language =
             this.localeService.getLanguageForInteraction(interaction);
 
-        const context: InteractionContext = {
+        const context: InteractionPipelineContext = {
             interaction,
             kind,
             target: this.registry.resolve(interaction),

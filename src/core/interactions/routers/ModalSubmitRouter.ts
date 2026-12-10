@@ -14,6 +14,7 @@ import {
     describeIncompleteHandler,
     hasMembers,
     mergeMeta,
+    narrowContext,
     narrowToModalSubmit,
 } from "./routerSupport";
 
@@ -95,8 +96,10 @@ export class ModalSubmitRouter implements IInteractionRouter, ITargetResolver {
                 kind: InteractionKind.ModalSubmit,
                 logName: route,
                 ...mergeMeta([handler.meta]),
-                run: async (target) => {
-                    await handler.run(narrowToModalSubmit(target));
+                run: async (context) => {
+                    await handler.run(
+                        narrowContext(context, narrowToModalSubmit),
+                    );
                 },
             };
         }
@@ -111,8 +114,8 @@ export class ModalSubmitRouter implements IInteractionRouter, ITargetResolver {
             kind: InteractionKind.ModalSubmit,
             logName: route,
             ...mergeMeta(legacy.config ? [legacy.config] : []),
-            run: async (target) => {
-                await legacy.run(this.client, narrowToModalSubmit(target));
+            run: async ({ interaction }) => {
+                await legacy.run(this.client, narrowToModalSubmit(interaction));
             },
         };
     }

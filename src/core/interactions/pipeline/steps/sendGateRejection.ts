@@ -1,6 +1,6 @@
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { MessageFlags } from "discord.js";
-import type { PipelineInteraction } from "../InteractionContext";
+import type { PipelineInteraction } from "../InteractionPipelineContext";
 
 // Gates reply to the interaction directly, as the legacy dispatchers did,
 // instead of through the responder, because nothing has replied or deferred

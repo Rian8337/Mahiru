@@ -1,4 +1,5 @@
 import {
+    createFakeApiMember,
     createFakeAutocomplete,
     createFakeButton,
     createFakeChannel,
@@ -182,6 +183,23 @@ describe("fake interactions", () => {
                 createFakeChatInput({
                     commandName: "ping",
                     guildId: null,
+                }).inCachedGuild(),
+            ).toBe(false);
+        });
+
+        it("reports an uncached guild when the guild or the member is missing", () => {
+            expect(
+                createFakeChatInput({
+                    commandName: "ping",
+                    guild: null,
+                    member: createFakeApiMember(),
+                }).inCachedGuild(),
+            ).toBe(false);
+
+            expect(
+                createFakeChatInput({
+                    commandName: "ping",
+                    member: null,
                 }).inCachedGuild(),
             ).toBe(false);
         });

@@ -6,8 +6,9 @@ import {
     createFakeAutocomplete,
     createFakeBot,
     createFakeChatInput,
+    createFakeHandlerContext,
 } from "@test/fakes";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
     addAutocomplete,
     addAutocompleteGroup,
@@ -113,9 +114,32 @@ describe("AutocompleteRouter", () => {
 
         interactions.autocomplete.set("pool", handler);
 
-        await router.resolveAutocomplete(interaction)?.(interaction);
+        await router.resolveAutocomplete(interaction)?.(
+            createFakeHandlerContext(interaction),
+        );
 
         expect(handler.run).toHaveBeenCalledExactlyOnceWith(bot, interaction);
+    });
+
+    it("runs a new handler with its interaction and the language", async () => {
+        const { router } = createRouter();
+        const run = vi.fn(async () => undefined);
+
+        addAutocomplete(router, "pool", { run });
+
+        const interaction = createFakeAutocomplete({
+            commandName: "pool",
+            focused,
+        });
+
+        await router.resolveAutocomplete(interaction)?.(
+            createFakeHandlerContext(interaction, "kr"),
+        );
+
+        expect(run).toHaveBeenCalledExactlyOnceWith({
+            interaction,
+            language: "kr",
+        });
     });
 
     it("picks the most specific new handler", async () => {
@@ -164,7 +188,9 @@ describe("AutocompleteRouter", () => {
 
             seen.length = 0;
 
-            await router.resolveAutocomplete(interaction)?.(interaction);
+            await router.resolveAutocomplete(interaction)?.(
+                createFakeHandlerContext(interaction),
+            );
 
             expect(seen).toEqual([expected]);
         }

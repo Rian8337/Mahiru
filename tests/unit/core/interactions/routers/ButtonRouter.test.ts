@@ -3,12 +3,13 @@ import type { IButtonInteractionHandler } from "@core/interactions/handlers";
 import { InteractionKind } from "@core/interactions/InteractionKind";
 import { ButtonRouter } from "@core/interactions/routers/ButtonRouter";
 import {
+    createFakeHandlerContext,
     createEmptyBotInteractions,
     createFakeBot,
     createFakeButton,
     createFakeChatInput,
 } from "@test/fakes";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
     addButton,
     createLegacyButton,
@@ -66,9 +67,27 @@ describe("ButtonRouter", () => {
             instantDeferInDebug: true,
         });
 
-        await target?.run(interaction);
+        await target?.run(createFakeHandlerContext(interaction));
 
         expect(calls).toEqual(["refresh.run"]);
+    });
+
+    it("runs a new button with its interaction and the language", async () => {
+        const { router } = createRouter();
+        const run = vi.fn(async () => undefined);
+
+        addButton(router, "poolRefresh", { meta: {}, run });
+
+        const interaction = createFakeButton({ customId: "poolRefresh#1" });
+
+        await router
+            .resolve(interaction)
+            ?.run(createFakeHandlerContext(interaction, "es"));
+
+        expect(run).toHaveBeenCalledExactlyOnceWith({
+            interaction,
+            language: "es",
+        });
     });
 
     it("returns nothing for a route no button is registered for", () => {
@@ -89,7 +108,11 @@ describe("ButtonRouter", () => {
         );
 
         await expect(
-            target?.run(createFakeChatInput({ commandName: "pool" })),
+            target?.run(
+                createFakeHandlerContext(
+                    createFakeChatInput({ commandName: "pool" }),
+                ),
+            ),
         ).rejects.toThrow(TypeError);
     });
 
@@ -117,7 +140,7 @@ describe("ButtonRouter", () => {
                 cooldownSeconds: 6,
             });
 
-            await target?.run(interaction);
+            await target?.run(createFakeHandlerContext(interaction));
 
             expect(button.run).toHaveBeenCalledExactlyOnceWith(
                 bot,

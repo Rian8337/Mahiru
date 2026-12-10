@@ -16,10 +16,11 @@ import type { Permission } from "@core/interactions/Permission";
 import { AutocompleteRouter } from "@core/interactions/routers/AutocompleteRouter";
 import { ChatInputRouter } from "@core/interactions/routers/ChatInputRouter";
 import { CommandCategory } from "@enums/core/CommandCategory";
+import type { Language } from "@localization/base/Language";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
 import { CommandHelperLocalization } from "@localization/utils/helpers/CommandHelper/CommandHelperLocalization";
-import type { ILocaleService } from "@services/locale/ILocaleService";
 import {
+    createFakeHandlerContext,
     createEmptyBotInteractions,
     createFakeBot,
     createFakeButton,
@@ -136,11 +137,7 @@ function createRouter() {
     const bot = createFakeBot(interactions);
     const responder = createFakeResponder();
 
-    const localeService: ILocaleService = {
-        getLanguageForInteraction: () => "en",
-    };
-
-    const router = new ChatInputRouter(bot, responder, localeService);
+    const router = new ChatInputRouter(bot, responder);
 
     return { router, interactions, bot, responder };
 }
@@ -584,7 +581,9 @@ describe("ChatInputRouter", () => {
                 subcommand: "view",
             });
 
-            await router.resolve(interaction)?.run(interaction);
+            await router
+                .resolve(interaction)
+                ?.run(createFakeHandlerContext(interaction));
 
             expect(calls).toEqual([
                 "pool.beforeSubcommand",
@@ -603,7 +602,9 @@ describe("ChatInputRouter", () => {
                 subcommand: "info",
             });
 
-            await router.resolve(interaction)?.run(interaction);
+            await router
+                .resolve(interaction)
+                ?.run(createFakeHandlerContext(interaction));
 
             expect(calls).toEqual(["pool.beforeSubcommand", "info.run"]);
         });
@@ -619,9 +620,41 @@ describe("ChatInputRouter", () => {
                 createChatInputHandler("pool", { run }),
             );
 
-            await router.resolve(interaction)?.run(interaction);
+            await router
+                .resolve(interaction)
+                ?.run(createFakeHandlerContext(interaction, "es"));
 
-            expect(run).toHaveBeenCalledExactlyOnceWith(interaction);
+            expect(run).toHaveBeenCalledExactlyOnceWith({
+                interaction,
+                language: "es",
+            });
+        });
+
+        it("runs a subcommand with its interaction and the language", async () => {
+            const { router } = createRouter();
+            const run = vi.fn(async () => undefined);
+            const interaction = createFakeChatInput({
+                commandName: "pool",
+                subcommand: "info",
+            });
+
+            addChatInput(router, "pool", createChatInputHandler("pool"));
+            addSubcommand(
+                router,
+                "pool",
+                null,
+                "pool-info",
+                createSubcommandHandler("info", {}, run),
+            );
+
+            await router
+                .resolve(interaction)
+                ?.run(createFakeHandlerContext(interaction, "id"));
+
+            expect(run).toHaveBeenCalledExactlyOnceWith({
+                interaction,
+                language: "id",
+            });
         });
 
         it("new chain stops when beforeSubcommand returns false", async () => {
@@ -637,7 +670,9 @@ describe("ChatInputRouter", () => {
 
             allow.parent = false;
 
-            await router.resolve(interaction)?.run(interaction);
+            await router
+                .resolve(interaction)
+                ?.run(createFakeHandlerContext(interaction));
 
             expect(calls).toEqual(["pool.beforeSubcommand"]);
 
@@ -645,7 +680,9 @@ describe("ChatInputRouter", () => {
             allow.parent = true;
             allow.group = false;
 
-            await router.resolve(interaction)?.run(interaction);
+            await router
+                .resolve(interaction)
+                ?.run(createFakeHandlerContext(interaction));
 
             expect(calls).toEqual([
                 "pool.beforeSubcommand",
@@ -654,11 +691,14 @@ describe("ChatInputRouter", () => {
         });
 
         describe("when a subcommand or group requires permissions", () => {
-            function buildExpectedRejection(permissions: Permission[]) {
+            function buildExpectedRejection(
+                permissions: Permission[],
+                language: Language = "en",
+            ) {
                 return MessageCreator.createReject(
-                    `${new ConstantsLocalization("en").getTranslation(
+                    `${new ConstantsLocalization(language).getTranslation(
                         Constants.noPermissionReject,
-                    )} ${new CommandHelperLocalization("en").getTranslation(
+                    )} ${new CommandHelperLocalization(language).getTranslation(
                         "permissionsRequired",
                     )}: \`${PermissionHelper.getPermissionString(
                         permissions,
@@ -705,7 +745,9 @@ describe("ChatInputRouter", () => {
                     subcommand: "view",
                 });
 
-                await router.resolve(interaction)?.run(interaction);
+                await router
+                    .resolve(interaction)
+                    ?.run(createFakeHandlerContext(interaction));
 
                 expect(interaction.ephemeral).toBe(true);
                 expect(responder.reply).toHaveBeenCalledExactlyOnceWith(
@@ -728,7 +770,9 @@ describe("ChatInputRouter", () => {
                     subcommand: "view",
                 });
 
-                await router.resolve(interaction)?.run(interaction);
+                await router
+                    .resolve(interaction)
+                    ?.run(createFakeHandlerContext(interaction));
 
                 expect(interaction.ephemeral).toBe(true);
                 expect(responder.reply).toHaveBeenCalledExactlyOnceWith(
@@ -741,6 +785,32 @@ describe("ChatInputRouter", () => {
                     },
                 );
                 expect(calls).toEqual(["pool.beforeSubcommand"]);
+            });
+
+            it("rejects in the language of the context", async () => {
+                const { router, responder } = createRouter();
+
+                registerGuardedTree(router, { subcommand: ["ManageGuild"] });
+
+                // The test only means something if the two languages differ.
+                expect(buildExpectedRejection(["ManageGuild"], "es")).not.toBe(
+                    buildExpectedRejection(["ManageGuild"], "en"),
+                );
+
+                const interaction = createFakeChatInput({
+                    commandName: "pool",
+                    group: "leaderboard",
+                    subcommand: "view",
+                });
+
+                await router
+                    .resolve(interaction)
+                    ?.run(createFakeHandlerContext(interaction, "es"));
+
+                expect(responder.reply).toHaveBeenCalledExactlyOnceWith(
+                    interaction,
+                    { content: buildExpectedRejection(["ManageGuild"], "es") },
+                );
             });
 
             it("runs the subcommand when the member has the permissions", async () => {
@@ -758,7 +828,9 @@ describe("ChatInputRouter", () => {
                     memberPermissions: ["ManageGuild", "ManageMessages"],
                 });
 
-                await router.resolve(interaction)?.run(interaction);
+                await router
+                    .resolve(interaction)
+                    ?.run(createFakeHandlerContext(interaction));
 
                 expect(responder.reply).not.toHaveBeenCalled();
                 expect(calls).toEqual(["pool.beforeSubcommand", "view.run"]);
@@ -782,12 +854,16 @@ describe("ChatInputRouter", () => {
                     subcommand: "view",
                 });
 
-                await router.resolve(ownerInteraction)?.run(ownerInteraction);
+                await router
+                    .resolve(ownerInteraction)
+                    ?.run(createFakeHandlerContext(ownerInteraction));
 
                 expect(calls.at(-1)).toBe("view.run");
                 expect(responder.reply).not.toHaveBeenCalled();
 
-                await router.resolve(otherInteraction)?.run(otherInteraction);
+                await router
+                    .resolve(otherInteraction)
+                    ?.run(createFakeHandlerContext(otherInteraction));
 
                 expect(responder.reply).toHaveBeenCalledOnce();
             });
@@ -806,7 +882,11 @@ describe("ChatInputRouter", () => {
             );
 
             await expect(
-                target?.run(createFakeButton({ customId: "pool" })),
+                target?.run(
+                    createFakeHandlerContext(
+                        createFakeButton({ customId: "pool" }),
+                    ),
+                ),
             ).rejects.toThrow(TypeError);
         });
 
@@ -884,7 +964,9 @@ describe("ChatInputRouter", () => {
 
                 interactions.chatInput.set("pool", command);
 
-                await router.resolve(interaction)?.run(interaction);
+                await router
+                    .resolve(interaction)
+                    ?.run(createFakeHandlerContext(interaction));
 
                 expect(command.run).toHaveBeenCalledExactlyOnceWith(
                     bot,

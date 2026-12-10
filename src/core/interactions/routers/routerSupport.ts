@@ -9,6 +9,8 @@ import {
     type UserContextMenuCommandInteraction,
 } from "discord.js";
 
+import type { InteractionHandlerContext } from "../InteractionHandlerContext";
+
 // The parts of a handler's metadata, or of a legacy handler's config, that
 // combine across a chain.
 export interface RunMeta {
@@ -124,4 +126,14 @@ export function narrowToModalSubmit(
     }
 
     return interaction;
+}
+
+// The one place where a router builds the context of a class-based handler: the
+// context that the pipeline gave the target, with its interaction narrowed to
+// the kind the handler handles. Everything else in the context is kept as it is.
+export function narrowContext<TInteraction extends BaseInteraction>(
+    context: InteractionHandlerContext<BaseInteraction>,
+    narrow: (interaction: BaseInteraction) => TInteraction,
+): InteractionHandlerContext<TInteraction> {
+    return { ...context, interaction: narrow(context.interaction) };
 }

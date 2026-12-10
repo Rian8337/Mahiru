@@ -1,4 +1,5 @@
 import type { BaseInteraction } from "discord.js";
+import type { InteractionHandlerContext } from "./InteractionHandlerContext";
 import type { InteractionKind } from "./InteractionKind";
 import type { Permission } from "./Permission";
 
@@ -59,8 +60,8 @@ export interface ResolvedTarget {
     /**
      * Runs the handler.
      *
-     * @param interaction The interaction that was resolved to this target.
+     * @param context The interaction that was resolved to this target and its surrounding context.
      * @throws If the interaction is not of this target's kind.
      */
-    run(interaction: BaseInteraction): Promise<void>;
+    run(context: InteractionHandlerContext<BaseInteraction>): Promise<void>;
 }

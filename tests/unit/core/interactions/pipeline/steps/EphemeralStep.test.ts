@@ -16,8 +16,8 @@ import { Collection } from "discord.js";
 import { afterEach, describe, expect, it } from "vitest";
 import {
     createFakeTarget,
-    createPipelineContext,
-} from "../createPipelineContext";
+    createInteractionPipelineContext,
+} from "../createInteractionPipelineContext";
 
 describe("EphemeralStep", () => {
     afterEach(() => {
@@ -55,7 +55,7 @@ describe("EphemeralStep", () => {
             });
 
             const result = await new EphemeralStep(config).execute(
-                createPipelineContext({
+                createInteractionPipelineContext({
                     interaction,
                     target: createFakeTarget({
                         replyEphemeral: options.replyEphemeral ?? false,
@@ -185,7 +185,7 @@ describe("EphemeralStep", () => {
             const interaction = create();
 
             await new EphemeralStep(config).execute(
-                createPipelineContext({
+                createInteractionPipelineContext({
                     interaction,
                     target: createFakeTarget({ replyEphemeral }),
                 }),

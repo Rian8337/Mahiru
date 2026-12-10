@@ -6,9 +6,9 @@ import { buildTestConfig } from "@test/setup/testConfig";
 import { describe, expect, it } from "vitest";
 import {
     createFakeTarget,
-    createPipelineContext,
+    createInteractionPipelineContext,
     pipelineInteractionFactories,
-} from "../createPipelineContext";
+} from "../createInteractionPipelineContext";
 
 describe("InstantDeferStep", () => {
     it("runs for every kind the pipeline handles", () => {
@@ -35,7 +35,7 @@ describe("InstantDeferStep", () => {
 
             await expect(
                 step.execute(
-                    createPipelineContext({
+                    createInteractionPipelineContext({
                         interaction: deferring,
                         target: createFakeTarget({ instantDeferInDebug: true }),
                     }),
@@ -49,7 +49,7 @@ describe("InstantDeferStep", () => {
 
             await expect(
                 step.execute(
-                    createPipelineContext({
+                    createInteractionPipelineContext({
                         interaction: create(),
                         target: createFakeTarget({
                             instantDeferInDebug: false,
@@ -68,7 +68,7 @@ describe("InstantDeferStep", () => {
                 buildTestConfig(false),
                 responder,
             ).execute(
-                createPipelineContext({
+                createInteractionPipelineContext({
                     interaction: create(),
                     target: createFakeTarget({ instantDeferInDebug: true }),
                 }),
@@ -92,7 +92,7 @@ describe("InstantDeferStep", () => {
             buildTestConfig(true),
             responder,
         ).execute(
-            createPipelineContext({
+            createInteractionPipelineContext({
                 interaction: pipelineInteractionFactories[0][1](),
             }),
         );

@@ -4,7 +4,7 @@ import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { inject } from "tsyringe";
-import type { InteractionContext } from "../InteractionContext";
+import type { InteractionPipelineContext } from "../InteractionPipelineContext";
 import { PipelineStepResult } from "../IPipelineStep";
 import type { IPipelineStep } from "../IPipelineStep";
 import { allPipelineKinds } from "../pipelineKinds";
@@ -24,7 +24,9 @@ export class RunStep implements IPipelineStep {
         private readonly gateway: IDiscordGateway,
     ) {}
 
-    async execute(context: InteractionContext): Promise<PipelineStepResult> {
+    async execute(
+        context: InteractionPipelineContext,
+    ): Promise<PipelineStepResult> {
         if (!context.target) {
             throw new Error(
                 "RunStep needs a target, so NotFoundStep must run before it.",
@@ -32,7 +34,10 @@ export class RunStep implements IPipelineStep {
         }
 
         try {
-            await context.target.run(context.interaction);
+            await context.target.run({
+                interaction: context.interaction,
+                language: context.language,
+            });
         } catch (e) {
             // The failure reply is started and not awaited, and the error is
             // reported right after, as the legacy dispatchers did. A failure of

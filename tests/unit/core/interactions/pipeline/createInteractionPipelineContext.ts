@@ -1,12 +1,10 @@
 import { InteractionKind } from "@core/interactions/InteractionKind";
 import type {
-    InteractionContext,
+    InteractionPipelineContext,
     PipelineInteraction,
-} from "@core/interactions/pipeline/InteractionContext";
+} from "@core/interactions/pipeline/InteractionPipelineContext";
 import type { ResolvedTarget } from "@core/interactions/ResolvedTarget";
-import { useContainer } from "@dependencies/container";
 import type { Language } from "@localization/base/Language";
-import type { IConfigService } from "@services/config/IConfigService";
 import { I18nService } from "@services/i18n/I18nService";
 import {
     createFakeButton,
@@ -17,10 +15,8 @@ import {
     createFakeUser,
     createFakeUserContextMenu,
 } from "@test/fakes";
-import { createTestContainer } from "@test/setup/createTestContainer";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { MessageFlags } from "discord.js";
-import { container } from "tsyringe";
 import { expect, vi, type Mocked } from "vitest";
 
 /**
@@ -50,7 +46,7 @@ export function createFakeTarget(
     };
 }
 
-export interface PipelineContextOptions {
+export interface InteractionPipelineContextOptions {
     /**
      * The interaction that the pipeline is running for.
      */
@@ -114,13 +110,13 @@ function inferKind(interaction: PipelineInteraction): InteractionKind {
  * @param options The interaction, and what to change from the defaults.
  * @returns The context.
  */
-export function createPipelineContext({
+export function createInteractionPipelineContext({
     interaction,
     kind = inferKind(interaction),
     target,
     language = "en",
     isOwner = false,
-}: PipelineContextOptions): InteractionContext {
+}: InteractionPipelineContextOptions): InteractionPipelineContext {
     return {
         interaction,
         kind,
@@ -138,37 +134,10 @@ export function createPipelineContext({
 }
 
 /**
- * Makes everything that reads `Config` statically, such as `MessageCreator`
- * (which picks its emoji by debug mode), read the given config until the scope
- * is disposed.
- *
- * Use it with `await using`, and pass the same config to the step under test.
- *
- * @param config The config that the code under test should see.
- * @returns The scope, which restores the real container when disposed.
- */
-export async function createPipelineScope(
-    config: IConfigService,
-): Promise<AsyncDisposable> {
-    const testContainer = await createTestContainer({
-        instances: { config },
-    });
-
-    useContainer(testContainer);
-
-    return {
-        [Symbol.asyncDispose]: async () => {
-            useContainer(container);
-            await testContainer[Symbol.asyncDispose]();
-        },
-    };
-}
-
-/**
  * Asserts that a gate answered an interaction with an ephemeral rejection
  * through `interaction.reply`, and with nothing else.
  *
- * Call it inside the scope of `createPipelineScope` so the message is decorated
+ * Call it inside the scope of `createHandlerScope` so the message is decorated
  * like the step decorated it.
  *
  * @param interaction The interaction that the gate ran on.

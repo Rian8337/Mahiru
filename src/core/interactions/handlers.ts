@@ -11,6 +11,7 @@ import type {
     SlashCommandSubcommandGroupBuilder,
     UserContextMenuCommandInteraction,
 } from "discord.js";
+import type { InteractionHandlerContext } from "./InteractionHandlerContext";
 import type {
     ButtonMeta,
     ContextMenuMeta,
@@ -40,9 +41,11 @@ export interface IChatInputInteractionHandler {
     /**
      * Executes the command. Omit it for a command that only has subcommands.
      *
-     * @param interaction The interaction that executes the command.
+     * @param context The interaction that executes the command and its surrounding context.
      */
-    run?(interaction: ChatInputCommandInteraction): Promise<void>;
+    run?(
+        context: InteractionHandlerContext<ChatInputCommandInteraction>,
+    ): Promise<void>;
 
     /**
      * Runs before a subcommand of the command executes.
@@ -97,9 +100,11 @@ export interface ISubcommandInteractionHandler {
     /**
      * Executes the subcommand.
      *
-     * @param interaction The interaction that executes the subcommand.
+     * @param context The interaction that executes the subcommand and its surrounding context.
      */
-    run(interaction: ChatInputCommandInteraction): Promise<void>;
+    run(
+        context: InteractionHandlerContext<ChatInputCommandInteraction>,
+    ): Promise<void>;
 }
 
 /**
@@ -119,9 +124,11 @@ export interface IUserContextMenuInteractionHandler {
     /**
      * Executes the context menu command.
      *
-     * @param interaction The interaction that executes the command.
+     * @param context The interaction that executes the command and its surrounding context.
      */
-    run(interaction: UserContextMenuCommandInteraction): Promise<void>;
+    run(
+        context: InteractionHandlerContext<UserContextMenuCommandInteraction>,
+    ): Promise<void>;
 }
 
 /**
@@ -141,9 +148,11 @@ export interface IMessageContextMenuInteractionHandler {
     /**
      * Executes the context menu command.
      *
-     * @param interaction The interaction that executes the command.
+     * @param context The interaction that executes the command and its surrounding context.
      */
-    run(interaction: MessageContextMenuCommandInteraction): Promise<void>;
+    run(
+        context: InteractionHandlerContext<MessageContextMenuCommandInteraction>,
+    ): Promise<void>;
 }
 
 /**
@@ -158,9 +167,9 @@ export interface IButtonInteractionHandler {
     /**
      * Handles a press of the button.
      *
-     * @param interaction The interaction created by the press.
+     * @param context The interaction created by the press and its surrounding context.
      */
-    run(interaction: ButtonInteraction): Promise<void>;
+    run(context: InteractionHandlerContext<ButtonInteraction>): Promise<void>;
 }
 
 /**
@@ -175,9 +184,11 @@ export interface IModalSubmitInteractionHandler {
     /**
      * Handles a submission of the modal.
      *
-     * @param interaction The interaction created by the submission.
+     * @param context The interaction created by the submission and its surrounding context.
      */
-    run(interaction: ModalSubmitInteraction): Promise<void>;
+    run(
+        context: InteractionHandlerContext<ModalSubmitInteraction>,
+    ): Promise<void>;
 }
 
 /**
@@ -187,7 +198,9 @@ export interface IAutocompleteInteractionHandler {
     /**
      * Responds to an autocomplete interaction.
      *
-     * @param interaction The autocomplete interaction.
+     * @param context The autocomplete interaction and its surrounding context.
      */
-    run(interaction: AutocompleteInteraction): Promise<void>;
+    run(
+        context: InteractionHandlerContext<AutocompleteInteraction>,
+    ): Promise<void>;
 }

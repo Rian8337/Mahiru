@@ -7,6 +7,8 @@ export type {
     GlobalCooldownKey,
 } from "./cooldowns/CooldownKey";
 export type { ICooldownStore } from "./cooldowns/ICooldownStore";
+export { DroidServerHealthClient } from "./droid/DroidServerHealthClient";
+export type { IDroidServerHealthClient } from "./droid/IDroidServerHealthClient";
 export { I18nService } from "./i18n/I18nService";
 export type { II18nService, Translator } from "./i18n/II18nService";
 export { CacheLocalePreferences } from "./locale/CacheLocalePreferences";
@@ -18,5 +20,7 @@ export type {
 export { LocaleService } from "./locale/LocaleService";
 export { ConsolaLogger } from "./logging/ConsolaLogger";
 export type { ILogger } from "./logging/ILogger";
+export type { IPingService, PingLatencies } from "./ping/IPingService";
+export { PingService } from "./ping/PingService";
 export type { IScheduler } from "./scheduling/IScheduler";
 export { Scheduler } from "./scheduling/Scheduler";

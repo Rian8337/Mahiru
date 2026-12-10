@@ -1,6 +1,6 @@
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
-import type { InteractionContext } from "../InteractionContext";
+import type { InteractionPipelineContext } from "../InteractionPipelineContext";
 import { PipelineStepResult } from "../IPipelineStep";
 import type { IPipelineStep } from "../IPipelineStep";
 import { allPipelineKinds } from "../pipelineKinds";
@@ -13,7 +13,9 @@ import { sendGateRejection } from "./sendGateRejection";
 export class NotFoundStep implements IPipelineStep {
     readonly kinds = allPipelineKinds;
 
-    async execute(context: InteractionContext): Promise<PipelineStepResult> {
+    async execute(
+        context: InteractionPipelineContext,
+    ): Promise<PipelineStepResult> {
         if (context.target) {
             return PipelineStepResult.Continue;
         }

@@ -41,7 +41,7 @@ import { CacheManager } from "@utils/managers/CacheManager";
 import { MessageFlags } from "discord.js";
 import { container } from "tsyringe";
 import { afterEach, describe, expect, it, vi, type Mocked } from "vitest";
-import { createFakeTarget } from "./pipeline/createPipelineContext";
+import { createFakeTarget } from "./pipeline/createInteractionPipelineContext";
 import {
     createLegacyButton,
     createLegacyCommand,
@@ -455,10 +455,13 @@ describe("InteractionDispatcher", () => {
             );
             expect(interaction.respond).toHaveBeenCalledTimes(1);
             expect(interaction.respond).toHaveBeenCalledWith([]);
+            expect(
+                harness.localeService.getLanguageForInteraction,
+            ).not.toHaveBeenCalled();
             expect(ran).toEqual([]);
         });
 
-        it("runs the handler with the interaction, outside the pipeline", async () => {
+        it("runs the handler with the interaction and the computed language, outside the pipeline", async () => {
             await using harness = await createHarness();
             const ran = spyOnSteps(harness.steps);
             const handler = vi.fn(async () => undefined);
@@ -468,15 +471,20 @@ describe("InteractionDispatcher", () => {
             });
 
             harness.lookup.resolveAutocomplete.mockReturnValue(handler);
+            harness.localeService.getLanguageForInteraction.mockReturnValue(
+                "kr",
+            );
 
             await harness.createDispatcher().dispatch(interaction);
 
-            expect(handler).toHaveBeenCalledTimes(1);
-            expect(handler).toHaveBeenCalledWith(interaction);
-            expect(interaction.respond).not.toHaveBeenCalled();
+            expect(handler).toHaveBeenCalledExactlyOnceWith({
+                interaction,
+                language: "kr",
+            });
             expect(
                 harness.localeService.getLanguageForInteraction,
-            ).not.toHaveBeenCalled();
+            ).toHaveBeenCalledExactlyOnceWith(interaction);
+            expect(interaction.respond).not.toHaveBeenCalled();
             expect(ran).toEqual([]);
         });
 

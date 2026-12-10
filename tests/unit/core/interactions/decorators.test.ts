@@ -20,6 +20,7 @@ import type {
     ISubcommandInteractionHandler,
     IUserContextMenuInteractionHandler,
 } from "@core/interactions/handlers";
+import type { InteractionHandlerContext } from "@core/interactions/InteractionHandlerContext";
 import { InteractionKind } from "@core/interactions/InteractionKind";
 import type { CommandExample } from "@core/interactions/meta";
 import type { SlashCommand } from "@structures/core/SlashCommand";
@@ -66,7 +67,9 @@ class SampleChatInputCommand implements IChatInputInteractionHandler {
         cooldown: 5,
     } satisfies IChatInputInteractionHandler["meta"];
 
-    async run(_interaction: ChatInputCommandInteraction): Promise<void> {}
+    async run(
+        _context: InteractionHandlerContext<ChatInputCommandInteraction>,
+    ): Promise<void> {}
 
     async beforeSubcommand(
         _interaction: ChatInputCommandInteraction,
@@ -115,7 +118,9 @@ class SampleSubcommand implements ISubcommandInteractionHandler {
         permissions: ["Special"],
     } satisfies ISubcommandInteractionHandler["meta"];
 
-    async run(_interaction: ChatInputCommandInteraction): Promise<void> {}
+    async run(
+        _context: InteractionHandlerContext<ChatInputCommandInteraction>,
+    ): Promise<void> {}
 }
 
 @UserContextMenuInteractionHandler()
@@ -126,7 +131,9 @@ class SampleUserContextMenu implements IUserContextMenuInteractionHandler {
 
     readonly meta = { cooldown: 3 };
 
-    async run(_interaction: UserContextMenuCommandInteraction): Promise<void> {}
+    async run(
+        _context: InteractionHandlerContext<UserContextMenuCommandInteraction>,
+    ): Promise<void> {}
 }
 
 @MessageContextMenuInteractionHandler()
@@ -138,7 +145,7 @@ class SampleMessageContextMenu implements IMessageContextMenuInteractionHandler 
     readonly meta = { instantDeferInDebug: false };
 
     async run(
-        _interaction: MessageContextMenuCommandInteraction,
+        _context: InteractionHandlerContext<MessageContextMenuCommandInteraction>,
     ): Promise<void> {}
 }
 
@@ -146,19 +153,25 @@ class SampleMessageContextMenu implements IMessageContextMenuInteractionHandler 
 class SampleButton implements IButtonInteractionHandler {
     readonly meta = { cooldown: 1, replyEphemeral: true };
 
-    async run(_interaction: ButtonInteraction): Promise<void> {}
+    async run(
+        _context: InteractionHandlerContext<ButtonInteraction>,
+    ): Promise<void> {}
 }
 
 @ModalSubmitInteractionHandler()
 class SampleModalSubmit implements IModalSubmitInteractionHandler {
     readonly meta = { replyEphemeral: true };
 
-    async run(_interaction: ModalSubmitInteraction): Promise<void> {}
+    async run(
+        _context: InteractionHandlerContext<ModalSubmitInteraction>,
+    ): Promise<void> {}
 }
 
 @AutocompleteInteractionHandler()
 class SampleAutocomplete implements IAutocompleteInteractionHandler {
-    async run(_interaction: AutocompleteInteraction): Promise<void> {}
+    async run(
+        _context: InteractionHandlerContext<AutocompleteInteraction>,
+    ): Promise<void> {}
 }
 
 describe("interaction handler decorators", () => {
@@ -305,14 +318,18 @@ describe("handler interface types", () => {
         >();
     });
 
-    it("types the run parameter of each context menu interface precisely", () => {
+    it("types the run parameter of each context menu interface as a context with the narrowed interaction", () => {
         expectTypeOf<
             Parameters<IUserContextMenuInteractionHandler["run"]>[0]
-        >().toEqualTypeOf<UserContextMenuCommandInteraction>();
+        >().toEqualTypeOf<
+            InteractionHandlerContext<UserContextMenuCommandInteraction>
+        >();
 
         expectTypeOf<
             Parameters<IMessageContextMenuInteractionHandler["run"]>[0]
-        >().toEqualTypeOf<MessageContextMenuCommandInteraction>();
+        >().toEqualTypeOf<
+            InteractionHandlerContext<MessageContextMenuCommandInteraction>
+        >();
     });
 
     it("types the subcommand group hook parameter", () => {

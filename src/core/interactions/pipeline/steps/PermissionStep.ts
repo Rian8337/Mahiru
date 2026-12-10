@@ -4,7 +4,7 @@ import { dependencyTokens } from "@dependencies/tokens";
 import type { PermissionResolvable } from "discord.js";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { PermissionHelper } from "@utils/helpers/PermissionHelper";
-import type { InteractionContext } from "../InteractionContext";
+import type { InteractionPipelineContext } from "../InteractionPipelineContext";
 import { PipelineStepResult } from "../IPipelineStep";
 import type { IPipelineStep } from "../IPipelineStep";
 import { chatInputPipelineKinds } from "../pipelineKinds";
@@ -19,7 +19,9 @@ import { sendGateRejection } from "./sendGateRejection";
 export class PermissionStep implements IPipelineStep {
     readonly kinds = chatInputPipelineKinds;
 
-    async execute(context: InteractionContext): Promise<PipelineStepResult> {
+    async execute(
+        context: InteractionPipelineContext,
+    ): Promise<PipelineStepResult> {
         const permissions = context.target?.topLevelPermissions;
 
         if (!permissions || this.hasRequiredPermissions(context, permissions)) {
@@ -44,7 +46,7 @@ export class PermissionStep implements IPipelineStep {
     // owners come from the context instead of the static `Config`. The first
     // `BotOwner` or `Special` entry decides, whatever else is listed.
     private hasRequiredPermissions(
-        context: InteractionContext,
+        context: InteractionPipelineContext,
         permissions: Permission[],
     ): boolean {
         for (const permission of permissions) {

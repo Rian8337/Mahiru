@@ -1,14 +1,14 @@
 import { PipelineStepResult } from "@core/interactions/pipeline/IPipelineStep";
 import { InteractionKind } from "@core/interactions/InteractionKind";
 import { MaintenanceStep } from "@core/interactions/pipeline/steps/MaintenanceStep";
+import { createHandlerScope } from "@test/setup/createHandlerScope";
 import { buildTestConfig } from "@test/setup/testConfig";
 import { describe, expect, it } from "vitest";
 import {
-    createPipelineContext,
-    createPipelineScope,
+    createInteractionPipelineContext,
     expectGateRejection,
     pipelineInteractionFactories,
-} from "../createPipelineContext";
+} from "../createInteractionPipelineContext";
 
 describe("MaintenanceStep", () => {
     it("runs for every kind the pipeline handles", () => {
@@ -28,11 +28,13 @@ describe("MaintenanceStep", () => {
             const config = buildTestConfig();
             config.maintenance = true;
             config.maintenanceReason = "a database migration";
-            await using _scope = await createPipelineScope(config);
+            await using _scope = await createHandlerScope({
+                instances: { config },
+            });
             const interaction = create();
 
             const result = await new MaintenanceStep(config).execute(
-                createPipelineContext({ interaction }),
+                createInteractionPipelineContext({ interaction }),
             );
 
             expect(result).toBe(PipelineStepResult.Stop);
@@ -45,11 +47,16 @@ describe("MaintenanceStep", () => {
         it("lets owners through", async () => {
             const config = buildTestConfig();
             config.maintenance = true;
-            await using _scope = await createPipelineScope(config);
+            await using _scope = await createHandlerScope({
+                instances: { config },
+            });
             const interaction = create();
 
             const result = await new MaintenanceStep(config).execute(
-                createPipelineContext({ interaction, isOwner: true }),
+                createInteractionPipelineContext({
+                    interaction,
+                    isOwner: true,
+                }),
             );
 
             expect(result).toBe(PipelineStepResult.Continue);
@@ -58,11 +65,13 @@ describe("MaintenanceStep", () => {
 
         it("passes everyone outside maintenance", async () => {
             const config = buildTestConfig();
-            await using _scope = await createPipelineScope(config);
+            await using _scope = await createHandlerScope({
+                instances: { config },
+            });
             const interaction = create();
 
             const result = await new MaintenanceStep(config).execute(
-                createPipelineContext({ interaction }),
+                createInteractionPipelineContext({ interaction }),
             );
 
             expect(result).toBe(PipelineStepResult.Continue);
@@ -73,11 +82,13 @@ describe("MaintenanceStep", () => {
     it("rejects with the default reason when none was set", async () => {
         const config = buildTestConfig();
         config.maintenance = true;
-        await using _scope = await createPipelineScope(config);
+        await using _scope = await createHandlerScope({
+            instances: { config },
+        });
         const interaction = pipelineInteractionFactories[0][1]();
 
         await new MaintenanceStep(config).execute(
-            createPipelineContext({ interaction }),
+            createInteractionPipelineContext({ interaction }),
         );
 
         expectGateRejection(
@@ -103,11 +114,13 @@ describe("MaintenanceStep", () => {
         const config = buildTestConfig();
         config.maintenance = true;
         config.maintenanceReason = "scheduled work";
-        await using _scope = await createPipelineScope(config);
+        await using _scope = await createHandlerScope({
+            instances: { config },
+        });
         const interaction = pipelineInteractionFactories[0][1]();
 
         await new MaintenanceStep(config).execute(
-            createPipelineContext({ interaction, language }),
+            createInteractionPipelineContext({ interaction, language }),
         );
 
         expectGateRejection(interaction, text);
@@ -119,12 +132,14 @@ describe("MaintenanceStep", () => {
         const config = buildTestConfig();
         config.maintenance = true;
         config.maintenanceReason = "100%s down";
-        await using _scope = await createPipelineScope(config);
+        await using _scope = await createHandlerScope({
+            instances: { config },
+        });
         const interaction = pipelineInteractionFactories[0][1]();
 
         await expect(
             new MaintenanceStep(config).execute(
-                createPipelineContext({ interaction }),
+                createInteractionPipelineContext({ interaction }),
             ),
         ).rejects.toThrow("Amount of replacements");
 
