@@ -5,6 +5,7 @@ import type {
 } from "@core/interactions/pipeline/InteractionPipelineContext";
 import type { ResolvedTarget } from "@core/interactions/ResolvedTarget";
 import type { Language } from "@localization/base/Language";
+import { MessageFormatter } from "@discord/MessageFormatter";
 import { I18nService } from "@services/i18n/I18nService";
 import {
     createFakeButton,
@@ -15,7 +16,7 @@ import {
     createFakeUser,
     createFakeUserContextMenu,
 } from "@test/fakes";
-import { MessageCreator } from "@utils/creators/MessageCreator";
+import { buildTestConfig } from "@test/setup/testConfig";
 import { MessageFlags } from "discord.js";
 import { expect, vi, type Mocked } from "vitest";
 
@@ -137,19 +138,21 @@ export function createInteractionPipelineContext({
  * Asserts that a gate answered an interaction with an ephemeral rejection
  * through `interaction.reply`, and with nothing else.
  *
- * Call it inside the scope of `createHandlerScope` so the message is decorated
- * like the step decorated it.
- *
  * @param interaction The interaction that the gate ran on.
  * @param text The text of the rejection, before the reject decoration.
+ * @param isDebug Whether the gate ran in debug mode, which changes the emoji
+ * that decorates the rejection. Defaults to production.
  */
 export function expectGateRejection(
     interaction: PipelineInteraction,
     text: string,
+    isDebug = false,
 ): void {
     expect(interaction.reply).toHaveBeenCalledTimes(1);
     expect(interaction.reply).toHaveBeenCalledWith({
-        content: MessageCreator.createReject(text),
+        content: new MessageFormatter(buildTestConfig(isDebug)).formatReject(
+            text,
+        ),
         flags: MessageFlags.Ephemeral,
     });
 }

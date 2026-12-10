@@ -4,11 +4,11 @@ import type { InteractionHandlerContext } from "@core/interactions/InteractionHa
 import type { ChatInputMeta } from "@core/interactions/meta";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import { CommandCategory } from "@enums/core/CommandCategory";
 import type { II18nService } from "@services/i18n/II18nService";
 import type { IPingService } from "@services/ping/IPingService";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
-import { MessageCreator } from "@utils/creators/MessageCreator";
 import {
     SlashCommandBuilder,
     type ChatInputCommandInteraction,
@@ -38,6 +38,8 @@ export class PingCommand implements IChatInputInteractionHandler {
         private readonly responder: IInteractionResponder,
         @inject(dependencyTokens.i18n)
         private readonly i18n: II18nService,
+        @inject(dependencyTokens.messageFormatter)
+        private readonly formatter: IMessageFormatter,
     ) {}
 
     async run({
@@ -79,7 +81,7 @@ export class PingCommand implements IChatInputInteractionHandler {
         );
 
         await this.responder.reply(interaction, {
-            content: MessageCreator.createAccept(translate("pong")),
+            content: this.formatter.formatAccept(translate("pong")),
             embeds: [embed],
         });
     }

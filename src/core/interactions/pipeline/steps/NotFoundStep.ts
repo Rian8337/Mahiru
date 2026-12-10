@@ -1,5 +1,7 @@
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
+import type { IMessageFormatter } from "@discord/IMessageFormatter";
+import { inject } from "tsyringe";
 import type { InteractionPipelineContext } from "../InteractionPipelineContext";
 import { PipelineStepResult } from "../IPipelineStep";
 import type { IPipelineStep } from "../IPipelineStep";
@@ -13,6 +15,11 @@ import { sendGateRejection } from "./sendGateRejection";
 export class NotFoundStep implements IPipelineStep {
     readonly kinds = allPipelineKinds;
 
+    constructor(
+        @inject(dependencyTokens.messageFormatter)
+        private readonly formatter: IMessageFormatter,
+    ) {}
+
     async execute(
         context: InteractionPipelineContext,
     ): Promise<PipelineStepResult> {
@@ -21,6 +28,7 @@ export class NotFoundStep implements IPipelineStep {
         }
 
         await sendGateRejection(
+            this.formatter,
             context.interaction,
             context.translate("commandNotFound"),
         );

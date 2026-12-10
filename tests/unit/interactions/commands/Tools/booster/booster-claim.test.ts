@@ -8,9 +8,8 @@ import {
     createFakeRole,
     createFakeUser,
 } from "@test/fakes";
-import { MessageCreator } from "@utils/creators/MessageCreator";
 import { describe, expect, it, vi } from "vitest";
-import { createBoosterScope } from "./createBoosterScope";
+import { createBoosterTestContainer } from "./createBoosterTestContainer";
 
 describe("BoosterClaimSubcommand", () => {
     const user = createFakeUser({ id: "u1", username: "Alice" });
@@ -51,8 +50,8 @@ describe("BoosterClaimSubcommand", () => {
     }
 
     it("has the legacy builder and a cooldown of 10 seconds", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterClaimSubcommand);
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterClaimSubcommand);
 
         expect(subcommand.data.toJSON()).toEqual({
             name: "claim",
@@ -65,9 +64,9 @@ describe("BoosterClaimSubcommand", () => {
     });
 
     it("creates the role above the server booster role, records it, adds it, and replies with success", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterClaimSubcommand);
-        const { responder, service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterClaimSubcommand);
+        const { responder, service } = harness;
         const { guild, member, createdRole, interaction } =
             createClaimInteraction();
 
@@ -98,16 +97,16 @@ describe("BoosterClaimSubcommand", () => {
             service.checkAvailability,
         );
         expect(responder.reply).toHaveBeenCalledExactlyOnceWith(interaction, {
-            content: MessageCreator.createAccept(
+            content: harness.formatter.formatAccept(
                 "You have successfully claimed your booster role! Use other subcommands to manage its name, color, and icon.",
             ),
         });
     });
 
     it("rejects without a server booster role, without deferring or asking the service", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterClaimSubcommand);
-        const { responder, service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterClaimSubcommand);
+        const { responder, service } = harness;
         const { guild, interaction } = createClaimInteraction({
             hasServerBoosterRole: false,
         });
@@ -117,7 +116,7 @@ describe("BoosterClaimSubcommand", () => {
         expect(responder.deferReply).not.toHaveBeenCalled();
         expect(service.checkAvailability).not.toHaveBeenCalled();
         expect(responder.reply).toHaveBeenCalledExactlyOnceWith(interaction, {
-            content: MessageCreator.createReject(
+            content: harness.formatter.formatReject(
                 "I'm sorry, you cannot claim a booster role in this server as it does not have one set up!",
             ),
         });
@@ -125,9 +124,9 @@ describe("BoosterClaimSubcommand", () => {
     });
 
     it("rejects a member who is not boosting, without deferring or asking the service", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterClaimSubcommand);
-        const { responder, service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterClaimSubcommand);
+        const { responder, service } = harness;
         const { guild, interaction } = createClaimInteraction({
             isBoosting: false,
         });
@@ -137,7 +136,7 @@ describe("BoosterClaimSubcommand", () => {
         expect(responder.deferReply).not.toHaveBeenCalled();
         expect(service.checkAvailability).not.toHaveBeenCalled();
         expect(responder.reply).toHaveBeenCalledExactlyOnceWith(interaction, {
-            content: MessageCreator.createReject(
+            content: harness.formatter.formatReject(
                 "I'm sorry, you cannot claim a booster role as you are not currently boosting the server!",
             ),
         });
@@ -145,9 +144,9 @@ describe("BoosterClaimSubcommand", () => {
     });
 
     it("checks the server booster role before the boosting state", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterClaimSubcommand);
-        const { responder } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterClaimSubcommand);
+        const { responder } = harness;
         const { interaction } = createClaimInteraction({
             hasServerBoosterRole: false,
             isBoosting: false,
@@ -156,16 +155,16 @@ describe("BoosterClaimSubcommand", () => {
         await subcommand.run(createFakeHandlerContext(interaction));
 
         expect(responder.reply).toHaveBeenCalledExactlyOnceWith(interaction, {
-            content: MessageCreator.createReject(
+            content: harness.formatter.formatReject(
                 "I'm sorry, you cannot claim a booster role in this server as it does not have one set up!",
             ),
         });
     });
 
     it("defers before the database checks, and rejects a user who already claimed", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterClaimSubcommand);
-        const { responder, service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterClaimSubcommand);
+        const { responder, service } = harness;
         const { guild, interaction } = createClaimInteraction();
 
         service.checkAvailability.mockResolvedValue(
@@ -179,7 +178,7 @@ describe("BoosterClaimSubcommand", () => {
             service.checkAvailability,
         );
         expect(responder.reply).toHaveBeenCalledExactlyOnceWith(interaction, {
-            content: MessageCreator.createReject(
+            content: harness.formatter.formatReject(
                 "I'm sorry, you have already claimed your booster role!",
             ),
         });
@@ -188,9 +187,9 @@ describe("BoosterClaimSubcommand", () => {
     });
 
     it("rejects when the maximum number of roles have been claimed", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterClaimSubcommand);
-        const { responder, service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterClaimSubcommand);
+        const { responder, service } = harness;
         const { guild, interaction } = createClaimInteraction();
 
         service.checkAvailability.mockResolvedValue(
@@ -200,7 +199,7 @@ describe("BoosterClaimSubcommand", () => {
         await subcommand.run(createFakeHandlerContext(interaction));
 
         expect(responder.reply).toHaveBeenCalledExactlyOnceWith(interaction, {
-            content: MessageCreator.createReject(
+            content: harness.formatter.formatReject(
                 "I'm sorry, the maximum number of booster roles have already been claimed!",
             ),
         });
@@ -209,9 +208,9 @@ describe("BoosterClaimSubcommand", () => {
     });
 
     it("does nothing outside a cached guild", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterClaimSubcommand);
-        const { responder, service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterClaimSubcommand);
+        const { responder, service } = harness;
 
         await subcommand.run(
             createFakeHandlerContext(

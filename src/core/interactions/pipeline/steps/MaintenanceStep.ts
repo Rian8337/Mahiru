@@ -1,5 +1,6 @@
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
+import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type { IConfigService } from "@services/config/IConfigService";
 import { inject } from "tsyringe";
 import type { InteractionPipelineContext } from "../InteractionPipelineContext";
@@ -19,6 +20,8 @@ export class MaintenanceStep implements IPipelineStep {
     constructor(
         @inject(dependencyTokens.config)
         private readonly config: IConfigService,
+        @inject(dependencyTokens.messageFormatter)
+        private readonly formatter: IMessageFormatter,
     ) {}
 
     async execute(
@@ -29,6 +32,7 @@ export class MaintenanceStep implements IPipelineStep {
         }
 
         await sendGateRejection(
+            this.formatter,
             context.interaction,
             context.translate("maintenanceMode", {
                 reason: this.config.maintenanceReason,

@@ -4,8 +4,8 @@ import type { InteractionHandlerContext } from "@core/interactions/InteractionHa
 import type { SubcommandMeta } from "@core/interactions/meta";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type { IBoosterRoleService } from "@services/booster/IBoosterRoleService";
-import { MessageCreator } from "@utils/creators/MessageCreator";
 import {
     SlashCommandSubcommandBuilder,
     type ChatInputCommandInteraction,
@@ -25,6 +25,8 @@ export class BoosterRemoveSubcommand implements ISubcommandInteractionHandler {
         private readonly boosterRoleService: IBoosterRoleService,
         @inject(dependencyTokens.interactionResponder)
         private readonly responder: IInteractionResponder,
+        @inject(dependencyTokens.messageFormatter)
+        private readonly formatter: IMessageFormatter,
     ) {}
 
     async run({
@@ -42,7 +44,7 @@ export class BoosterRemoveSubcommand implements ISubcommandInteractionHandler {
 
         if (!roleId) {
             await this.responder.reply(interaction, {
-                content: MessageCreator.createReject(
+                content: this.formatter.formatReject(
                     "I'm sorry, you do not have a booster role!",
                 ),
             });
@@ -54,7 +56,7 @@ export class BoosterRemoveSubcommand implements ISubcommandInteractionHandler {
 
         if (!role) {
             await this.responder.reply(interaction, {
-                content: MessageCreator.createReject(
+                content: this.formatter.formatReject(
                     "I'm sorry, I could not find your booster role!",
                 ),
             });
@@ -69,7 +71,7 @@ export class BoosterRemoveSubcommand implements ISubcommandInteractionHandler {
         await this.boosterRoleService.removeRecord(interaction.user.id);
 
         await this.responder.reply(interaction, {
-            content: MessageCreator.createAccept(
+            content: this.formatter.formatAccept(
                 "Successfully removed your booster role.",
             ),
         });

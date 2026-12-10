@@ -1,10 +1,9 @@
 import { PipelineStepResult } from "@core/interactions/pipeline/IPipelineStep";
 import { InteractionKind } from "@core/interactions/InteractionKind";
 import { RunStep } from "@core/interactions/pipeline/steps/RunStep";
+import { MessageFormatter } from "@discord/MessageFormatter";
 import { createFakeDiscordGateway, createFakeResponder } from "@test/fakes";
-import { createHandlerScope } from "@test/setup/createHandlerScope";
 import { buildTestConfig } from "@test/setup/testConfig";
-import { MessageCreator } from "@utils/creators/MessageCreator";
 import { describe, expect, it } from "vitest";
 import {
     createFakeTarget,
@@ -16,11 +15,17 @@ const commandExecutionFailed =
     "I'm sorry, I encountered an error when processing the command.";
 
 describe("RunStep", () => {
+    const formatter = new MessageFormatter(buildTestConfig());
+
     function createStep() {
         const responder = createFakeResponder();
         const gateway = createFakeDiscordGateway();
 
-        return { responder, gateway, step: new RunStep(responder, gateway) };
+        return {
+            responder,
+            gateway,
+            step: new RunStep(responder, gateway, formatter),
+        };
     }
 
     it("runs for every kind the pipeline handles", () => {
@@ -37,9 +42,6 @@ describe("RunStep", () => {
 
     describe.each(pipelineInteractionFactories)("for a %s", (_, create) => {
         it("runs the target with the interaction", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             const { responder, gateway, step } = createStep();
             const interaction = create();
             const target = createFakeTarget();
@@ -62,9 +64,6 @@ describe("RunStep", () => {
         });
 
         it("on throw replies commandExecutionFailed and reports the error", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             const { responder, gateway, step } = createStep();
             const interaction = create();
             const target = createFakeTarget();
@@ -78,7 +77,7 @@ describe("RunStep", () => {
             expect(result).toBe(PipelineStepResult.Stop);
             expect(responder.reply).toHaveBeenCalledTimes(1);
             expect(responder.reply).toHaveBeenCalledWith(interaction, {
-                content: MessageCreator.createReject(commandExecutionFailed),
+                content: formatter.formatReject(commandExecutionFailed),
             });
             expect(gateway.reportError).toHaveBeenCalledTimes(1);
             expect(gateway.reportError).toHaveBeenCalledWith(error);
@@ -94,9 +93,6 @@ describe("RunStep", () => {
     });
 
     it("reports the error as thrown, whatever it is", async () => {
-        await using _scope = await createHandlerScope({
-            instances: { config: buildTestConfig() },
-        });
         const { gateway, step } = createStep();
         const target = createFakeTarget();
         target.run.mockRejectedValue("not an error");
@@ -116,9 +112,6 @@ describe("RunStep", () => {
         ["es", "Lo siento, encontré un error al procesar el comando."],
         ["id", commandExecutionFailed],
     ] as const)("replies in %s", async (language, text) => {
-        await using _scope = await createHandlerScope({
-            instances: { config: buildTestConfig() },
-        });
         const { responder, step } = createStep();
         const interaction = pipelineInteractionFactories[0][1]();
         const target = createFakeTarget();
@@ -129,7 +122,7 @@ describe("RunStep", () => {
         );
 
         expect(responder.reply).toHaveBeenCalledWith(interaction, {
-            content: MessageCreator.createReject(text),
+            content: formatter.formatReject(text),
         });
     });
 
@@ -138,9 +131,6 @@ describe("RunStep", () => {
         // after, so the error is reported even while the reply is still pending, and
         // a rejected reply is not handled here.
         it("reports the error without waiting for the failure reply", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             const { responder, gateway, step } = createStep();
             const target = createFakeTarget();
             target.run.mockRejectedValue(new Error("boom"));
@@ -158,9 +148,6 @@ describe("RunStep", () => {
         });
 
         it("still reports the error when the failure reply rejects", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             const { responder, gateway, step } = createStep();
             const target = createFakeTarget();
             const error = new Error("boom");
@@ -187,9 +174,6 @@ describe("RunStep", () => {
     });
 
     it("waits for the target to finish", async () => {
-        await using _scope = await createHandlerScope({
-            instances: { config: buildTestConfig() },
-        });
         const { step } = createStep();
         const target = createFakeTarget();
         let finishRunning: () => void = () => undefined;

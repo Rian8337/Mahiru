@@ -9,10 +9,9 @@ import {
     createFakeRole,
     createFakeUser,
 } from "@test/fakes";
-import { MessageCreator } from "@utils/creators/MessageCreator";
 import { GuildFeature, type RoleColorsResolvable } from "discord.js";
 import { describe, expect, it } from "vitest";
-import { createBoosterScope } from "./createBoosterScope";
+import { createBoosterTestContainer } from "./createBoosterTestContainer";
 
 describe("BoosterColorSubcommand", () => {
     const user = createFakeUser({ id: "u1", username: "Alice" });
@@ -32,8 +31,8 @@ describe("BoosterColorSubcommand", () => {
     }
 
     it("has the legacy builder", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterColorSubcommand);
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterColorSubcommand);
 
         expect(subcommand.data.toJSON()).toEqual({
             name: "color",
@@ -71,9 +70,9 @@ describe("BoosterColorSubcommand", () => {
     });
 
     it("validates the options against the features of the guild and sets the colors", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterColorSubcommand);
-        const { responder, service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterColorSubcommand);
+        const { responder, service } = harness;
         const role = createFakeRole({ id: "r1" });
         const interaction = createColorInteraction(
             {
@@ -107,16 +106,16 @@ describe("BoosterColorSubcommand", () => {
             interaction,
         );
         expect(responder.reply).toHaveBeenCalledExactlyOnceWith(interaction, {
-            content: MessageCreator.createAccept(
+            content: harness.formatter.formatAccept(
                 "Successfully changed the color of your booster role.",
             ),
         });
     });
 
     it("tells the service that the guild has no enhanced colors, and passes absent colors as null", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterColorSubcommand);
-        const { service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterColorSubcommand);
+        const { service } = harness;
         const role = createFakeRole({ id: "r1" });
 
         service.getOwnedRoleId.mockResolvedValue("r1");
@@ -139,9 +138,9 @@ describe("BoosterColorSubcommand", () => {
     });
 
     it("stops after the Enhanced Role Colors rejection", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterColorSubcommand);
-        const { responder, service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterColorSubcommand);
+        const { responder, service } = harness;
         const role = createFakeRole({ id: "r1" });
         const interaction = createColorInteraction(
             { type: RoleColorType.Holographic },
@@ -158,7 +157,7 @@ describe("BoosterColorSubcommand", () => {
 
         expect(role.setColors).not.toHaveBeenCalled();
         expect(responder.reply).toHaveBeenCalledExactlyOnceWith(interaction, {
-            content: MessageCreator.createReject(
+            content: harness.formatter.formatReject(
                 "I'm sorry, the server does not have Enhanced Role Colors enabled!",
             ),
         });
@@ -190,9 +189,9 @@ describe("BoosterColorSubcommand", () => {
             "I'm sorry, the secondary color is not a valid hex code!",
         ],
     ])("rejects with the message of %s", async (reason, message) => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterColorSubcommand);
-        const { responder, service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterColorSubcommand);
+        const { responder, service } = harness;
         const role = createFakeRole({ id: "r1" });
         const interaction = createColorInteraction(
             { type: RoleColorType.Solid },
@@ -206,14 +205,14 @@ describe("BoosterColorSubcommand", () => {
 
         expect(role.setColors).not.toHaveBeenCalled();
         expect(responder.reply).toHaveBeenCalledExactlyOnceWith(interaction, {
-            content: MessageCreator.createReject(message),
+            content: harness.formatter.formatReject(message),
         });
     });
 
     it("rejects a user without a booster role", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterColorSubcommand);
-        const { responder, service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterColorSubcommand);
+        const { responder, service } = harness;
         const interaction = createColorInteraction({
             type: RoleColorType.Solid,
         });
@@ -222,16 +221,16 @@ describe("BoosterColorSubcommand", () => {
 
         expect(service.validateColor).not.toHaveBeenCalled();
         expect(responder.reply).toHaveBeenCalledExactlyOnceWith(interaction, {
-            content: MessageCreator.createReject(
+            content: harness.formatter.formatReject(
                 "I'm sorry, you do not have a booster role!",
             ),
         });
     });
 
     it("replies not found when the role was deleted", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterColorSubcommand);
-        const { responder, service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterColorSubcommand);
+        const { responder, service } = harness;
         const interaction = createColorInteraction({
             type: RoleColorType.Solid,
         });
@@ -242,18 +241,18 @@ describe("BoosterColorSubcommand", () => {
 
         expect(service.validateColor).not.toHaveBeenCalled();
         expect(responder.reply).toHaveBeenCalledExactlyOnceWith(interaction, {
-            content: MessageCreator.createReject(
+            content: harness.formatter.formatReject(
                 "I'm sorry, I could not find your booster role!",
             ),
         });
     });
 
     it("throws for a color type that the builder does not offer", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterColorSubcommand);
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterColorSubcommand);
         const role = createFakeRole({ id: "r1" });
 
-        scope.service.getOwnedRoleId.mockResolvedValue("r1");
+        harness.service.getOwnedRoleId.mockResolvedValue("r1");
 
         await expect(
             subcommand.run(
@@ -269,9 +268,9 @@ describe("BoosterColorSubcommand", () => {
     });
 
     it("does nothing outside a cached guild", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterColorSubcommand);
-        const { responder, service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterColorSubcommand);
+        const { responder, service } = harness;
 
         await subcommand.run(
             createFakeHandlerContext(

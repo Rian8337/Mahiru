@@ -10,13 +10,12 @@ import {
     createFakeResponder,
 } from "@test/fakes";
 import { createHandlerScope } from "@test/setup/createHandlerScope";
-import { MessageCreator } from "@utils/creators/MessageCreator";
 import { Locale } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
 describe("PingCommand", () => {
     // The scope makes the test container the current one, because the legacy
-    // `MessageCreator` and `EmbedCreator` read the config through it. Tests
+    // `EmbedCreator` reads the config through it. Tests
     // resolve the command from `scope.container` after binding the scope with
     // `await using`, so that a failed resolve still restores the container.
     async function createScope() {
@@ -103,7 +102,9 @@ describe("PingCommand", () => {
         );
         expect(responder.deferReply).toHaveBeenCalledBefore(responder.reply);
         expect(responder.reply).toHaveBeenCalledExactlyOnceWith(interaction, {
-            content: MessageCreator.createAccept("Pong!"),
+            content: scope.container
+                .resolve(dependencyTokens.messageFormatter)
+                .formatAccept("Pong!"),
             embeds: [
                 expect.objectContaining({
                     data: expect.objectContaining({

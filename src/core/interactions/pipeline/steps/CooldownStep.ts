@@ -1,5 +1,6 @@
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
+import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type {
     ChannelCooldownKey,
     GlobalCooldownKey,
@@ -25,6 +26,8 @@ export class CooldownStep implements IPipelineStep {
     constructor(
         @inject(dependencyTokens.cooldownStore)
         private readonly cooldownStore: ICooldownStore,
+        @inject(dependencyTokens.messageFormatter)
+        private readonly formatter: IMessageFormatter,
     ) {}
 
     async execute(
@@ -128,6 +131,7 @@ export class CooldownStep implements IPipelineStep {
 
     private async rejectForCooldown(context: InteractionPipelineContext) {
         await sendGateRejection(
+            this.formatter,
             context.interaction,
             context.translate("commandInCooldown"),
         );

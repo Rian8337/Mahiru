@@ -1,7 +1,7 @@
 import { PipelineStepResult } from "@core/interactions/pipeline/IPipelineStep";
 import { InteractionKind } from "@core/interactions/InteractionKind";
 import { NotFoundStep } from "@core/interactions/pipeline/steps/NotFoundStep";
-import { createHandlerScope } from "@test/setup/createHandlerScope";
+import { MessageFormatter } from "@discord/MessageFormatter";
 import { buildTestConfig } from "@test/setup/testConfig";
 import { describe, expect, it } from "vitest";
 import {
@@ -14,7 +14,9 @@ const commandNotFound = "I'm sorry, I cannot find the command with that name.";
 
 describe("NotFoundStep", () => {
     it("runs for every kind the pipeline handles", () => {
-        expect(new NotFoundStep().kinds).toEqual(
+        expect(
+            new NotFoundStep(new MessageFormatter(buildTestConfig())).kinds,
+        ).toEqual(
             new Set([
                 InteractionKind.ChatInput,
                 InteractionKind.UserContextMenu,
@@ -27,12 +29,11 @@ describe("NotFoundStep", () => {
 
     describe.each(pipelineInteractionFactories)("for a %s", (_, create) => {
         it("rejects with commandNotFound when no target", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             const interaction = create();
 
-            const result = await new NotFoundStep().execute(
+            const result = await new NotFoundStep(
+                new MessageFormatter(buildTestConfig()),
+            ).execute(
                 createInteractionPipelineContext({ interaction, target: null }),
             );
 
@@ -41,14 +42,11 @@ describe("NotFoundStep", () => {
         });
 
         it("continues when there is a target", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             const interaction = create();
 
-            const result = await new NotFoundStep().execute(
-                createInteractionPipelineContext({ interaction }),
-            );
+            const result = await new NotFoundStep(
+                new MessageFormatter(buildTestConfig()),
+            ).execute(createInteractionPipelineContext({ interaction }));
 
             expect(result).toBe(PipelineStepResult.Continue);
             expect(interaction.reply).not.toHaveBeenCalled();
@@ -60,12 +58,9 @@ describe("NotFoundStep", () => {
         ["es", "Lo siento, no puedo encontrar el comando con ese nombre."],
         ["id", commandNotFound],
     ] as const)("rejects in %s", async (language, text) => {
-        await using _scope = await createHandlerScope({
-            instances: { config: buildTestConfig() },
-        });
         const interaction = pipelineInteractionFactories[0][1]();
 
-        await new NotFoundStep().execute(
+        await new NotFoundStep(new MessageFormatter(buildTestConfig())).execute(
             createInteractionPipelineContext({
                 interaction,
                 target: null,

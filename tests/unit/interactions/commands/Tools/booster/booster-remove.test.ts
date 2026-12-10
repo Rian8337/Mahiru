@@ -7,9 +7,8 @@ import {
     createFakeRole,
     createFakeUser,
 } from "@test/fakes";
-import { MessageCreator } from "@utils/creators/MessageCreator";
 import { describe, expect, it } from "vitest";
-import { createBoosterScope } from "./createBoosterScope";
+import { createBoosterTestContainer } from "./createBoosterTestContainer";
 
 describe("BoosterRemoveSubcommand", () => {
     const user = createFakeUser({ id: "u1", username: "Alice" });
@@ -27,8 +26,8 @@ describe("BoosterRemoveSubcommand", () => {
     }
 
     it("has the legacy builder", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterRemoveSubcommand);
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterRemoveSubcommand);
 
         expect(subcommand.data.toJSON()).toEqual({
             name: "remove",
@@ -40,9 +39,9 @@ describe("BoosterRemoveSubcommand", () => {
     });
 
     it("deletes the role and the record", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterRemoveSubcommand);
-        const { responder, service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterRemoveSubcommand);
+        const { responder, service } = harness;
         const role = createFakeRole({ id: "r1" });
         const interaction = createRemoveInteraction({ roles: [role] });
 
@@ -59,22 +58,22 @@ describe("BoosterRemoveSubcommand", () => {
             interaction,
         );
         expect(responder.reply).toHaveBeenCalledExactlyOnceWith(interaction, {
-            content: MessageCreator.createAccept(
+            content: harness.formatter.formatAccept(
                 "Successfully removed your booster role.",
             ),
         });
     });
 
     it("rejects a user without a booster role", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterRemoveSubcommand);
-        const { responder, service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterRemoveSubcommand);
+        const { responder, service } = harness;
         const interaction = createRemoveInteraction();
 
         await subcommand.run(createFakeHandlerContext(interaction));
 
         expect(responder.reply).toHaveBeenCalledExactlyOnceWith(interaction, {
-            content: MessageCreator.createReject(
+            content: harness.formatter.formatReject(
                 "I'm sorry, you do not have a booster role!",
             ),
         });
@@ -82,9 +81,9 @@ describe("BoosterRemoveSubcommand", () => {
     });
 
     it("replies not found and keeps the record when the role was deleted", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterRemoveSubcommand);
-        const { responder, service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterRemoveSubcommand);
+        const { responder, service } = harness;
         const interaction = createRemoveInteraction();
 
         service.getOwnedRoleId.mockResolvedValue("deleted");
@@ -92,7 +91,7 @@ describe("BoosterRemoveSubcommand", () => {
         await subcommand.run(createFakeHandlerContext(interaction));
 
         expect(responder.reply).toHaveBeenCalledExactlyOnceWith(interaction, {
-            content: MessageCreator.createReject(
+            content: harness.formatter.formatReject(
                 "I'm sorry, I could not find your booster role!",
             ),
         });
@@ -100,9 +99,9 @@ describe("BoosterRemoveSubcommand", () => {
     });
 
     it("does nothing outside a cached guild", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterRemoveSubcommand);
-        const { responder, service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterRemoveSubcommand);
+        const { responder, service } = harness;
 
         await subcommand.run(
             createFakeHandlerContext(

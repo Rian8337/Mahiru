@@ -4,11 +4,11 @@ import type { InteractionHandlerContext } from "@core/interactions/InteractionHa
 import type { SubcommandMeta } from "@core/interactions/meta";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import {
     BoosterClaimAvailability,
     type IBoosterRoleService,
 } from "@services/booster/IBoosterRoleService";
-import { MessageCreator } from "@utils/creators/MessageCreator";
 import {
     SlashCommandSubcommandBuilder,
     type ChatInputCommandInteraction,
@@ -30,6 +30,8 @@ export class BoosterClaimSubcommand implements ISubcommandInteractionHandler {
         private readonly boosterRoleService: IBoosterRoleService,
         @inject(dependencyTokens.interactionResponder)
         private readonly responder: IInteractionResponder,
+        @inject(dependencyTokens.messageFormatter)
+        private readonly formatter: IMessageFormatter,
     ) {}
 
     async run({
@@ -43,7 +45,7 @@ export class BoosterClaimSubcommand implements ISubcommandInteractionHandler {
 
         if (!serverBoosterRole) {
             await this.responder.reply(interaction, {
-                content: MessageCreator.createReject(
+                content: this.formatter.formatReject(
                     "I'm sorry, you cannot claim a booster role in this server as it does not have one set up!",
                 ),
             });
@@ -55,7 +57,7 @@ export class BoosterClaimSubcommand implements ISubcommandInteractionHandler {
 
         if (!member.premiumSince) {
             await this.responder.reply(interaction, {
-                content: MessageCreator.createReject(
+                content: this.formatter.formatReject(
                     "I'm sorry, you cannot claim a booster role as you are not currently boosting the server!",
                 ),
             });
@@ -68,7 +70,7 @@ export class BoosterClaimSubcommand implements ISubcommandInteractionHandler {
         switch (await this.boosterRoleService.checkAvailability(member.id)) {
             case BoosterClaimAvailability.AlreadyClaimed:
                 await this.responder.reply(interaction, {
-                    content: MessageCreator.createReject(
+                    content: this.formatter.formatReject(
                         "I'm sorry, you have already claimed your booster role!",
                     ),
                 });
@@ -77,7 +79,7 @@ export class BoosterClaimSubcommand implements ISubcommandInteractionHandler {
 
             case BoosterClaimAvailability.LimitReached:
                 await this.responder.reply(interaction, {
-                    content: MessageCreator.createReject(
+                    content: this.formatter.formatReject(
                         "I'm sorry, the maximum number of booster roles have already been claimed!",
                     ),
                 });
@@ -100,7 +102,7 @@ export class BoosterClaimSubcommand implements ISubcommandInteractionHandler {
         await member.roles.add(role, "Booster role claimed");
 
         await this.responder.reply(interaction, {
-            content: MessageCreator.createAccept(
+            content: this.formatter.formatAccept(
                 "You have successfully claimed your booster role! Use other subcommands to manage its name, color, and icon.",
             ),
         });

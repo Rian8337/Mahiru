@@ -4,9 +4,9 @@ import type { InteractionHandlerContext } from "@core/interactions/InteractionHa
 import type { ModalSubmitMeta } from "@core/interactions/meta";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type { II18nService } from "@services/i18n/II18nService";
 import type { ISupportTicketService } from "@services/tickets/ISupportTicketService";
-import { MessageCreator } from "@utils/creators/MessageCreator";
 import type { ModalSubmitInteraction } from "discord.js";
 import { inject } from "tsyringe";
 
@@ -23,6 +23,8 @@ export class TicketCreateModal implements IModalSubmitInteractionHandler {
         private readonly responder: IInteractionResponder,
         @inject(dependencyTokens.i18n)
         private readonly i18n: II18nService,
+        @inject(dependencyTokens.messageFormatter)
+        private readonly formatter: IMessageFormatter,
     ) {}
 
     async run({
@@ -45,7 +47,7 @@ export class TicketCreateModal implements IModalSubmitInteractionHandler {
 
         if (result.failed()) {
             await this.responder.reply(interaction, {
-                content: MessageCreator.createReject(
+                content: this.formatter.formatReject(
                     translate("createTicketFailed"),
                     title,
                     description,
@@ -56,7 +58,7 @@ export class TicketCreateModal implements IModalSubmitInteractionHandler {
         }
 
         await this.responder.reply(interaction, {
-            content: MessageCreator.createAccept(
+            content: this.formatter.formatAccept(
                 translate("createTicketSuccess"),
             ),
         });

@@ -7,9 +7,8 @@ import {
     createFakeRole,
     createFakeUser,
 } from "@test/fakes";
-import { MessageCreator } from "@utils/creators/MessageCreator";
 import { describe, expect, it } from "vitest";
-import { createBoosterScope } from "./createBoosterScope";
+import { createBoosterTestContainer } from "./createBoosterTestContainer";
 
 describe("BoosterNameSubcommand", () => {
     const user = createFakeUser({ id: "u1", username: "Alice" });
@@ -28,8 +27,8 @@ describe("BoosterNameSubcommand", () => {
     }
 
     it("has the legacy builder", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterNameSubcommand);
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterNameSubcommand);
 
         expect(subcommand.data.toJSON()).toEqual({
             name: "name",
@@ -49,9 +48,9 @@ describe("BoosterNameSubcommand", () => {
     });
 
     it("renames the role of the user and replies with success", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterNameSubcommand);
-        const { responder, service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterNameSubcommand);
+        const { responder, service } = harness;
         const role = createFakeRole({ id: "r1" });
         const interaction = createNameInteraction({ roles: [role] });
 
@@ -68,31 +67,31 @@ describe("BoosterNameSubcommand", () => {
             interaction,
         );
         expect(responder.reply).toHaveBeenCalledExactlyOnceWith(interaction, {
-            content: MessageCreator.createAccept(
+            content: harness.formatter.formatAccept(
                 "Successfully changed the name of your booster role to `Shiny`.",
             ),
         });
     });
 
     it("rejects a user without a booster role", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterNameSubcommand);
-        const { responder } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterNameSubcommand);
+        const { responder } = harness;
         const interaction = createNameInteraction();
 
         await subcommand.run(createFakeHandlerContext(interaction));
 
         expect(responder.reply).toHaveBeenCalledExactlyOnceWith(interaction, {
-            content: MessageCreator.createReject(
+            content: harness.formatter.formatReject(
                 "I'm sorry, you do not have a booster role!",
             ),
         });
     });
 
     it("replies not found when the role was deleted", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterNameSubcommand);
-        const { responder, service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterNameSubcommand);
+        const { responder, service } = harness;
         const interaction = createNameInteraction();
 
         service.getOwnedRoleId.mockResolvedValue("deleted");
@@ -100,16 +99,16 @@ describe("BoosterNameSubcommand", () => {
         await subcommand.run(createFakeHandlerContext(interaction));
 
         expect(responder.reply).toHaveBeenCalledExactlyOnceWith(interaction, {
-            content: MessageCreator.createReject(
+            content: harness.formatter.formatReject(
                 "I'm sorry, I could not find your booster role!",
             ),
         });
     });
 
     it("does nothing outside a cached guild", async () => {
-        await using scope = await createBoosterScope();
-        const subcommand = scope.container.resolve(BoosterNameSubcommand);
-        const { responder, service } = scope;
+        await using harness = await createBoosterTestContainer();
+        const subcommand = harness.container.resolve(BoosterNameSubcommand);
+        const { responder, service } = harness;
 
         await subcommand.run(
             createFakeHandlerContext(

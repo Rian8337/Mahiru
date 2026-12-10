@@ -1,8 +1,8 @@
 import type { IDiscordGateway } from "@discord/IDiscordGateway";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
-import { MessageCreator } from "@utils/creators/MessageCreator";
 import { inject } from "tsyringe";
 import type { InteractionPipelineContext } from "../InteractionPipelineContext";
 import { PipelineStepResult } from "../IPipelineStep";
@@ -22,6 +22,8 @@ export class RunStep implements IPipelineStep {
         private readonly responder: IInteractionResponder,
         @inject(dependencyTokens.discordGateway)
         private readonly gateway: IDiscordGateway,
+        @inject(dependencyTokens.messageFormatter)
+        private readonly formatter: IMessageFormatter,
     ) {}
 
     async execute(
@@ -43,7 +45,7 @@ export class RunStep implements IPipelineStep {
             // reported right after, as the legacy dispatchers did. A failure of
             // the reply therefore stays unhandled, and never blocks the report.
             void this.responder.reply(context.interaction, {
-                content: MessageCreator.createReject(
+                content: this.formatter.formatReject(
                     context.translate("commandExecutionFailed"),
                 ),
             });

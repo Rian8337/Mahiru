@@ -1,4 +1,4 @@
-import { MessageCreator } from "@utils/creators/MessageCreator";
+import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import { MessageFlags } from "discord.js";
 import type { PipelineInteraction } from "../InteractionPipelineContext";
 
@@ -6,11 +6,12 @@ import type { PipelineInteraction } from "../InteractionPipelineContext";
 // instead of through the responder, because nothing has replied or deferred
 // before a gate runs.
 export async function sendGateRejection(
+    formatter: IMessageFormatter,
     interaction: PipelineInteraction,
     message: string,
 ): Promise<void> {
     await interaction.reply({
-        content: MessageCreator.createReject(message),
+        content: formatter.formatReject(message),
         flags: MessageFlags.Ephemeral,
     });
 }

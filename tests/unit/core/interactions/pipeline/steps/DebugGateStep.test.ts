@@ -1,7 +1,7 @@
 import { PipelineStepResult } from "@core/interactions/pipeline/IPipelineStep";
 import { InteractionKind } from "@core/interactions/InteractionKind";
 import { DebugGateStep } from "@core/interactions/pipeline/steps/DebugGateStep";
-import { createHandlerScope } from "@test/setup/createHandlerScope";
+import { MessageFormatter } from "@discord/MessageFormatter";
 import { buildTestConfig } from "@test/setup/testConfig";
 import { MessageFlags } from "discord.js";
 import { describe, expect, it } from "vitest";
@@ -16,7 +16,12 @@ const debugModeActive =
 
 describe("DebugGateStep", () => {
     it("runs for every kind the pipeline handles", () => {
-        expect(new DebugGateStep(buildTestConfig()).kinds).toEqual(
+        expect(
+            new DebugGateStep(
+                buildTestConfig(),
+                new MessageFormatter(buildTestConfig()),
+            ).kinds,
+        ).toEqual(
             new Set([
                 InteractionKind.ChatInput,
                 InteractionKind.UserContextMenu,
@@ -30,27 +35,25 @@ describe("DebugGateStep", () => {
     describe.each(pipelineInteractionFactories)("for a %s", (_, create) => {
         it("rejects non-owners in debug", async () => {
             const config = buildTestConfig(true);
-            await using _scope = await createHandlerScope({
-                instances: { config },
-            });
             const interaction = create();
 
-            const result = await new DebugGateStep(config).execute(
-                createInteractionPipelineContext({ interaction }),
-            );
+            const result = await new DebugGateStep(
+                config,
+                new MessageFormatter(config),
+            ).execute(createInteractionPipelineContext({ interaction }));
 
             expect(result).toBe(PipelineStepResult.Stop);
-            expectGateRejection(interaction, debugModeActive);
+            expectGateRejection(interaction, debugModeActive, true);
         });
 
         it("lets owners through in debug", async () => {
             const config = buildTestConfig(true);
-            await using _scope = await createHandlerScope({
-                instances: { config },
-            });
             const interaction = create();
 
-            const result = await new DebugGateStep(config).execute(
+            const result = await new DebugGateStep(
+                config,
+                new MessageFormatter(config),
+            ).execute(
                 createInteractionPipelineContext({
                     interaction,
                     isOwner: true,
@@ -63,14 +66,12 @@ describe("DebugGateStep", () => {
 
         it("passes everyone outside debug", async () => {
             const config = buildTestConfig(false);
-            await using _scope = await createHandlerScope({
-                instances: { config },
-            });
             const interaction = create();
 
-            const result = await new DebugGateStep(config).execute(
-                createInteractionPipelineContext({ interaction }),
-            );
+            const result = await new DebugGateStep(
+                config,
+                new MessageFormatter(config),
+            ).execute(createInteractionPipelineContext({ interaction }));
 
             expect(result).toBe(PipelineStepResult.Continue);
             expect(interaction.reply).not.toHaveBeenCalled();
@@ -79,12 +80,9 @@ describe("DebugGateStep", () => {
 
     it("replies with the debug reject emoji and an ephemeral flag", async () => {
         const config = buildTestConfig(true);
-        await using _scope = await createHandlerScope({
-            instances: { config },
-        });
         const interaction = pipelineInteractionFactories[0][1]();
 
-        await new DebugGateStep(config).execute(
+        await new DebugGateStep(config, new MessageFormatter(config)).execute(
             createInteractionPipelineContext({ interaction }),
         );
 
@@ -106,15 +104,12 @@ describe("DebugGateStep", () => {
         ["id", debugModeActive],
     ] as const)("rejects in %s", async (language, text) => {
         const config = buildTestConfig(true);
-        await using _scope = await createHandlerScope({
-            instances: { config },
-        });
         const interaction = pipelineInteractionFactories[0][1]();
 
-        await new DebugGateStep(config).execute(
+        await new DebugGateStep(config, new MessageFormatter(config)).execute(
             createInteractionPipelineContext({ interaction, language }),
         );
 
-        expectGateRejection(interaction, text);
+        expectGateRejection(interaction, text, true);
     });
 });

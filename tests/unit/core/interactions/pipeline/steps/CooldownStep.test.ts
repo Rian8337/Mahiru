@@ -1,6 +1,7 @@
 import { PipelineStepResult } from "@core/interactions/pipeline/IPipelineStep";
 import { InteractionKind } from "@core/interactions/InteractionKind";
 import { CooldownStep } from "@core/interactions/pipeline/steps/CooldownStep";
+import { MessageFormatter } from "@discord/MessageFormatter";
 import { CooldownStore } from "@services/cooldowns/CooldownStore";
 import { Scheduler } from "@services/scheduling/Scheduler";
 import {
@@ -12,7 +13,6 @@ import {
     createFakeUser,
     createFakeUserContextMenu,
 } from "@test/fakes";
-import { createHandlerScope } from "@test/setup/createHandlerScope";
 import { buildTestConfig } from "@test/setup/testConfig";
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
 import { Collection } from "discord.js";
@@ -40,7 +40,7 @@ describe("CooldownStep", () => {
 
         scheduler = new Scheduler();
         store = new CooldownStore(scheduler);
-        step = new CooldownStep(store);
+        step = new CooldownStep(store, new MessageFormatter(buildTestConfig()));
     });
 
     afterEach(() => {
@@ -108,9 +108,6 @@ describe("CooldownStep", () => {
 
     describe("for a chat input command", () => {
         it("rejects while the global key is active", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             const interaction = createFakeChatInput({ commandName: "ping" });
             store.activate(globalKey, 10);
 
@@ -123,9 +120,6 @@ describe("CooldownStep", () => {
         });
 
         it("rejects while the channel key is active", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             const interaction = createFakeChatInput({ commandName: "ping" });
             store.activate(channelKey, 10);
 
@@ -138,9 +132,6 @@ describe("CooldownStep", () => {
         });
 
         it("does not touch the keys of another user, channel or command", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             store.activate("other:channel:ping", 10);
             store.activate("user:other-channel:ping", 10);
             store.activate("user:pong", 10);
@@ -152,9 +143,6 @@ describe("CooldownStep", () => {
         });
 
         it("sets the channel key when the channel cooldown is larger", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             CommandUtilManager.globalCommandCooldown = 5;
 
             await expect(runChatInput(30)).resolves.toBe(
@@ -166,9 +154,6 @@ describe("CooldownStep", () => {
         });
 
         it("sets the global key when global is larger than channel", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             CommandUtilManager.globalCommandCooldown = 60;
 
             await expect(runChatInput(30)).resolves.toBe(
@@ -180,9 +165,6 @@ describe("CooldownStep", () => {
         });
 
         it("sets the global key when global equals channel and a global cooldown exists", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             CommandUtilManager.globalCommandCooldown = 30;
 
             await expect(runChatInput(30)).resolves.toBe(
@@ -194,9 +176,6 @@ describe("CooldownStep", () => {
         });
 
         it("sets the global key when global equals channel and the command is globally limited", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             CommandUtilManager.globallyDisabledCommands.set("ping", 30);
 
             await expect(runChatInput(30)).resolves.toBe(
@@ -208,9 +187,6 @@ describe("CooldownStep", () => {
         });
 
         it("uses the command's global cooldown when it exceeds the global cooldown", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             CommandUtilManager.globalCommandCooldown = 10;
             CommandUtilManager.globallyDisabledCommands.set("ping", 90);
 
@@ -223,9 +199,6 @@ describe("CooldownStep", () => {
         });
 
         it("uses the guild cooldown as a channel cooldown", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             disableInGuild(45);
 
             await expect(runChatInput(10)).resolves.toBe(
@@ -237,9 +210,6 @@ describe("CooldownStep", () => {
         });
 
         it("uses the channel cooldown when it is the largest", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             disableInGuild(45);
             disableInChannel(120);
 
@@ -252,10 +222,6 @@ describe("CooldownStep", () => {
         });
 
         it("sets nothing when every cooldown is zero", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
-
             await expect(runChatInput(0)).resolves.toBe(
                 PipelineStepResult.Continue,
             );
@@ -266,9 +232,6 @@ describe("CooldownStep", () => {
         });
 
         it("a disabled command (-1) adds no cooldown", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             disableInGuild(-1);
             disableInChannel(-1);
             CommandUtilManager.globallyDisabledCommands.set("ping", -1);
@@ -283,9 +246,6 @@ describe("CooldownStep", () => {
         });
 
         it("a disabled command (-1) does not shorten the handler's own cooldown", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             disableInGuild(-1);
 
             await expect(runChatInput(20)).resolves.toBe(
@@ -296,9 +256,6 @@ describe("CooldownStep", () => {
         });
 
         it("sets no guild cooldown for an interaction outside a guild", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             disableInGuild(99);
             const interaction = createFakeChatInput({
                 commandName: "ping",
@@ -316,9 +273,6 @@ describe("CooldownStep", () => {
         });
 
         it("owner bypasses", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             const interaction = createFakeChatInput({ commandName: "ping" });
             store.activate(globalKey, 10);
             store.activate(channelKey, 10);
@@ -342,10 +296,6 @@ describe("CooldownStep", () => {
         });
 
         it("owner does not set a cooldown", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
-
             await expect(runChatInput(30, true)).resolves.toBe(
                 PipelineStepResult.Continue,
             );
@@ -362,9 +312,6 @@ describe("CooldownStep", () => {
             ["es", "Hey, tranquilo con los comandos! Necesito descansar no?"],
             ["id", commandInCooldown],
         ] as const)("rejects in %s", async (language, text) => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             const interaction = createFakeChatInput({ commandName: "ping" });
             store.activate(globalKey, 10);
 
@@ -390,9 +337,6 @@ describe("CooldownStep", () => {
         }
 
         it("rejects while the key of the route is active", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             const context = createButtonContext(0);
             store.activate("user:vote", 10);
 
@@ -404,9 +348,6 @@ describe("CooldownStep", () => {
         });
 
         it("ignores a channel key, which only chat input commands check", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             store.activate("user:channel:vote", 10);
 
             await expect(step.execute(createButtonContext(0))).resolves.toBe(
@@ -415,10 +356,6 @@ describe("CooldownStep", () => {
         });
 
         it("sets the route key for the handler's cooldown", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
-
             await expect(step.execute(createButtonContext(15))).resolves.toBe(
                 PipelineStepResult.Continue,
             );
@@ -427,9 +364,6 @@ describe("CooldownStep", () => {
         });
 
         it("sets the route key for the global cooldown when it is larger", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             CommandUtilManager.globalCommandCooldown = 40;
 
             await step.execute(createButtonContext(15));
@@ -438,9 +372,6 @@ describe("CooldownStep", () => {
         });
 
         it("does not read the per-command global cooldown or the guild and channel cooldowns", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             CommandUtilManager.globallyDisabledCommands.set("vote", 500);
             CommandUtilManager.guildDisabledCommands.set(
                 "guild",
@@ -453,9 +384,6 @@ describe("CooldownStep", () => {
         });
 
         it("owner bypasses", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             const context = createButtonContext(15, true);
             store.activate("user:vote", 10);
 
@@ -500,9 +428,6 @@ describe("CooldownStep", () => {
         }
 
         it("rejects while the key of the command is active", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             const context = createMenuContext(0);
             store.activate("user:Report", 10);
 
@@ -514,9 +439,6 @@ describe("CooldownStep", () => {
         });
 
         it("sets the command key for the larger of the handler and global cooldowns", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             CommandUtilManager.globalCommandCooldown = 12;
 
             await step.execute(createMenuContext(20));
@@ -527,9 +449,6 @@ describe("CooldownStep", () => {
         });
 
         it("owner bypasses", async () => {
-            await using _scope = await createHandlerScope({
-                instances: { config: buildTestConfig() },
-            });
             const context = createMenuContext(20, true);
 
             await expect(step.execute(context)).resolves.toBe(

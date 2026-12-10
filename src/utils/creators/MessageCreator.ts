@@ -1,4 +1,8 @@
 import { Config } from "@core/Config";
+import {
+    debugMessagePrefixEmojis,
+    productionMessagePrefixEmojis,
+} from "@discord/messagePrefixEmojis";
 import { StringHelper } from "@utils/helpers/StringHelper";
 import { bold, formatEmoji } from "discord.js";
 
@@ -8,21 +12,21 @@ import { bold, formatEmoji } from "discord.js";
 export abstract class MessageCreator {
     // These are getters so that `Config.isDebug` is read at call time, not while the module loads.
     private static get acceptPrefix(): string {
-        return formatEmoji(
-            Config.isDebug ? "1300058883364225104" : "1300047299548024942",
-        );
+        return formatEmoji(this.getPrefixEmojiIds().accept);
     }
 
     private static get rejectPrefix(): string {
-        return formatEmoji(
-            Config.isDebug ? "1300058912279761011" : "1300047123554762772",
-        );
+        return formatEmoji(this.getPrefixEmojiIds().reject);
     }
 
     private static get warnPrefix(): string {
-        return formatEmoji(
-            Config.isDebug ? "1300058934811295846" : "1300047227116585020",
-        );
+        return formatEmoji(this.getPrefixEmojiIds().warn);
+    }
+
+    private static getPrefixEmojiIds() {
+        return Config.isDebug
+            ? debugMessagePrefixEmojis
+            : productionMessagePrefixEmojis;
     }
 
     /**
