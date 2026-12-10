@@ -1,53 +1,86 @@
-import { DatabaseManager } from "@database/DatabaseManager";
-import { SlashSubcommand } from "@structures/core/SlashSubcommand";
+import { SubcommandInteractionHandler } from "@core/interactions/decorators";
+import type { ISubcommandInteractionHandler } from "@core/interactions/handlers";
+import type { InteractionHandlerContext } from "@core/interactions/InteractionHandlerContext";
+import type { SubcommandMeta } from "@core/interactions/meta";
+import { dependencyTokens } from "@dependencies/tokens";
+import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import type { IBoosterRoleService } from "@services/booster/IBoosterRoleService";
 import { MessageCreator } from "@utils/creators/MessageCreator";
-import { InteractionHelper } from "@utils/helpers/InteractionHelper";
-import { inlineCode } from "discord.js";
+import {
+    inlineCode,
+    SlashCommandSubcommandBuilder,
+    type ChatInputCommandInteraction,
+} from "discord.js";
+import { inject } from "tsyringe";
 
-export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
-    if (!interaction.inCachedGuild()) {
-        return;
-    }
+@SubcommandInteractionHandler()
+export class BoosterNameSubcommand implements ISubcommandInteractionHandler {
+    readonly data = new SlashCommandSubcommandBuilder()
+        .setName("name")
+        .setDescription("Change your booster role's name.")
+        .addStringOption((option) =>
+            option
+                .setName("name")
+                .setDescription("The new name for your booster role.")
+                .setRequired(true)
+                .setMaxLength(100),
+        );
 
-    await InteractionHelper.deferReply(interaction);
+    readonly meta = {} satisfies SubcommandMeta;
 
-    const userBoosterRole =
-        await DatabaseManager.aliceDb.collections.boosterRole.getFromDiscordId(
+    constructor(
+        @inject(dependencyTokens.boosterRoleService)
+        private readonly boosterRoleService: IBoosterRoleService,
+        @inject(dependencyTokens.interactionResponder)
+        private readonly responder: IInteractionResponder,
+    ) {}
+
+    async run({
+        interaction,
+    }: InteractionHandlerContext<ChatInputCommandInteraction>): Promise<void> {
+        if (!interaction.inCachedGuild()) {
+            return;
+        }
+
+        await this.responder.deferReply(interaction);
+
+        const roleId = await this.boosterRoleService.getOwnedRoleId(
             interaction.user.id,
         );
 
-    if (!userBoosterRole) {
-        await InteractionHelper.reply(interaction, {
-            content: MessageCreator.createReject(
-                "I'm sorry, you do not have a booster role!",
+        if (!roleId) {
+            await this.responder.reply(interaction, {
+                content: MessageCreator.createReject(
+                    "I'm sorry, you do not have a booster role!",
+                ),
+            });
+
+            return;
+        }
+
+        const role = await interaction.guild.roles.fetch(roleId);
+
+        if (!role) {
+            await this.responder.reply(interaction, {
+                content: MessageCreator.createReject(
+                    "I'm sorry, I could not find your booster role!",
+                ),
+            });
+
+            return;
+        }
+
+        const name = interaction.options.getString("name", true);
+
+        await role.setName(
+            name,
+            `Booster role name changed by ${interaction.user.tag} (${interaction.user.id})`,
+        );
+
+        await this.responder.reply(interaction, {
+            content: MessageCreator.createAccept(
+                `Successfully changed the name of your booster role to ${inlineCode(name)}.`,
             ),
         });
-
-        return;
     }
-
-    const role = await interaction.guild.roles.fetch(userBoosterRole.roleId);
-
-    if (!role) {
-        await InteractionHelper.reply(interaction, {
-            content: MessageCreator.createReject(
-                "I'm sorry, I could not find your booster role!",
-            ),
-        });
-
-        return;
-    }
-
-    const name = interaction.options.getString("name", true);
-
-    await role.setName(
-        name,
-        `Booster role name changed by ${interaction.user.tag} (${interaction.user.id})`,
-    );
-
-    await InteractionHelper.reply(interaction, {
-        content: MessageCreator.createAccept(
-            `Successfully changed the name of your booster role to ${inlineCode(name)}.`,
-        ),
-    });
-};
+}

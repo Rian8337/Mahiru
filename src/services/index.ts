@@ -1,3 +1,12 @@
+export { BoosterRoleService } from "./booster/BoosterRoleService";
+export {
+    BoosterClaimAvailability,
+    BoosterColorRejection,
+} from "./booster/IBoosterRoleService";
+export type {
+    ColorValidation,
+    IBoosterRoleService,
+} from "./booster/IBoosterRoleService";
 export { ConfigService } from "./config/ConfigService";
 export type { Environment } from "./config/environmentSchema";
 export type { IConfigService } from "./config/IConfigService";

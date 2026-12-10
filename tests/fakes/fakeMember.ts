@@ -8,6 +8,7 @@ import {
     type Snowflake,
     type User,
 } from "discord.js";
+import { vi } from "vitest";
 import { createFakeUser } from "./fakeUser";
 
 export interface FakeMemberOptions {
@@ -16,11 +17,19 @@ export interface FakeMemberOptions {
     readonly displayName?: string;
     readonly displayColor?: number;
     readonly roles?: Collection<Snowflake, Role>;
+
+    /**
+     * When the member started boosting the guild, or `null` if they do not.
+     */
+    readonly premiumSince?: Date | null;
     readonly permissions?: PermissionResolvable;
 }
 
 /**
  * Creates a fake guild member with the members handlers commonly read.
+ *
+ * `roles.add` is a mock that resolves to the member. The default survives
+ * `mockReset`.
  *
  * @param options Overrides for the defaults.
  * @returns The fake member, typed as a discord.js `GuildMember`.
@@ -31,6 +40,7 @@ export function createFakeMember({
     displayName = user.username,
     displayColor = 0,
     roles = new Collection(),
+    premiumSince = null,
     permissions = 0n,
 }: FakeMemberOptions = {}): GuildMember {
     const members = {
@@ -38,9 +48,12 @@ export function createFakeMember({
         user,
         displayName,
         displayColor,
-        premiumSince: null,
+        premiumSince,
         guild: { id: guildId },
-        roles: { cache: roles },
+        roles: {
+            cache: roles,
+            add: vi.fn(async (_role?: unknown, _reason?: unknown) => members),
+        },
         permissions: new PermissionsBitField(permissions),
         toString: () => user.toString(),
     };

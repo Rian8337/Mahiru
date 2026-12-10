@@ -4,6 +4,7 @@ import {
     createFakeGuild,
     createFakeMember,
     createFakeMessage,
+    createFakeRole,
     createFakeUser,
 } from "@test/fakes";
 import { ChannelType, Collection, GuildFeature } from "discord.js";
@@ -45,6 +46,25 @@ describe("createFakeMember", () => {
     it("can have a display color", () => {
         expect(createFakeMember({ displayColor: 0xff0000 }).displayColor).toBe(
             0xff0000,
+        );
+    });
+
+    it("can be boosting the guild", () => {
+        const since = new Date(0);
+
+        expect(createFakeMember({ premiumSince: since }).premiumSince).toBe(
+            since,
+        );
+    });
+
+    it("adds a role, resolving to the member", async () => {
+        const member = createFakeMember();
+        const role = createFakeRole();
+
+        await expect(member.roles.add(role, "reason")).resolves.toBe(member);
+        expect(member.roles.add).toHaveBeenCalledExactlyOnceWith(
+            role,
+            "reason",
         );
     });
 
@@ -93,6 +113,75 @@ describe("createFakeGuild", () => {
         expect(guild.id).toBe("g1");
         expect(guild.features).toContain(GuildFeature.RoleIcons);
         expect(guild.emojis.cache.get("e1")?.name).toBe("smile");
+    });
+
+    it("has no booster role and no roles by default", async () => {
+        const guild = createFakeGuild();
+
+        expect(guild.roles.premiumSubscriberRole).toBeNull();
+        await expect(guild.roles.fetch("missing")).resolves.toBeNull();
+    });
+
+    it("fetches the roles it was given, and has a booster role", async () => {
+        const booster = createFakeRole({ id: "booster", position: 3 });
+        const other = createFakeRole({ id: "other" });
+        const guild = createFakeGuild({
+            roles: [other],
+            premiumSubscriberRole: booster,
+        });
+
+        expect(guild.roles.premiumSubscriberRole).toBe(booster);
+        await expect(guild.roles.fetch("other")).resolves.toBe(other);
+    });
+
+    it("creates the role it was given, or a fake one", async () => {
+        const created = createFakeRole({ id: "made" });
+
+        await expect(
+            createFakeGuild({ createdRole: created }).roles.create({
+                name: "x",
+            }),
+        ).resolves.toBe(created);
+        await expect(
+            createFakeGuild().roles.create({ name: "x" }),
+        ).resolves.toHaveProperty("id", "created-role");
+    });
+
+    it("fetches an emoji by id, and rejects for an unknown one", async () => {
+        const guild = createFakeGuild({
+            emojis: [{ id: "e1", name: "smile" }],
+        });
+
+        await expect(guild.emojis.fetch("e1")).resolves.toHaveProperty(
+            "name",
+            "smile",
+        );
+        await expect(guild.emojis.fetch("e2")).rejects.toThrow(
+            'Unknown emoji "e2"',
+        );
+    });
+});
+
+describe("createFakeRole", () => {
+    it("has an id, a name and a position", () => {
+        const role = createFakeRole({ id: "r1", name: "Booster", position: 5 });
+
+        expect(role.id).toBe("r1");
+        expect(role.name).toBe("Booster");
+        expect(role.position).toBe(5);
+        expect(role.toString()).toBe("<@&r1>");
+    });
+
+    it("edits and deletes, resolving to the role", async () => {
+        const role = createFakeRole();
+
+        await expect(role.setName("new", "reason")).resolves.toBe(role);
+        await expect(role.setColors({ primaryColor: "#ffffff" })).resolves.toBe(
+            role,
+        );
+        await expect(role.setIcon(null)).resolves.toBe(role);
+        await expect(role.delete("reason")).resolves.toBe(role);
+        expect(role.setName).toHaveBeenCalledExactlyOnceWith("new", "reason");
     });
 });
 

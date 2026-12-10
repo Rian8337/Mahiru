@@ -14,7 +14,9 @@ import type { IInteractionDispatcher } from "@core/interactions/IInteractionDisp
 import type { IPipelineStep } from "@core/interactions/pipeline/IPipelineStep";
 import type { IInteractionRouter } from "@core/interactions/routers/IInteractionRouter";
 import type { IInteractionRegistry } from "@core/interactions/IInteractionRegistry";
+import type { IBoosterRoleRepository } from "@repositories/IBoosterRoleRepository";
 import type { IDatabaseHealthRepository } from "@repositories/IDatabaseHealthRepository";
+import type { IBoosterRoleService } from "@services/booster/IBoosterRoleService";
 import type { ICooldownStore } from "@services/cooldowns/ICooldownStore";
 import type { IDroidServerHealthClient } from "@services/droid/IDroidServerHealthClient";
 import type { IConfigService } from "@services/config/IConfigService";
@@ -65,6 +67,12 @@ export const dependencyTokens = {
         "DroidServerHealthClient",
     ) as InjectionToken<IDroidServerHealthClient>,
     pingService: Symbol.for("PingService") as InjectionToken<IPingService>,
+    boosterRoleRepository: Symbol.for(
+        "BoosterRoleRepository",
+    ) as InjectionToken<IBoosterRoleRepository>,
+    boosterRoleService: Symbol.for(
+        "BoosterRoleService",
+    ) as InjectionToken<IBoosterRoleService>,
     // Every router registers under this one token, and the registry resolves them all.
     interactionRouter: Symbol.for(
         "InteractionRouter",

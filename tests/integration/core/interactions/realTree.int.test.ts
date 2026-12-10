@@ -2,11 +2,19 @@ import { listEventUtilityNames } from "@core/listEventUtilityNames";
 import { loadCommonJsModule } from "@core/loadCommonJsModule";
 import type { IInteractionRegistry } from "@core/interactions/IInteractionRegistry";
 import { dependencyTokens } from "@dependencies/tokens";
-import { createEmptyBotInteractions, createFakeBot } from "@test/fakes";
+import {
+    createEmptyBotInteractions,
+    createFakeAutocomplete,
+    createFakeBot,
+    createFakeChatInput,
+    createFakeGuild,
+    createFakeHandlerContext,
+} from "@test/fakes";
 import { createTestContainer } from "@test/setup/createTestContainer";
 import { CommandCategory } from "@enums/core/CommandCategory";
 import consola from "consola";
 import {
+    ApplicationCommandOptionType,
     ApplicationCommandType,
     ApplicationIntegrationType,
     InteractionContextType,
@@ -173,6 +181,184 @@ describe("the real interaction tree", () => {
                 ],
             },
         });
+    });
+
+    it("assembled booster JSON matches the legacy options", () => {
+        // The options of the legacy `config.options` of `/booster`, converted
+        // to API JSON by hand. A builder spells out the `required: false` and
+        // the empty `options` that the legacy options left out.
+        const { String: string, Subcommand: subcommand } =
+            ApplicationCommandOptionType;
+
+        expect(
+            registry.getApplicationCommandJSON(
+                "booster",
+                ApplicationCommandType.ChatInput,
+            ),
+        ).toEqual({
+            type: ApplicationCommandType.ChatInput,
+            name: "booster",
+            description: "Manages booster roles.",
+            options: [
+                {
+                    type: subcommand,
+                    name: "claim",
+                    description:
+                        "Claim your booster role. As of now, only 20 boosters can claim their booster role.",
+                    options: [],
+                },
+                {
+                    type: subcommand,
+                    name: "color",
+                    description: "Change your booster role's color.",
+                    options: [
+                        {
+                            type: string,
+                            name: "type",
+                            description: "The type of color to set.",
+                            required: true,
+                            choices: [
+                                { name: "Solid", value: "solid" },
+                                { name: "Gradient", value: "gradient" },
+                                { name: "Holographic", value: "holographic" },
+                            ],
+                        },
+                        {
+                            type: string,
+                            name: "primarycolor",
+                            description:
+                                "The primary color to set. Required for solid and gradient types.",
+                            required: false,
+                        },
+                        {
+                            type: string,
+                            name: "secondarycolor",
+                            description:
+                                "The secondary color to set. Required for gradient type.",
+                            required: false,
+                        },
+                    ],
+                },
+                {
+                    type: subcommand,
+                    name: "icon",
+                    description:
+                        "Change your booster role's icon to a server emoji.",
+                    options: [
+                        {
+                            type: string,
+                            name: "emoji",
+                            description:
+                                "The name of the server emoji to set as the icon.",
+                            required: false,
+                            autocomplete: true,
+                        },
+                    ],
+                },
+                {
+                    type: subcommand,
+                    name: "name",
+                    description: "Change your booster role's name.",
+                    options: [
+                        {
+                            type: string,
+                            name: "name",
+                            description: "The new name for your booster role.",
+                            required: true,
+                            max_length: 100,
+                        },
+                    ],
+                },
+                {
+                    type: subcommand,
+                    name: "remove",
+                    description: "Remove your booster role.",
+                    options: [],
+                },
+            ],
+            // Legacy `booster` set only `integrationTypes`, so `/deploy` gave
+            // it the default contexts and installed it in guilds only.
+            contexts: [
+                InteractionContextType.Guild,
+                InteractionContextType.BotDM,
+                InteractionContextType.PrivateChannel,
+            ],
+            integration_types: [ApplicationIntegrationType.GuildInstall],
+            default_member_permissions: null,
+        });
+    });
+
+    it("projects booster into the legacy collection for /help, in the tools category", () => {
+        expect(interactions.chatInput.get("booster")).toMatchObject({
+            category: CommandCategory.tools,
+            config: {
+                name: "booster",
+                description: "Manages booster roles.",
+                example: [],
+                integrationTypes: [ApplicationIntegrationType.GuildInstall],
+                replyEphemeral: true,
+                // `/help` builds its usage line from the nested options and
+                // their `required` flags.
+                options: [
+                    { name: "claim", options: [] },
+                    {
+                        name: "color",
+                        options: [
+                            { name: "type", required: true },
+                            { name: "primarycolor", required: false },
+                            { name: "secondarycolor", required: false },
+                        ],
+                    },
+                    {
+                        name: "icon",
+                        options: [{ name: "emoji", required: false }],
+                    },
+                    {
+                        name: "name",
+                        options: [{ name: "name", required: true }],
+                    },
+                    { name: "remove", options: [] },
+                ],
+            },
+        });
+    });
+
+    it("merges the cooldown of a booster subcommand and the ephemeral reply of the command", () => {
+        const target = registry.resolve(
+            createFakeChatInput({
+                commandName: "booster",
+                subcommand: "claim",
+            }),
+        );
+
+        expect(target).toMatchObject({
+            logName: "booster",
+            subcommand: "booster-claim",
+            cooldownSeconds: 10,
+            replyEphemeral: true,
+        });
+    });
+
+    it("routes the booster emoji autocomplete to its class-based handler", async () => {
+        const interaction = createFakeAutocomplete({
+            commandName: "booster",
+            subcommand: "icon",
+            guild: createFakeGuild({ emojis: [{ id: "e1", name: "Smile" }] }),
+            focused: { name: "emoji", value: "smi" },
+        });
+        const run = registry.resolveAutocomplete(interaction);
+
+        if (!run) {
+            throw new Error("The booster autocomplete was not found.");
+        }
+
+        await run(createFakeHandlerContext(interaction));
+
+        expect(interaction.respond).toHaveBeenCalledExactlyOnceWith([
+            { name: "Smile", value: "e1" },
+        ]);
+        // Only a legacy handler is in the legacy collection.
+        expect(interactions.autocomplete.has("booster")).toBe(false);
     });
 
     it("loads subcommands of at least one chat input command", () => {
