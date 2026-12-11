@@ -1,5 +1,7 @@
 # DI Foundation & Interaction Layer (Phase 1) Implementation Plan
 
+> **Naming note:** names in this plan were superseded during execution. Ruling R18 renamed the handler decorators and meta types (`ChatInputInteractionHandler`, `IChatInputInteractionHandler`, `ChatInputMeta`, `ModalSubmitMeta`, and so on). R23 made the startup services injectable (`IShutdownHandler` and the other `I*` startup interfaces) instead of factory functions. R24 changed handlers to `run(context: InteractionHandlerContext)` and renamed the pipeline's context to `InteractionPipelineContext`. Task 22b made the message formatter injectable. Fakes live in `tests/fakes/fake*.ts` and are named `createFake*`. The plan body below is left as written.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Upgrade Mahiru's tooling, introduce tsyringe DI, and add one class-based interaction layer covering every interaction kind. It has one shared pipeline, Discord access goes through injectable services, and one reference handler of each kind is migrated with tests. Legacy handlers keep working unchanged.

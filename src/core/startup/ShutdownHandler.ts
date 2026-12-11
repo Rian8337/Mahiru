@@ -55,7 +55,26 @@ export class ShutdownHandler implements IShutdownHandler {
                         );
                         this.exit(1);
                         break;
+
+                    default: {
+                        const unknownResult: never = result;
+
+                        throw new Error(
+                            `Unknown dispose result: ${JSON.stringify(unknownResult)}`,
+                        );
+                    }
                 }
+            })
+            .catch((e: unknown) => {
+                // Whatever went wrong, the process must still exit, so a failing
+                // logger must not get in the way of that.
+                try {
+                    this.logger.error("Shutdown failed unexpectedly", e);
+                } catch {
+                    // Nothing left to report to.
+                }
+
+                this.exit(1);
             });
     }
 }

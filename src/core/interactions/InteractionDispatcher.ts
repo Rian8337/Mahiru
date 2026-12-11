@@ -59,7 +59,13 @@ export class InteractionDispatcher implements IInteractionDispatcher {
         try {
             await this.handle(interaction);
         } catch (e) {
-            this.gateway.reportError(e);
+            try {
+                this.gateway.reportError(e);
+            } catch {
+                // The dispatcher is called from an event listener that nobody
+                // awaits, and it has no other place to report to, so a failing
+                // report is dropped rather than turned into an unhandled rejection.
+            }
         }
     }
 

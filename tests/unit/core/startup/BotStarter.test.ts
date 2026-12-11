@@ -131,13 +131,25 @@ describe("BotStarter", () => {
 
         const scheduler = container.resolve(dependencyTokens.scheduler);
 
-        expect(() => scheduler.setTimeout(() => undefined, 1)).not.toThrow();
+        vi.useFakeTimers();
 
-        await resourceDisposableStack.disposeAsync();
+        try {
+            const pending = vi.fn();
+            scheduler.setTimeout(pending, 1);
 
-        expect(() => scheduler.setTimeout(() => undefined, 1)).toThrow(
-            "disposed scheduler",
-        );
+            await resourceDisposableStack.disposeAsync();
+
+            // The pending timer is cleared, and a new one is not scheduled.
+            const late = vi.fn();
+            scheduler.setTimeout(late, 1);
+
+            vi.advanceTimersByTime(10);
+
+            expect(pending).not.toHaveBeenCalled();
+            expect(late).not.toHaveBeenCalled();
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it("stops at the first step that fails", async () => {

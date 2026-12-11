@@ -27,7 +27,8 @@ export class ResourceDisposer implements IResourceDisposer {
                 resolve(result);
             };
 
-            (async () => {
+            // Every failure is caught inside, so this never rejects.
+            void (async () => {
                 try {
                     await resourceDisposable[Symbol.asyncDispose]();
                 } catch (error) {

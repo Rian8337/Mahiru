@@ -38,9 +38,10 @@ export async function createHandlerScope(
     const previousContainer = getContainer();
     const container = await createTestContainer(options);
 
-    // The swap exists because the legacy `EmbedCreator`, `MessageCreator` and
-    // `Config` read the config through `getContainer()`, and so would not see
-    // the config of the test container otherwise. It is the last step, so
+    // The swap exists because the state-backed members of the legacy `Config`
+    // (and `MessageCreator`, which reads `Config.isDebug`) resolve the config
+    // through `getContainer()`, and so would not see the config of the test
+    // container otherwise. It is the last step, so
     // nothing that can fail runs while the swap is in effect.
     useContainer(container);
 

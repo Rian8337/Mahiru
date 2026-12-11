@@ -9,15 +9,13 @@ import {
     createFakeMember,
     createFakeResponder,
 } from "@test/fakes";
-import { createHandlerScope } from "@test/setup/createHandlerScope";
+import { createTestContainer } from "@test/setup/createTestContainer";
 import { Locale } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
 describe("PingCommand", () => {
-    // The scope makes the test container the current one, because the legacy
-    // `EmbedCreator` reads the config through it. Tests
-    // resolve the command from `scope.container` after binding the scope with
-    // `await using`, so that a failed resolve still restores the container.
+    // Tests resolve the command from `scope.container` after binding the scope
+    // with `await using`, so that a failed resolve still disposes the container.
     async function createScope() {
         const responder = createFakeResponder();
 
@@ -30,7 +28,7 @@ describe("PingCommand", () => {
             })),
         };
 
-        const scope = await createHandlerScope({
+        const container = await createTestContainer({
             overrides: (child) => {
                 child.registerInstance(
                     dependencyTokens.interactionResponder,
@@ -43,7 +41,12 @@ describe("PingCommand", () => {
             },
         });
 
-        return Object.assign(scope, { responder, pingService });
+        return {
+            container,
+            responder,
+            pingService,
+            [Symbol.asyncDispose]: () => container[Symbol.asyncDispose](),
+        };
     }
 
     // The JSON of the only embed that the command replied with.

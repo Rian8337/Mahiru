@@ -86,15 +86,17 @@ describe("Scheduler", () => {
         expect(fired).toHaveBeenCalledOnce();
     });
 
-    it("throws when scheduling after it has been disposed", () => {
+    it("schedules nothing after it has been disposed, and returns a harmless handle", () => {
         const scheduler = new Scheduler();
         const callback = vi.fn();
 
         scheduler[Symbol.dispose]();
 
-        expect(() => scheduler.setTimeout(callback, 1000)).toThrow(/disposed/);
+        const handle = scheduler.setTimeout(callback, 1000);
 
         vi.advanceTimersByTime(1000);
         expect(callback).not.toHaveBeenCalled();
+        expect(vi.getTimerCount()).toBe(0);
+        expect(() => handle[Symbol.dispose]()).not.toThrow();
     });
 });

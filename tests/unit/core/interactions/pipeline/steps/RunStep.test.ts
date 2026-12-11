@@ -4,7 +4,7 @@ import { RunStep } from "@core/interactions/pipeline/steps/RunStep";
 import { MessageFormatter } from "@discord/MessageFormatter";
 import { createFakeDiscordGateway, createFakeResponder } from "@test/fakes";
 import { buildTestConfig } from "@test/setup/testConfig";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
     createFakeTarget,
     createInteractionPipelineContext,
@@ -129,7 +129,7 @@ describe("RunStep", () => {
     describe("when the failure reply is slow or fails", () => {
         // Legacy started the reply without awaiting it, and emitted the error right
         // after, so the error is reported even while the reply is still pending, and
-        // a rejected reply is not handled here.
+        // a rejected reply is reported on its own.
         it("reports the error without waiting for the failure reply", async () => {
             const { responder, gateway, step } = createStep();
             const target = createFakeTarget();
@@ -147,29 +147,41 @@ describe("RunStep", () => {
             expect(gateway.reportError).toHaveBeenCalledTimes(1);
         });
 
-        it("still reports the error when the failure reply rejects", async () => {
+        it("reports both errors when the failure reply rejects", async () => {
             const { responder, gateway, step } = createStep();
             const target = createFakeTarget();
             const error = new Error("boom");
+            const replyError = new Error("unknown interaction");
             target.run.mockRejectedValue(error);
+            responder.reply.mockRejectedValue(replyError);
 
-            // The test handles this rejection itself, because the step leaves it unhandled, as before.
-            const replyFailure = Promise.reject(
-                new Error("unknown interaction"),
-            );
-            replyFailure.catch(() => undefined);
-            responder.reply.mockReturnValue(replyFailure);
+            const unhandled: unknown[] = [];
+            const onUnhandled = (reason: unknown) => unhandled.push(reason);
+            process.on("unhandledRejection", onUnhandled);
 
-            await expect(
-                step.execute(
-                    createInteractionPipelineContext({
-                        interaction: pipelineInteractionFactories[0][1](),
-                        target,
-                    }),
-                ),
-            ).resolves.toBe(PipelineStepResult.Stop);
+            try {
+                await expect(
+                    step.execute(
+                        createInteractionPipelineContext({
+                            interaction: pipelineInteractionFactories[0][1](),
+                            target,
+                        }),
+                    ),
+                ).resolves.toBe(PipelineStepResult.Stop);
+
+                await vi.waitFor(() =>
+                    expect(gateway.reportError).toHaveBeenCalledTimes(2),
+                );
+
+                // Give Node the chance to flag a rejection nobody handled.
+                await new Promise((resolve) => setImmediate(resolve));
+            } finally {
+                process.off("unhandledRejection", onUnhandled);
+            }
 
             expect(gateway.reportError).toHaveBeenCalledWith(error);
+            expect(gateway.reportError).toHaveBeenCalledWith(replyError);
+            expect(unhandled).toEqual([]);
         });
     });
 

@@ -67,8 +67,10 @@ export interface IInteractionResponder {
      * Sends an update response to an interaction.
      *
      * The response is sent as an edit if the interaction was already deferred or
-     * replied to, without flags. The `components` of the given options are set
-     * to an empty array if they are absent.
+     * replied to, without flags. If nothing was replied yet, it is sent as a new
+     * reply instead, which does not change the message that the component is on;
+     * that reply is ephemeral if the interaction is. The `components` of the
+     * given options are set to an empty array if they are absent.
      *
      * @param interaction The interaction to update.
      * @param response The response to send.

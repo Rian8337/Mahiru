@@ -27,6 +27,8 @@ export class I18nService implements II18nService {
             fallbackLng: "en",
             defaultNS: "common",
             initAsync: false,
+            // Discord messages are not HTML, so escaping would corrupt values,
+            // and legacy strings carry `%s` placeholders and markdown.
             interpolation: { escapeValue: false },
         });
     }

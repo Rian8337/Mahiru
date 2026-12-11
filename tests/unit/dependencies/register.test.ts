@@ -1,22 +1,25 @@
-import { Injectable } from "@dependencies/decorator";
+import { Injectable, injectableClassesKey } from "@dependencies/decorator";
 import { registerDependencies } from "@dependencies/register";
 import { dependencyTokens } from "@dependencies/tokens";
 import { createTestContainer } from "@test/setup/createTestContainer";
 import { container as rootContainer, type InjectionToken } from "tsyringe";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-const classesKey = "classes";
-
 describe("registerDependencies", () => {
     let originalClasses: unknown[];
 
     beforeEach(() => {
-        originalClasses = Reflect.getMetadata(classesKey, globalThis) ?? [];
+        originalClasses =
+            Reflect.getMetadata(injectableClassesKey, globalThis) ?? [];
     });
 
     afterEach(() => {
         // Keeps classes declared by one test from leaking into the next.
-        Reflect.defineMetadata(classesKey, originalClasses, globalThis);
+        Reflect.defineMetadata(
+            injectableClassesKey,
+            originalClasses,
+            globalThis,
+        );
     });
 
     it("registers every dependency token", async () => {
@@ -85,9 +88,13 @@ describe("registerDependencies", () => {
         class BareClass {}
 
         const classes: unknown[] =
-            Reflect.getMetadata(classesKey, globalThis) ?? [];
+            Reflect.getMetadata(injectableClassesKey, globalThis) ?? [];
 
-        Reflect.defineMetadata(classesKey, [...classes, BareClass], globalThis);
+        Reflect.defineMetadata(
+            injectableClassesKey,
+            [...classes, BareClass],
+            globalThis,
+        );
 
         const child = rootContainer.createChildContainer();
 

@@ -102,12 +102,17 @@ function addModule(
     return true;
 }
 
-// Lists a folder's entries, or nothing if the folder does not exist.
+// Lists a folder's entries, or nothing if the folder does not exist. Any other
+// failure, such as a permission error, is not hidden as an empty folder.
 async function readOptionalDirectory(path: string): Promise<string[]> {
     try {
         return await readdir(path);
-    } catch {
-        return [];
+    } catch (e) {
+        if (e instanceof Error && Reflect.get(e, "code") === "ENOENT") {
+            return [];
+        }
+
+        throw e;
     }
 }
 
@@ -553,6 +558,8 @@ export class InteractionLoader implements IInteractionLoader {
     // The loader takes the registry and not the routers, because the registry
     // is what finds the router of a kind, and so the loader only maps folders
     // to kinds. The legacy collections belong to the bot that the routers hold.
+    // Class-based handlers are registered into the container as singletons and
+    // resolved from it, so that their constructor dependencies are injected.
     async load(root: string = join(__dirname, "..", "..", "interactions")) {
         const context: LoadContext = {
             root,

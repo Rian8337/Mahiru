@@ -9,6 +9,8 @@ import { CommandCategory } from "@enums/core/CommandCategory";
 import { SlashCommand } from "@structures/core/SlashCommand";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 
+// Pinned to v1beta on purpose: @google/genai 3 defaults to v1, and this keeps
+// the endpoint the bot used before that upgrade.
 const ai = new GoogleGenAI({ apiVersion: "v1beta" });
 
 export const run: SlashCommand["run"] = async (_, interaction) => {

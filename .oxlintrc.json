@@ -32,6 +32,37 @@
   },
   "overrides": [
     {
+      // Migrated code gets its dependencies through the constructor, and does
+      // not reach for the container, and does not leave promises dangling.
+      "files": [
+        "src/core/interactions/**",
+        "src/core/startup/**",
+        "src/services/**",
+        "src/discord/**",
+        "src/repositories/**",
+        "src/interactions/commands/General/ping/ping.ts",
+        "src/interactions/commands/Tools/booster/**",
+        "src/interactions/autocomplete/Tools/booster/**",
+        "src/interactions/buttons/Support Ticket/createSupportTicket.ts",
+        "src/interactions/modals/Support Ticket/ticket-create.ts",
+        "src/interactions/contextmenus/message/viewBeatmapLeaderboard.ts"
+      ],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@dependencies/container",
+                "message": "Take the dependency through the constructor, or inject the dependencyContainer token, instead of reaching for the container."
+              }
+            ]
+          }
+        ],
+        "typescript/no-floating-promises": "error"
+      }
+    },
+    {
       "files": ["tests/**"],
       "rules": {
         "typescript/unbound-method": "off",

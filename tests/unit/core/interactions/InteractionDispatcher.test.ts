@@ -527,6 +527,27 @@ describe("InteractionDispatcher", () => {
 
             expect(harness.gateway.reportError).toHaveBeenCalledWith(error);
         });
+
+        it("does not reject when reporting the error throws as well", async () => {
+            await using harness = await createHarness();
+            harness.lookup.resolveAutocomplete.mockReturnValue(async () => {
+                throw new Error("handler failed");
+            });
+            harness.gateway.reportError.mockImplementation(() => {
+                throw new Error("report failed");
+            });
+
+            await expect(
+                harness.createDispatcher().dispatch(
+                    createFakeAutocomplete({
+                        commandName: "ping",
+                        focused: { name: "query", value: "a" },
+                    }),
+                ),
+            ).resolves.toBeUndefined();
+
+            expect(harness.gateway.reportError).toHaveBeenCalledTimes(1);
+        });
     });
 
     describe("errors", () => {

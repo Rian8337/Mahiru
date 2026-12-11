@@ -20,6 +20,13 @@ describe("ShutdownHandler", () => {
             Promise.resolve(result),
         );
 
+        return createHandlerFor(disposer, shutdownTimeoutMs);
+    }
+
+    async function createHandlerFor(
+        disposer: ReturnType<typeof createFakeResourceDisposer>,
+        shutdownTimeoutMs = 10_000,
+    ) {
         const exit = vi.fn<(code: number) => void>();
         const logger = createFakeLogger();
 
@@ -140,6 +147,54 @@ describe("ShutdownHandler", () => {
             "Failed to dispose resources",
             error,
         );
+
+        expect(fixture.exit).toHaveBeenCalledExactlyOnceWith(1);
+    });
+
+    it("logs the error and exits 1 when the disposer itself rejects", async () => {
+        const error = new Error("disposer broke");
+        const disposer = createFakeResourceDisposer();
+        disposer.disposeWithin.mockRejectedValue(error);
+
+        await using fixture = await createHandlerFor(disposer);
+
+        fixture.handler.handleSignal("SIGINT");
+
+        await vi.waitFor(() => expect(fixture.exit).toHaveBeenCalled());
+
+        expect(fixture.logger.error).toHaveBeenCalledWith(
+            "Shutdown failed unexpectedly",
+            error,
+        );
+
+        expect(fixture.exit).toHaveBeenCalledExactlyOnceWith(1);
+    });
+
+    it("exits 1 when the result is not one it knows", async () => {
+        await using fixture = await createHandler(
+            // @ts-expect-error The test feeds an outcome the type does not allow.
+            { outcome: "somethingElse" },
+        );
+
+        fixture.handler.handleSignal("SIGINT");
+
+        await vi.waitFor(() => expect(fixture.exit).toHaveBeenCalled());
+
+        expect(fixture.exit).toHaveBeenCalledExactlyOnceWith(1);
+    });
+
+    it("still exits 1 when logging the failure throws", async () => {
+        const disposer = createFakeResourceDisposer();
+        disposer.disposeWithin.mockRejectedValue(new Error("disposer broke"));
+
+        await using fixture = await createHandlerFor(disposer);
+        fixture.logger.error.mockImplementation(() => {
+            throw new Error("logger broke");
+        });
+
+        fixture.handler.handleSignal("SIGINT");
+
+        await vi.waitFor(() => expect(fixture.exit).toHaveBeenCalled());
 
         expect(fixture.exit).toHaveBeenCalledExactlyOnceWith(1);
     });

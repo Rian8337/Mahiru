@@ -1,9 +1,14 @@
-import { createFakeResponder } from "@test/fakes";
-import { createFakeChatInput } from "@test/fakes";
+import {
+    createFakeButton,
+    createFakeChatInput,
+    createFakeResponder,
+} from "@test/fakes";
+import { ModalBuilder } from "discord.js";
 import { describe, expect, it, vi } from "vitest";
 
 describe("createFakeResponder", () => {
     const interaction = createFakeChatInput({ commandName: "ping" });
+    const button = createFakeButton({ customId: "button" });
 
     it("makes every method a mock", () => {
         const responder = createFakeResponder();
@@ -23,9 +28,7 @@ describe("createFakeResponder", () => {
         const responder = createFakeResponder();
 
         await expect(responder.reply(interaction, {})).resolves.toEqual({});
-        await expect(
-            responder.update(interaction as never, {}),
-        ).resolves.toEqual({});
+        await expect(responder.update(button, {})).resolves.toEqual({});
     });
 
     it("resolves the other methods to nothing", async () => {
@@ -35,12 +38,10 @@ describe("createFakeResponder", () => {
             responder.deferReply(interaction),
         ).resolves.toBeUndefined();
 
-        await expect(
-            responder.deferUpdate(interaction as never),
-        ).resolves.toBeUndefined();
+        await expect(responder.deferUpdate(button)).resolves.toBeUndefined();
 
         await expect(
-            responder.showModal(interaction, {} as never),
+            responder.showModal(interaction, new ModalBuilder()),
         ).resolves.toBeUndefined();
     });
 

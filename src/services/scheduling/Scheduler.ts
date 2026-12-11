@@ -12,7 +12,9 @@ export class Scheduler implements IScheduler {
 
     setTimeout(callback: () => void, ms: number): Disposable {
         if (this.isDisposed) {
-            throw new Error("Cannot schedule on a disposed scheduler");
+            // A timer is pointless once shutting down, and callers such as
+            // cooldowns can still ask for one while the resources are disposed.
+            return { [Symbol.dispose]: () => undefined };
         }
 
         const timer = setTimeout(() => {

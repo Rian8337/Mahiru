@@ -43,12 +43,16 @@ export class RunStep implements IPipelineStep {
         } catch (e) {
             // The failure reply is started and not awaited, and the error is
             // reported right after, as the legacy dispatchers did. A failure of
-            // the reply therefore stays unhandled, and never blocks the report.
-            void this.responder.reply(context.interaction, {
-                content: this.formatter.formatReject(
-                    context.translate("commandExecutionFailed"),
-                ),
-            });
+            // the reply is reported on its own, and never blocks the report.
+            this.responder
+                .reply(context.interaction, {
+                    content: this.formatter.formatReject(
+                        context.translate("commandExecutionFailed"),
+                    ),
+                })
+                .catch((replyError: unknown) => {
+                    this.gateway.reportError(replyError);
+                });
 
             this.gateway.reportError(e);
 

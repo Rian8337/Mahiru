@@ -285,21 +285,21 @@ the same function (§5.9), so the wiring in tests and production cannot drift ap
 
 ### 5.3 Handler model
 
-Each kind has an interface and a class decorator. The decorator records the handler kind and
+Each kind has an interface (`IChatInputInteractionHandler`, `ISubcommandGroupInteractionHandler`, `ISubcommandInteractionHandler`, `IUserContextMenuInteractionHandler`, `IMessageContextMenuInteractionHandler`, `IButtonInteractionHandler`, `IModalSubmitInteractionHandler`, `IAutocompleteInteractionHandler`) and a class decorator of the same name without the `I` prefix. Every `run` takes one `InteractionHandlerContext`, which carries the narrowed `interaction` and the resolved `language`. The decorator records the handler kind and
 registers the class under the kind's multi-token.
 
 | Kind | Interface method | Definition source | Bot-specific `meta` |
 |---|---|---|---|
-| Slash command | `run(i: ChatInputCommandInteraction)`, optional `beforeSubcommand(i): Promise<boolean>` | `SlashCommandBuilder` | category, examples, permissions, cooldown, replyEphemeral, instantDeferInDebug |
+| Chat input command | `run(context)`, optional `beforeSubcommand(i): Promise<boolean>` | `SlashCommandBuilder` | category, examples, permissions, cooldown, replyEphemeral, instantDeferInDebug |
 | Subcommand group | optional `beforeSubcommand(i): Promise<boolean>` | `SlashCommandSubcommandGroupBuilder` | permissions, cooldown, replyEphemeral, instantDeferInDebug |
-| Subcommand | `run(i: ChatInputCommandInteraction)` | `SlashCommandSubcommandBuilder` | permissions, cooldown, replyEphemeral, instantDeferInDebug |
-| User / message context menu | `run(i: UserContextMenuCommandInteraction / MessageContextMenuCommandInteraction)` | `ContextMenuCommandBuilder` | cooldown, replyEphemeral, instantDeferInDebug |
-| Button | `run(i: ButtonInteraction)` | none (name from path) | cooldown, replyEphemeral, instantDeferInDebug |
-| Modal | `run(i: ModalSubmitInteraction)` | none (name from path) | replyEphemeral, instantDeferInDebug |
-| Autocomplete | `run(i: AutocompleteInteraction)` | none (name from path, mirrors command tree) | none |
+| Subcommand | `run(context)` | `SlashCommandSubcommandBuilder` | permissions, cooldown, replyEphemeral, instantDeferInDebug |
+| User / message context menu | `run(context)` | `ContextMenuCommandBuilder` | cooldown, replyEphemeral, instantDeferInDebug |
+| Button | `run(context)` | none (name from path) | cooldown, replyEphemeral, instantDeferInDebug |
+| Modal submit | `run(context)` | none (name from path) | replyEphemeral, instantDeferInDebug |
+| Autocomplete | `run(context)` | none (name from path, mirrors command tree) | none |
 
 - Handlers declare `readonly data = new SlashCommandBuilder()...` (or the kind's builder) and
-  `readonly meta = {...} satisfies SlashCommandMeta` as class properties. Builders cover
+  `readonly meta = {...} satisfies ChatInputMeta` as class properties. Builders cover
   `contexts`, `integrationTypes`, and options. `defaultMemberPermissions` is **not** set in the
   builder: `/deploy` keeps deriving it from `meta.permissions` exactly as today. That avoids two
   sources of truth for permissions.
@@ -357,7 +357,7 @@ registers the class under the kind's multi-token.
 
 - `InteractionDispatcher` is the single entry point for `interactionCreate`. It resolves the target
   through `IInteractionRegistry`, then runs an ordered list of small injectable **steps**. Each
-  step reads a shared `InteractionContext` (interaction, resolved handler chain, merged `meta`,
+  step reads a shared `InteractionPipelineContext` (interaction, resolved handler chain, merged `meta`,
   locale, owner-execution flag) and may stop the chain with a reply.
 - Steps, in order. Each kind uses the subset that applies today:
   1. debug-mode gate
@@ -416,7 +416,7 @@ registers the class under the kind's multi-token.
 - `II18nService` wraps i18next:
   - `t(language, "ns:key", vars)`
   - fallback to `en`, matching today
-  - `forHandler(ns, language)` returns a bound translator
+  - `createTranslator(ns, language)` returns a bound translator
 - Typed keys come from i18next's TypeScript resource augmentation, so a missing key is a type error.
 - Reference handlers move their strings from `Localization` classes to JSON (all four languages)
   and delete their old localization class. Every other handler keeps its `Localization` class.
@@ -470,7 +470,7 @@ pattern already used for Mongo in another of the user's projects, which reads th
   tests/
     setup/        setup.ts (reflect-metadata), createTestContainer
     mocks/        fake services: responder, prompt, gateway, config, i18n, locale, logger
-    fakes/        typed discord.js fakes: fakeChatInput, fakeButton, …
+    fakes/        typed discord.js fakes: createFakeChatInput, createFakeButton, …
     unit/         mirrors src/ paths, e.g. unit/utils/helpers/StringHelper.test.ts
     integration/  e.g. the real interaction-tree loading and validation test
   ```
@@ -506,16 +506,16 @@ pattern already used for Mongo in another of the user's projects, which reads th
 - SQL repository integration tests, which use a throwaway MariaDB process, are added when the first
   SQL repository is migrated, not in phase 1.
 - Typed discord.js fakes, e.g.:
-  - `fakeChatInput({ commandName, subcommand?, group?, options, user?, member?, guildId?, channelId?, locale? })`
-  - `fakeButton({ customId, ... })`
-  - `fakeModal({ customId, fields })`
-  - `fakeUserContextMenu`, `fakeMessageContextMenu`, `fakeAutocomplete({ focused, options })`
+  - `createFakeChatInput({ commandName, subcommand?, group?, options, user?, member?, guildId?, channelId?, locale? })`
+  - `createFakeButton({ customId, ... })`
+  - `createFakeModal({ customId, fields })`
+  - `createFakeUserContextMenu`, `createFakeMessageContextMenu`, `createFakeAutocomplete({ focused, options })`
 
   Each implements only what handlers read: `options.get*`, `user`, `member`, `guildId`,
   `channelId`, `customId`, `fields.getTextInputValue`, `inGuild()`, `isX()` guards, `ephemeral`.
   The rest is absent, so unexpected access fails loudly rather than returning `undefined`. Fakes are
   typed as the real discord.js interface via a single, contained cast.
-- Fake users and members are plain objects, built with `fakeUser`, `fakeMember`.
+- Fake users and members are plain objects, built with `createFakeUser`, `createFakeMember`.
 - Required test layers:
   - unit tests per pipeline step
   - unit tests per reference handler, resolved from the test container
@@ -632,4 +632,4 @@ Callers use `using` / `await using`, or put the resource in a `DisposableStack` 
   or whether consumers that need migrated handlers are all moved to the registry. The constraint is
   that every consumer sees every handler.
 - How the build copies `src/locales/**` to `dist`.
-- How `InteractionContext` passes merged `meta` between steps.
+- How `InteractionPipelineContext` passes merged `meta` between steps.

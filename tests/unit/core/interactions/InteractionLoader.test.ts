@@ -574,4 +574,14 @@ describe("InteractionLoader", () => {
         await expect(load(fixture)).resolves.toBeUndefined();
         expect(fixture.interactions.chatInput.size).toBe(0);
     });
+
+    it("rejects when an optional folder cannot be read for a reason other than being missing", async () => {
+        // A file where the folder of subcommand groups should be.
+        const fixture = await createFixture(
+            { "commands/General/pool/pool.js": { PoolCommand } },
+            ["commands/General/pool/subcommandGroups"],
+        );
+
+        await expect(load(fixture)).rejects.toMatchObject({ code: "ENOTDIR" });
+    });
 });
