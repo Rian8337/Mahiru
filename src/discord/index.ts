@@ -7,3 +7,5 @@ export { InteractionResponder } from "./InteractionResponder";
 export { LegacyPromptService } from "./LegacyPromptService";
 export type { IMessageFormatter } from "./IMessageFormatter";
 export { MessageFormatter } from "./MessageFormatter";
+export type { IBeatmapLeaderboardPresenter } from "./IBeatmapLeaderboardPresenter";
+export { LegacyBeatmapLeaderboardPresenter } from "./LegacyBeatmapLeaderboardPresenter";

@@ -5,6 +5,7 @@ import type { IDiscordGateway } from "@discord/IDiscordGateway";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type { IPromptService } from "@discord/IPromptService";
+import type { IBeatmapLeaderboardPresenter } from "@discord/IBeatmapLeaderboardPresenter";
 import type { IBotStarter } from "@core/startup/IBotStarter";
 import type { IEventLoader } from "@core/startup/IEventLoader";
 import type { ILegacyStartup } from "@core/startup/ILegacyStartup";
@@ -17,6 +18,7 @@ import type { IInteractionRouter } from "@core/interactions/routers/IInteraction
 import type { IInteractionRegistry } from "@core/interactions/IInteractionRegistry";
 import type { IBoosterRoleRepository } from "@repositories/IBoosterRoleRepository";
 import type { IDatabaseHealthRepository } from "@repositories/IDatabaseHealthRepository";
+import type { IBeatmapLookupService } from "@services/beatmaps/IBeatmapLookupService";
 import type { IBoosterRoleService } from "@services/booster/IBoosterRoleService";
 import type { ICooldownStore } from "@services/cooldowns/ICooldownStore";
 import type { IDroidServerHealthClient } from "@services/droid/IDroidServerHealthClient";
@@ -81,6 +83,12 @@ export const dependencyTokens = {
     supportTicketService: Symbol.for(
         "SupportTicketService",
     ) as InjectionToken<ISupportTicketService>,
+    beatmapLookupService: Symbol.for(
+        "BeatmapLookupService",
+    ) as InjectionToken<IBeatmapLookupService>,
+    beatmapLeaderboardPresenter: Symbol.for(
+        "BeatmapLeaderboardPresenter",
+    ) as InjectionToken<IBeatmapLeaderboardPresenter>,
     // Every router registers under this one token, and the registry resolves them all.
     interactionRouter: Symbol.for(
         "InteractionRouter",
