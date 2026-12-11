@@ -2,6 +2,9 @@ import type { Bot } from "@core/Bot";
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import type { IMessageFormatter } from "@discord/IMessageFormatter";
+import type { II18nService } from "@services/i18n/II18nService";
+import { PermissionHelper } from "@utils/helpers/PermissionHelper";
 import type { InteractionHandlerContext } from "../InteractionHandlerContext";
 import type { CachedSlashCommand } from "@structures/core/CachedSlashCommand";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
@@ -221,6 +224,10 @@ export class ChatInputRouter
         private readonly client: Bot,
         @inject(dependencyTokens.interactionResponder)
         private readonly responder: IInteractionResponder,
+        @inject(dependencyTokens.i18n)
+        private readonly i18n: II18nService,
+        @inject(dependencyTokens.messageFormatter)
+        private readonly formatter: IMessageFormatter,
     ) {}
 
     canRoute(interaction: BaseInteraction): boolean {
@@ -626,9 +633,19 @@ export class ChatInputRouter
         interaction.ephemeral = true;
 
         await this.responder.reply(interaction, {
-            content: CommandHelper.buildPermissionRejection(
-                language,
-                permissions,
+            content: this.formatter.formatReject(
+                // The same wording as `PermissionStep`.
+                `${this.i18n.translate(
+                    language,
+                    "interactionPipeline:noPermissionToExecuteCommand",
+                )} ${this.i18n.translate(
+                    language,
+                    "interactionPipeline:requiredPermissions",
+                    {
+                        permissions:
+                            PermissionHelper.getPermissionString(permissions),
+                    },
+                )}`,
             ),
         });
 
