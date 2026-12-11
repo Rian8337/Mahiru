@@ -1,5 +1,5 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { DatabaseEmojiStatistics } from "structures/database/aliceDb/DatabaseEmojiStatistics";
+import { DatabaseEmojiStatistics } from "@structures/database/aliceDb/DatabaseEmojiStatistics";
 import { Manager } from "@utils/base/Manager";
 import { ObjectId } from "mongodb";
 

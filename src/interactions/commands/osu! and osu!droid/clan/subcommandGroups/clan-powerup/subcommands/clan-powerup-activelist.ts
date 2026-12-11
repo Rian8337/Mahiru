@@ -1,6 +1,6 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { Clan } from "@database/utils/elainaDb/Clan";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { ClanLocalization } from "@localization/interactions/commands/osu! and osu!droid/clan/ClanLocalization";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { MessageCreator } from "@utils/creators/MessageCreator";

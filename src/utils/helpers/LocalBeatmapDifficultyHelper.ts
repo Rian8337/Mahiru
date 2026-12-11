@@ -43,7 +43,7 @@ export abstract class LocalBeatmapDifficultyHelper {
         beatmap: Beatmap,
         mode: Modes.Droid,
         method: PPCalculationMethod.live,
-        calculationParams?: DifficultyCalculationParameters
+        calculationParams?: DifficultyCalculationParameters,
     ): ExtendedDroidDifficultyAttributes;
 
     /**
@@ -59,7 +59,7 @@ export abstract class LocalBeatmapDifficultyHelper {
         beatmap: Beatmap,
         mode: Modes.Osu,
         method: PPCalculationMethod.live,
-        calculationParams?: DifficultyCalculationParameters
+        calculationParams?: DifficultyCalculationParameters,
     ): OsuDifficultyAttributes;
 
     /**
@@ -75,7 +75,7 @@ export abstract class LocalBeatmapDifficultyHelper {
         beatmap: Beatmap,
         mode: Modes.Droid,
         method: PPCalculationMethod.rebalance,
-        calculationParams?: DifficultyCalculationParameters
+        calculationParams?: DifficultyCalculationParameters,
     ): RebalanceExtendedDroidDifficultyAttributes;
 
     /**
@@ -91,14 +91,14 @@ export abstract class LocalBeatmapDifficultyHelper {
         beatmap: Beatmap,
         mode: Modes.Osu,
         method: PPCalculationMethod.rebalance,
-        calculationParams?: DifficultyCalculationParameters
+        calculationParams?: DifficultyCalculationParameters,
     ): RebalanceOsuDifficultyAttributes;
 
     static calculateDifficulty(
         beatmap: Beatmap,
         mode: Modes,
         method: PPCalculationMethod,
-        calculationParams?: DifficultyCalculationParameters
+        calculationParams?: DifficultyCalculationParameters,
     ):
         | ExtendedDroidDifficultyAttributes
         | OsuDifficultyAttributes
@@ -109,13 +109,13 @@ export abstract class LocalBeatmapDifficultyHelper {
                 case PPCalculationMethod.live:
                     return new DroidDifficultyCalculator().calculate(
                         beatmap,
-                        calculationParams?.mods
+                        calculationParams?.mods,
                     );
 
                 case PPCalculationMethod.rebalance:
                     return new RebalanceDroidDifficultyCalculator().calculate(
                         beatmap,
-                        calculationParams?.mods
+                        calculationParams?.mods,
                     );
             }
         } else {
@@ -123,13 +123,13 @@ export abstract class LocalBeatmapDifficultyHelper {
                 case PPCalculationMethod.rebalance:
                     return new RebalanceOsuDifficultyCalculator().calculate(
                         beatmap,
-                        calculationParams?.mods
+                        calculationParams?.mods,
                     );
 
                 default:
                     return new OsuDifficultyCalculator().calculate(
                         beatmap,
-                        calculationParams?.mods
+                        calculationParams?.mods,
                     );
             }
         }
@@ -144,7 +144,7 @@ export abstract class LocalBeatmapDifficultyHelper {
      */
     static calculatePerformance(
         attributes: DroidDifficultyAttributes,
-        calculationParams: PerformanceCalculationParameters
+        calculationParams: PerformanceCalculationParameters,
     ): IDroidPerformanceAttributes;
 
     /**
@@ -156,7 +156,7 @@ export abstract class LocalBeatmapDifficultyHelper {
      */
     static calculatePerformance(
         attributes: RebalanceDroidDifficultyAttributes,
-        calculationParams: PerformanceCalculationParameters
+        calculationParams: PerformanceCalculationParameters,
     ): IRebalanceDroidPerformanceAttributes;
 
     /**
@@ -168,7 +168,7 @@ export abstract class LocalBeatmapDifficultyHelper {
      */
     static calculatePerformance(
         attributes: OsuDifficultyAttributes,
-        calculationParams: PerformanceCalculationParameters
+        calculationParams: PerformanceCalculationParameters,
     ): IOsuPerformanceAttributes;
 
     /**
@@ -180,7 +180,7 @@ export abstract class LocalBeatmapDifficultyHelper {
      */
     static calculatePerformance(
         attributes: RebalanceOsuDifficultyAttributes,
-        calculationParams: PerformanceCalculationParameters
+        calculationParams: PerformanceCalculationParameters,
     ): IRebalanceOsuPerformanceAttributes;
 
     static calculatePerformance(
@@ -189,7 +189,7 @@ export abstract class LocalBeatmapDifficultyHelper {
             | RebalanceDroidDifficultyAttributes
             | OsuDifficultyAttributes
             | RebalanceOsuDifficultyAttributes,
-        calculationParams: PerformanceCalculationParameters
+        calculationParams: PerformanceCalculationParameters,
     ):
         | IDroidPerformanceAttributes
         | IOsuPerformanceAttributes
@@ -205,19 +205,19 @@ export abstract class LocalBeatmapDifficultyHelper {
 
         if (attributes instanceof DroidDifficultyAttributes) {
             return new DroidPerformanceCalculator(attributes).calculate(
-                calculationOptions
+                calculationOptions,
             );
         } else if (attributes instanceof OsuDifficultyAttributes) {
             return new OsuPerformanceCalculator(attributes).calculate(
-                calculationOptions
+                calculationOptions,
             );
         } else if (attributes instanceof RebalanceDroidDifficultyAttributes) {
             return new RebalanceDroidPerformanceCalculator(
-                attributes
+                attributes,
             ).calculate(calculationOptions);
         } else {
             return new RebalanceOsuPerformanceCalculator(attributes).calculate(
-                calculationOptions
+                calculationOptions,
             );
         }
     }

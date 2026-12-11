@@ -1,5 +1,5 @@
 import { ProfileBadge } from "@database/utils/aliceDb/ProfileBadge";
-import { DatabaseProfileBadge } from "structures/database/aliceDb/DatabaseProfileBadge";
+import { DatabaseProfileBadge } from "@structures/database/aliceDb/DatabaseProfileBadge";
 import { DatabaseCollectionManager } from "../DatabaseCollectionManager";
 import { Collection as DiscordCollection } from "discord.js";
 import { ArrayHelper } from "@utils/helpers/ArrayHelper";

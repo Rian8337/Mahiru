@@ -1,7 +1,7 @@
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { CacheManager } from "@utils/managers/CacheManager";
 import { AuditLogEvent, GuildBan } from "discord.js";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 
 export const run: EventUtil["run"] = async (_, guildBan: GuildBan) => {
     const auditLogEntries = await guildBan.guild.fetchAuditLogs({
@@ -22,7 +22,7 @@ export const run: EventUtil["run"] = async (_, guildBan: GuildBan) => {
     }
 
     const guildConfig = CacheManager.guildPunishmentConfigs.get(
-        guildBan.guild.id
+        guildBan.guild.id,
     );
 
     if (!guildConfig) {
@@ -48,7 +48,7 @@ export const run: EventUtil["run"] = async (_, guildBan: GuildBan) => {
             {
                 name: "=========================",
                 value: `Reason: ${banLog.reason ?? "Not specified."}`,
-            }
+            },
         );
 
     if (banLog.executor) {

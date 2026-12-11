@@ -62,7 +62,7 @@ export class MissAnalyzer {
         this.data = data;
         this.mods = mods;
         this.overallSpeedMultiplier = ModUtil.calculateRateWithMods(
-            mods.values()
+            mods.values(),
         );
     }
 
@@ -84,7 +84,7 @@ export class MissAnalyzer {
             objectIndex: number,
             verdict?: string,
             cursorPosition?: Vector2,
-            closestHit?: number
+            closestHit?: number,
         ): MissInformation => {
             const object = this.objects[objectIndex];
             const previousObjects: PlaceableHitObject[] = [];
@@ -139,7 +139,7 @@ export class MissAnalyzer {
                 cursorGroups,
                 verdict,
                 cursorPosition,
-                closestHit
+                closestHit,
             );
         };
 
@@ -166,7 +166,7 @@ export class MissAnalyzer {
             if (object instanceof Spinner) {
                 // Spinner misses are simple. They just didn't spin enough.
                 missInformations.push(
-                    createMissInformation(i, "Didn't spin enough")
+                    createMissInformation(i, "Didn't spin enough"),
                 );
 
                 continue;
@@ -184,7 +184,7 @@ export class MissAnalyzer {
                         j,
                         i > 0 &&
                             this.data.hitObjectData[i - 1].result ===
-                                HitResult.Miss
+                                HitResult.Miss,
                     );
 
                 if (cursorOccurrenceInfo === null) {
@@ -209,8 +209,8 @@ export class MissAnalyzer {
                         i,
                         verdict,
                         closestCursorPosition,
-                        closestHit
-                    )
+                        closestHit,
+                    ),
                 );
             } else {
                 missInformations.push(createMissInformation(i));
@@ -232,7 +232,7 @@ export class MissAnalyzer {
     private getCursorOccurrenceClosestToObject(
         object: Circle | SliderHead,
         cursorIndex: number,
-        includeNotelockVerdict: boolean
+        includeNotelockVerdict: boolean,
     ): { position: Vector2; closestHit: number; verdict: string } | null {
         if (!object.hitWindow) {
             return null;
@@ -286,7 +286,7 @@ export class MissAnalyzer {
 
                 if (occurrence.id === MovementType.Down) {
                     const distanceToObject = object.stackedPosition.getDistance(
-                        occurrence.position
+                        occurrence.position,
                     );
 
                     if (acceptDistance(distanceToObject)) {
@@ -330,19 +330,19 @@ export class MissAnalyzer {
                                           Interpolation.lerp(
                                               occurrence.position.x,
                                               nextOccurrence.position.x,
-                                              t
+                                              t,
                                           ),
                                           Interpolation.lerp(
                                               occurrence.position.y,
                                               nextOccurrence.position.y,
-                                              t
-                                          )
+                                              t,
+                                          ),
                                       )
                                     : occurrence.position;
 
                             const distanceToObject: number =
                                 object.stackedPosition.getDistance(
-                                    cursorPosition
+                                    cursorPosition,
                                 );
 
                             if (acceptDistance(distanceToObject)) {

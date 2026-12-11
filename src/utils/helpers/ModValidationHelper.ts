@@ -1,5 +1,5 @@
 import { ModUtil } from "@rian8337/osu-base";
-import { consola } from "consola";
+import consola from "consola";
 
 /**
  * A helper for checking stored or API mods before they are deserialized.

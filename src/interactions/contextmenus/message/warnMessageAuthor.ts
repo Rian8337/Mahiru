@@ -1,6 +1,6 @@
 import { Constants } from "@core/Constants";
-import { MessageContextMenuCommand } from "structures/core/MessageContextMenuCommand";
-import { OperationResult } from "structures/core/OperationResult";
+import { MessageContextMenuCommand } from "@structures/core/MessageContextMenuCommand";
+import { OperationResult } from "@structures/core/OperationResult";
 import { WarnMessageAuthorLocalization } from "@localization/interactions/contextmenus/message/warnMessageAuthor/WarnMessageAuthorLocalization";
 import { MessageButtonCreator } from "@utils/creators/MessageButtonCreator";
 import { MessageCreator } from "@utils/creators/MessageCreator";

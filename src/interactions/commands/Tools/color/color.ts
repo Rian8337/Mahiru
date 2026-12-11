@@ -1,7 +1,7 @@
 import { Canvas, createCanvas, CanvasRenderingContext2D } from "canvas";
 import { ApplicationCommandOptionType, AttachmentBuilder } from "discord.js";
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { StringHelper } from "@utils/helpers/StringHelper";
 import { ColorLocalization } from "@localization/interactions/commands/Tools/color/ColorLocalization";

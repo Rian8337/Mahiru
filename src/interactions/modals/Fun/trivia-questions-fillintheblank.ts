@@ -1,4 +1,4 @@
-import { ModalCommand } from "structures/core/ModalCommand";
+import { ModalCommand } from "@structures/core/ModalCommand";
 import { TriviaQuestionCachedAnswer } from "@structures/trivia/TriviaQuestionCachedAnswer";
 import { TriviaQuestionsFillInTheBlankLocalization } from "@localization/interactions/modals/Fun/trivia-questions-fillintheblank/TriviaQuestionsFillInTheBlankLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";

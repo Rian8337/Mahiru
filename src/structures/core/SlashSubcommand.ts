@@ -4,7 +4,7 @@ import {
     StringSelectMenuInteraction,
 } from "discord.js";
 import { Bot } from "@core/Bot";
-import { Permission } from "structures/core/Permission";
+import { Permission } from "@core/interactions/Permission";
 
 /**
  * Represents a slash command's subcommand.

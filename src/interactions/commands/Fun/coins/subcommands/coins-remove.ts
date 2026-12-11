@@ -1,10 +1,10 @@
 import { User } from "discord.js";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { NumberHelper } from "@utils/helpers/NumberHelper";
 import { PlayerInfo } from "@database/utils/aliceDb/PlayerInfo";
-import { OperationResult } from "structures/core/OperationResult";
+import { OperationResult } from "@structures/core/OperationResult";
 import { CoinsLocalization } from "@localization/interactions/commands/Fun/coins/CoinsLocalization";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { LocaleHelper } from "@utils/helpers/LocaleHelper";

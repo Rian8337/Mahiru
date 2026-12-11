@@ -20,7 +20,7 @@ import {
     hyperlink,
     InteractionReplyOptions,
 } from "discord.js";
-import { MessageContextMenuCommand } from "structures/core/MessageContextMenuCommand";
+import { MessageContextMenuCommand } from "@structures/core/MessageContextMenuCommand";
 
 export const run: MessageContextMenuCommand["run"] = async (_, interaction) => {
     const localization = new CompareScoreLocalization(

@@ -1,8 +1,8 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { ClanCollectionManager } from "@database/managers/elainaDb/ClanCollectionManager";
 import { Clan } from "@database/utils/elainaDb/Clan";
-import { ClanMember } from "structures/clan/ClanMember";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { ClanMember } from "@structures/clan/ClanMember";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { OnButtonPageChange } from "@structures/utils/OnButtonPageChange";
 import { ClanLocalization } from "@localization/interactions/commands/osu! and osu!droid/clan/ClanLocalization";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";

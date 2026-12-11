@@ -1,5 +1,5 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { OnButtonPageChange } from "@structures/utils/OnButtonPageChange";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { MessageButtonCreator } from "@utils/creators/MessageButtonCreator";
@@ -9,7 +9,6 @@ import { LeaderboardLocalization } from "@localization/interactions/commands/osu
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 import { Modes } from "@rian8337/osu-base";
-import { inlineCode } from "discord.js";
 import { PPVariantManager } from "@utils/managers/PPVariantManager";
 import { DefaultPPVariants } from "@utils/pp/DefaultPPVariants";
 import { checkVariant, variantRejectionKey } from "@utils/pp/variantChoice";

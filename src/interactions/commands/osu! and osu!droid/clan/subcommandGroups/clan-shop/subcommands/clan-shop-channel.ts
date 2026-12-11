@@ -2,8 +2,8 @@ import { Constants } from "@core/Constants";
 import { DatabaseManager } from "@database/DatabaseManager";
 import { PlayerInfo } from "@database/utils/aliceDb/PlayerInfo";
 import { Clan } from "@database/utils/elainaDb/Clan";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
-import { OperationResult } from "structures/core/OperationResult";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
+import { OperationResult } from "@structures/core/OperationResult";
 import { MessageButtonCreator } from "@utils/creators/MessageButtonCreator";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import {

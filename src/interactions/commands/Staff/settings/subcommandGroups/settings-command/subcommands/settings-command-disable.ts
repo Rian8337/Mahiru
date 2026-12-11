@@ -1,8 +1,8 @@
 import { Constants } from "@core/Constants";
-import { SlashCommand } from "structures/core/SlashCommand";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
-import { OperationResult } from "structures/core/OperationResult";
-import { CommandUtilScope } from "structures/utils/CommandUtilScope";
+import { SlashCommand } from "@structures/core/SlashCommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
+import { OperationResult } from "@structures/core/OperationResult";
+import { CommandUtilScope } from "@structures/utils/CommandUtilScope";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";

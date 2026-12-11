@@ -1,6 +1,6 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { IllegalMap } from "@database/utils/aliceDb/IllegalMap";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { Collection } from "discord.js";
 
 export const run: EventUtil["run"] = async () => {

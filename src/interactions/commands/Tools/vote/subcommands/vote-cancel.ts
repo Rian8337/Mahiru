@@ -1,6 +1,6 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { Voting } from "@database/utils/aliceDb/Voting";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { VoteLocalization } from "@localization/interactions/commands/Tools/vote/VoteLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";

@@ -1,5 +1,5 @@
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { MathEquationCreator } from "@utils/creators/MathEquationCreator";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { ApplicationCommandOptionType } from "discord.js";

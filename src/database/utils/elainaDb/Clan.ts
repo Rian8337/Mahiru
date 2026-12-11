@@ -11,19 +11,19 @@ import {
     User,
 } from "discord.js";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { ClanMember } from "structures/clan/ClanMember";
-import { Powerup } from "structures/clan/Powerup";
-import { DatabaseClan } from "structures/database/elainaDb/DatabaseClan";
+import { ClanMember } from "@structures/clan/ClanMember";
+import { Powerup } from "@structures/clan/Powerup";
+import { DatabaseClan } from "@structures/database/elainaDb/DatabaseClan";
 import { Manager } from "../../../utils/base/Manager";
 import { MessageCreator } from "../../../utils/creators/MessageCreator";
 import { ArrayHelper } from "@utils/helpers/ArrayHelper";
 import { Constants } from "@core/Constants";
-import { PowerupType } from "structures/clan/PowerupType";
+import { PowerupType } from "@structures/clan/PowerupType";
 import { RESTManager } from "@utils/managers/RESTManager";
 import { Image } from "canvas";
 import { Precision } from "@rian8337/osu-base";
 import { Player } from "@rian8337/osu-droid-utilities";
-import { OperationResult } from "structures/core/OperationResult";
+import { OperationResult } from "@structures/core/OperationResult";
 import { Language } from "@localization/base/Language";
 import { ClanLocalization } from "@localization/database/utils/elainaDb/Clan/ClanLocalization";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";

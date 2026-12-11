@@ -1,5 +1,5 @@
 import { Constants } from "@core/Constants";
-import { SlashSubcommandGroup } from "structures/core/SlashSubcommandGroup";
+import { SlashSubcommandGroup } from "@structures/core/SlashSubcommandGroup";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
@@ -13,7 +13,7 @@ export const run: SlashSubcommandGroup["run"] = async (client, interaction) => {
 
     if (
         !(<GuildMember>interaction.member).roles.cache.find(
-            (r) => r.name === "Referee"
+            (r) => r.name === "Referee",
         ) &&
         !staffMembers.has(interaction.user.id)
     ) {
@@ -22,8 +22,8 @@ export const run: SlashSubcommandGroup["run"] = async (client, interaction) => {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
                 new ConstantsLocalization(
-                    CommandHelper.getLocale(interaction)
-                ).getTranslation(Constants.noPermissionReject)
+                    CommandHelper.getLocale(interaction),
+                ).getTranslation(Constants.noPermissionReject),
             ),
         });
     }

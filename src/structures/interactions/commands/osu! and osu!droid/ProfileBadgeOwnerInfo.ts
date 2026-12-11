@@ -1,4 +1,4 @@
-import { DatabaseProfileBadge } from "structures/database/aliceDb/DatabaseProfileBadge";
+import { DatabaseProfileBadge } from "@structures/database/aliceDb/DatabaseProfileBadge";
 
 /**
  * Represents a profile badge with owner information.

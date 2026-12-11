@@ -1,7 +1,7 @@
 import { GuildMember, EmbedBuilder, User, hyperlink } from "discord.js";
 import { ApplicationCommandOptionType } from "discord.js";
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 

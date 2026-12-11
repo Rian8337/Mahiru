@@ -1,4 +1,4 @@
-import { MinPlayers } from "structures/tournament/MinPlayers";
+import { MinPlayers } from "@structures/tournament/MinPlayers";
 
 /**
  * Represents a tournament beatmap in a tournament mappool.

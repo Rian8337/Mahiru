@@ -1,4 +1,4 @@
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { OnButtonPageChange } from "@structures/utils/OnButtonPageChange";
 import { SettingsLocalization } from "@localization/interactions/commands/Staff/settings/SettingsLocalization";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
@@ -15,17 +15,17 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     }
 
     const localization = new SettingsLocalization(
-        CommandHelper.getLocale(interaction)
+        CommandHelper.getLocale(interaction),
     );
 
     const guildConfig = CacheManager.guildPunishmentConfigs.get(
-        interaction.guildId
+        interaction.guildId,
     );
 
     if (!guildConfig) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
-                localization.getTranslation("noLogChannelConfigured")
+                localization.getTranslation("noLogChannelConfigured"),
             ),
         });
     }
@@ -44,7 +44,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
             immuneTimeoutRoles
                 .slice(10 * (page - 1), 10 + 10 * (page - 1))
                 .map((v) => `- ${roleMention(v)}`)
-                .join("\n")
+                .join("\n"),
         );
     };
 
@@ -55,7 +55,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
         1,
         Math.ceil(immuneTimeoutRoles.length / 10),
         120,
-        onPageChange
+        onPageChange,
     );
 };
 

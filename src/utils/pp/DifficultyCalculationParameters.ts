@@ -1,5 +1,5 @@
 import { CloneableDifficultyCalculationParameters } from "@structures/pp/CloneableDifficultyCalculationParameters";
-import { Mod, ModDifficultyAdjust, ModMap, ModUtil } from "@rian8337/osu-base";
+import { ModMap, ModUtil } from "@rian8337/osu-base";
 
 /**
  * Represents a parameter to alter difficulty calculation result.
@@ -11,7 +11,7 @@ export class DifficultyCalculationParameters {
      * @param data The data.
      */
     static from(
-        data: CloneableDifficultyCalculationParameters
+        data: CloneableDifficultyCalculationParameters,
     ): DifficultyCalculationParameters {
         return new this(ModUtil.deserializeMods(data.mods));
     }

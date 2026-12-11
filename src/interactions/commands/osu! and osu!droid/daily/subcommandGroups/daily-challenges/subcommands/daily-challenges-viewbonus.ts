@@ -1,7 +1,7 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { Challenge } from "@database/utils/aliceDb/Challenge";
-import { BonusDescription } from "structures/challenge/BonusDescription";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { BonusDescription } from "@structures/challenge/BonusDescription";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { OnButtonPageChange } from "@structures/utils/OnButtonPageChange";
 import { DailyLocalization } from "@localization/interactions/commands/osu! and osu!droid/daily/DailyLocalization";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";

@@ -1,5 +1,5 @@
 import { hideLinkEmbed, hyperlink, Message } from "discord.js";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { ProfileManager } from "@utils/managers/ProfileManager";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { NumberHelper } from "@utils/helpers/NumberHelper";
@@ -34,18 +34,18 @@ export const run: EventUtil["run"] = async (_, message: Message) => {
 
         const profileImage = (await ProfileManager.getProfileStatistics(
             uid,
-            player
+            player,
         ))!;
 
         await message.reply({
             content: MessageCreator.createAccept(
                 new DroidProfileLocalization(
-                    CommandHelper.getLocale(message.author)
+                    CommandHelper.getLocale(message.author),
                 ).getTranslation("droidProfile"),
                 hyperlink(
                     `${player.username} (${uid.toString()})`,
-                    hideLinkEmbed(ProfileManager.getProfileLink(uid))
-                )
+                    hideLinkEmbed(ProfileManager.getProfileLink(uid)),
+                ),
             ),
             files: [profileImage],
             allowedMentions: { repliedUser: false },

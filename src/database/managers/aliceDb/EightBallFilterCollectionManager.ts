@@ -1,6 +1,6 @@
 import { DatabaseCollectionManager } from "@database/managers/DatabaseCollectionManager";
 import { EightBallFilter } from "@database/utils/aliceDb/EightBallFilter";
-import { DatabaseEightBallFilter } from "structures/database/aliceDb/DatabaseEightBallFilter";
+import { DatabaseEightBallFilter } from "@structures/database/aliceDb/DatabaseEightBallFilter";
 
 /**
  * A manager for the `responsefilter` collection.

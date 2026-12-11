@@ -12,21 +12,21 @@ import {
     ButtonStyle,
     ContainerBuilder,
 } from "discord.js";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 
 export const run: SlashCommand["run"] = async (_, interaction) => {
     const localization = new DownloadlinkLocalization(
-        CommandHelper.getLocale(interaction)
+        CommandHelper.getLocale(interaction),
     );
 
     const beatmapHash = BeatmapManager.getChannelLatestBeatmap(
-        interaction.channelId
+        interaction.channelId,
     );
 
     if (!beatmapHash) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
-                localization.getTranslation("noCachedBeatmap")
+                localization.getTranslation("noCachedBeatmap"),
             ),
         });
     }
@@ -40,7 +40,7 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
     if (!beatmap) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
-                localization.getTranslation("beatmapNotAvailable")
+                localization.getTranslation("beatmapNotAvailable"),
             ),
         });
     }
@@ -48,7 +48,7 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
     const options = EmbedCreator.createBeatmapEmbed(
         beatmap,
         undefined,
-        localization.language
+        localization.language,
     );
 
     const downloadActionRow =
@@ -61,7 +61,7 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
                 .setLabel("Sayobot")
                 .setStyle(ButtonStyle.Link)
                 .setURL(
-                    `https://txy1.sayobot.cn/beatmaps/download/full/${beatmap.beatmapSetId}`
+                    `https://txy1.sayobot.cn/beatmaps/download/full/${beatmap.beatmapSetId}`,
                 ),
             new ButtonBuilder()
                 .setLabel("Beatconnect")
@@ -70,7 +70,7 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
             new ButtonBuilder()
                 .setLabel("Nerina")
                 .setStyle(ButtonStyle.Link)
-                .setURL(`https://api.nerinyan.moe/d/${beatmap.beatmapSetId}`)
+                .setURL(`https://api.nerinyan.moe/d/${beatmap.beatmapSetId}`),
         );
 
     if (
@@ -81,7 +81,7 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
             new ButtonBuilder()
                 .setLabel("Ripple")
                 .setStyle(ButtonStyle.Link)
-                .setURL(`https://storage.ripple.moe/d/${beatmap.beatmapSetId}`)
+                .setURL(`https://storage.ripple.moe/d/${beatmap.beatmapSetId}`),
         );
     }
 

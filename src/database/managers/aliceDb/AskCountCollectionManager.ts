@@ -1,6 +1,6 @@
 import { DatabaseCollectionManager } from "@database/managers/DatabaseCollectionManager";
 import { AskCount } from "@database/utils/aliceDb/AskCount";
-import { DatabaseAskCount } from "structures/database/aliceDb/DatabaseAskCount";
+import { DatabaseAskCount } from "@structures/database/aliceDb/DatabaseAskCount";
 import { Snowflake } from "discord.js";
 
 /**

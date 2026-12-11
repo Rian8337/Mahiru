@@ -1,7 +1,7 @@
 import { GuildMember, EmbedBuilder, bold } from "discord.js";
 import { DroidAPIRequestBuilder, RequestResponse } from "@rian8337/osu-base";
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { GamestatsLocalization } from "@localization/interactions/commands/osu! and osu!droid/gamestats/GamestatsLocalization";

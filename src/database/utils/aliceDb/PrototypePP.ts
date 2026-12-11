@@ -1,5 +1,5 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { DatabasePrototypePP } from "structures/database/aliceDb/DatabasePrototypePP";
+import { DatabasePrototypePP } from "@structures/database/aliceDb/DatabasePrototypePP";
 import { PrototypePPEntry } from "@structures/pp/PrototypePPEntry";
 import { Manager } from "@utils/base/Manager";
 import { ArrayHelper } from "@utils/helpers/ArrayHelper";

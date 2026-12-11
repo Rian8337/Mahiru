@@ -1,5 +1,5 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { ProfileBackground } from "@database/utils/aliceDb/ProfileBackground";
 import { OnButtonPageChange } from "@structures/utils/OnButtonPageChange";
 import { Collection, GuildMember, EmbedBuilder } from "discord.js";

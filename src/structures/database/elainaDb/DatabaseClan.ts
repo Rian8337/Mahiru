@@ -1,6 +1,6 @@
-import { ClanMember } from "structures/clan/ClanMember";
-import { Powerup } from "structures/clan/Powerup";
-import { PowerupType } from "structures/clan/PowerupType";
+import { ClanMember } from "@structures/clan/ClanMember";
+import { Powerup } from "@structures/clan/Powerup";
+import { PowerupType } from "@structures/clan/PowerupType";
 import { Snowflake } from "discord.js";
 import { BaseDocument } from "../BaseDocument";
 

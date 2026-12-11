@@ -1,5 +1,5 @@
 import { ScoreRank, ScoreRankUtil } from "@rian8337/osu-base";
-import { consola } from "consola";
+import consola from "consola";
 
 /**
  * A helper for the rank requirements of challenges.
@@ -50,8 +50,7 @@ export abstract class ChallengeRankHelper {
         }
 
         return (
-            ScoreRankUtil.getValue(rank) >=
-            ScoreRankUtil.getValue(requiredRank)
+            ScoreRankUtil.getValue(rank) >= ScoreRankUtil.getValue(requiredRank)
         );
     }
 

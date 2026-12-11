@@ -1,8 +1,8 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { PlayerInfo } from "@database/utils/aliceDb/PlayerInfo";
-import { ChallengeCompletionData } from "structures/challenge/ChallengeCompletionData";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
-import { DatabasePlayerInfo } from "structures/database/aliceDb/DatabasePlayerInfo";
+import { ChallengeCompletionData } from "@structures/challenge/ChallengeCompletionData";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
+import { DatabasePlayerInfo } from "@structures/database/aliceDb/DatabasePlayerInfo";
 import { DailyLocalization } from "@localization/interactions/commands/osu! and osu!droid/daily/DailyLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";

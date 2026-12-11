@@ -1,5 +1,5 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { ModalCommand } from "structures/core/ModalCommand";
+import { ModalCommand } from "@structures/core/ModalCommand";
 import { ClanAnnounceLocalization } from "@localization/interactions/modals/osu! and osu!droid/clan-announce/ClanAnnounceLocalization";
 import { MessageButtonCreator } from "@utils/creators/MessageButtonCreator";
 import { MessageCreator } from "@utils/creators/MessageCreator";

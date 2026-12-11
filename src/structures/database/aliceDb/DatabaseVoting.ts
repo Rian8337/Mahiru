@@ -1,5 +1,5 @@
 import { Snowflake } from "discord.js";
-import { VoteChoice } from "structures/interactions/commands/Tools/VoteChoice";
+import { VoteChoice } from "@structures/interactions/commands/Tools/VoteChoice";
 import { BaseDocument } from "../BaseDocument";
 
 /**

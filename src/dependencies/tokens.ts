@@ -1,0 +1,136 @@
+// Only import interfaces here with `import type`, otherwise the token file and
+// the classes that use it form a runtime import cycle.
+import type { Bot } from "@core/Bot";
+import type { IDiscordGateway } from "@discord/IDiscordGateway";
+import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import type { IMessageFormatter } from "@discord/IMessageFormatter";
+import type { IPromptService } from "@discord/IPromptService";
+import type { IBeatmapLeaderboardPresenter } from "@discord/IBeatmapLeaderboardPresenter";
+import type { IBotStarter } from "@core/startup/IBotStarter";
+import type { IEventLoader } from "@core/startup/IEventLoader";
+import type { ILegacyStartup } from "@core/startup/ILegacyStartup";
+import type { IResourceDisposer } from "@core/startup/IResourceDisposer";
+import type { IShutdownHandler } from "@core/startup/IShutdownHandler";
+import type { IInteractionLoader } from "@core/interactions/IInteractionLoader";
+import type { IInteractionDispatcher } from "@core/interactions/IInteractionDispatcher";
+import type { IPipelineStep } from "@core/interactions/pipeline/IPipelineStep";
+import type { IInteractionRouter } from "@core/interactions/routers/IInteractionRouter";
+import type { IInteractionRegistry } from "@core/interactions/IInteractionRegistry";
+import type { IBoosterRoleRepository } from "@repositories/IBoosterRoleRepository";
+import type { IDatabaseHealthRepository } from "@repositories/IDatabaseHealthRepository";
+import type { IBeatmapLookupService } from "@services/beatmaps/IBeatmapLookupService";
+import type { IBoosterRoleService } from "@services/booster/IBoosterRoleService";
+import type { ICooldownStore } from "@services/cooldowns/ICooldownStore";
+import type { IDroidServerHealthClient } from "@services/droid/IDroidServerHealthClient";
+import type { IConfigService } from "@services/config/IConfigService";
+import type { II18nService } from "@services/i18n/II18nService";
+import type { ILocalePreferences } from "@services/locale/ILocalePreferences";
+import type { ILocaleService } from "@services/locale/ILocaleService";
+import type { ILogger } from "@services/logging/ILogger";
+import type { IPingService } from "@services/ping/IPingService";
+import type { IScheduler } from "@services/scheduling/IScheduler";
+import type { ISupportTicketService } from "@services/tickets/ISupportTicketService";
+import type { Db } from "mongodb";
+import type { Pool } from "mysql2/promise";
+import type { DependencyContainer, InjectionToken } from "tsyringe";
+
+/**
+ * Tokens that dependencies are registered and resolved by.
+ */
+export const dependencyTokens = {
+    config: Symbol.for("Config") as InjectionToken<IConfigService>,
+    discordClient: Symbol.for("DiscordClient") as InjectionToken<Bot>,
+    aliceDb: Symbol.for("AliceDb") as InjectionToken<Db>,
+    elainaDb: Symbol.for("ElainaDb") as InjectionToken<Db>,
+    logger: Symbol.for("Logger") as InjectionToken<ILogger>,
+    i18n: Symbol.for("I18n") as InjectionToken<II18nService>,
+    scheduler: Symbol.for("Scheduler") as InjectionToken<IScheduler>,
+    cooldownStore: Symbol.for(
+        "CooldownStore",
+    ) as InjectionToken<ICooldownStore>,
+    localePreferences: Symbol.for(
+        "LocalePreferences",
+    ) as InjectionToken<ILocalePreferences>,
+    localeService: Symbol.for(
+        "LocaleService",
+    ) as InjectionToken<ILocaleService>,
+    interactionResponder: Symbol.for(
+        "InteractionResponder",
+    ) as InjectionToken<IInteractionResponder>,
+    discordGateway: Symbol.for(
+        "DiscordGateway",
+    ) as InjectionToken<IDiscordGateway>,
+    messageFormatter: Symbol.for(
+        "MessageFormatter",
+    ) as InjectionToken<IMessageFormatter>,
+    promptService: Symbol.for(
+        "PromptService",
+    ) as InjectionToken<IPromptService>,
+    officialDb: Symbol.for("OfficialDb") as InjectionToken<Pool>,
+    databaseHealthRepository: Symbol.for(
+        "DatabaseHealthRepository",
+    ) as InjectionToken<IDatabaseHealthRepository>,
+    droidServerHealthClient: Symbol.for(
+        "DroidServerHealthClient",
+    ) as InjectionToken<IDroidServerHealthClient>,
+    pingService: Symbol.for("PingService") as InjectionToken<IPingService>,
+    boosterRoleRepository: Symbol.for(
+        "BoosterRoleRepository",
+    ) as InjectionToken<IBoosterRoleRepository>,
+    boosterRoleService: Symbol.for(
+        "BoosterRoleService",
+    ) as InjectionToken<IBoosterRoleService>,
+    supportTicketService: Symbol.for(
+        "SupportTicketService",
+    ) as InjectionToken<ISupportTicketService>,
+    beatmapLookupService: Symbol.for(
+        "BeatmapLookupService",
+    ) as InjectionToken<IBeatmapLookupService>,
+    beatmapLeaderboardPresenter: Symbol.for(
+        "BeatmapLeaderboardPresenter",
+    ) as InjectionToken<IBeatmapLeaderboardPresenter>,
+    // Every router registers under this one token, and the registry resolves them all.
+    interactionRouter: Symbol.for(
+        "InteractionRouter",
+    ) as InjectionToken<IInteractionRouter>,
+    // Every pipeline step registers under this one token. The dispatcher runs
+    // them in the order of `pipelineStepOrder`, not in registration order.
+    interactionPipelineStep: Symbol.for(
+        "InteractionPipelineStep",
+    ) as InjectionToken<IPipelineStep>,
+    interactionRegistry: Symbol.for(
+        "InteractionRegistry",
+    ) as InjectionToken<IInteractionRegistry>,
+    interactionDispatcher: Symbol.for(
+        "InteractionDispatcher",
+    ) as InjectionToken<IInteractionDispatcher>,
+    // The container that the dependencies were registered into, for the code
+    // that registers classes into it at runtime.
+    dependencyContainer: Symbol.for(
+        "DependencyContainer",
+    ) as InjectionToken<DependencyContainer>,
+    // The stack that owns what must be released on shutdown, in reverse order of acquisition.
+    resourceDisposableStack: Symbol.for(
+        "ResourceDisposableStack",
+    ) as InjectionToken<AsyncDisposableStack>,
+    resourceDisposer: Symbol.for(
+        "ResourceDisposer",
+    ) as InjectionToken<IResourceDisposer>,
+    processExit: Symbol.for("ProcessExit") as InjectionToken<
+        (code: number) => void
+    >,
+    shutdownTimeoutMs: Symbol.for(
+        "ShutdownTimeoutMs",
+    ) as InjectionToken<number>,
+    interactionLoader: Symbol.for(
+        "InteractionLoader",
+    ) as InjectionToken<IInteractionLoader>,
+    eventLoader: Symbol.for("EventLoader") as InjectionToken<IEventLoader>,
+    legacyStartup: Symbol.for(
+        "LegacyStartup",
+    ) as InjectionToken<ILegacyStartup>,
+    botStarter: Symbol.for("BotStarter") as InjectionToken<IBotStarter>,
+    shutdownHandler: Symbol.for(
+        "ShutdownHandler",
+    ) as InjectionToken<IShutdownHandler>,
+} as const;

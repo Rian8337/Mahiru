@@ -1,6 +1,6 @@
 import { Config } from "@core/Config";
 import { Constants } from "@core/Constants";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
 import {

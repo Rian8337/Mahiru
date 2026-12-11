@@ -1,4 +1,4 @@
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { MusicInfo } from "@utils/music/MusicInfo";
 import { MusicQueue } from "@utils/music/MusicQueue";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";

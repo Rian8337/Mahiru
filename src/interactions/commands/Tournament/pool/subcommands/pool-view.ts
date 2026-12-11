@@ -1,7 +1,7 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { TournamentMappool } from "@database/utils/elainaDb/TournamentMappool";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
-import { TournamentBeatmap } from "structures/tournament/TournamentBeatmap";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
+import { TournamentBeatmap } from "@structures/tournament/TournamentBeatmap";
 import { OnButtonPageChange } from "@structures/utils/OnButtonPageChange";
 import { PoolLocalization } from "@localization/interactions/commands/Tournament/pool/PoolLocalization";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";

@@ -1,53 +1,73 @@
-import { MessageContextMenuCommand } from "structures/core/MessageContextMenuCommand";
-import { ViewBeatmapLeaderboardLocalization } from "@localization/interactions/contextmenus/message/viewBeatmapLeaderboard/ViewBeatmapLeaderboardLocalization";
-import { MessageCreator } from "@utils/creators/MessageCreator";
-import { CommandHelper } from "@utils/helpers/CommandHelper";
-import { InteractionHelper } from "@utils/helpers/InteractionHelper";
-import { ScoreDisplayHelper } from "@utils/helpers/ScoreDisplayHelper";
-import { BeatmapManager } from "@utils/managers/BeatmapManager";
-import { MapInfo } from "@rian8337/osu-base";
+import { MessageContextMenuInteractionHandler } from "@core/interactions/decorators";
+import type { IMessageContextMenuInteractionHandler } from "@core/interactions/handlers";
+import type { InteractionHandlerContext } from "@core/interactions/InteractionHandlerContext";
+import type { ContextMenuMeta } from "@core/interactions/meta";
+import { dependencyTokens } from "@dependencies/tokens";
+import type { IBeatmapLeaderboardPresenter } from "@discord/IBeatmapLeaderboardPresenter";
+import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import type { IMessageFormatter } from "@discord/IMessageFormatter";
+import type { IBeatmapLookupService } from "@services/beatmaps/IBeatmapLookupService";
+import type { II18nService } from "@services/i18n/II18nService";
+import {
+    ApplicationCommandType,
+    ContextMenuCommandBuilder,
+    type MessageContextMenuCommandInteraction,
+} from "discord.js";
+import { inject } from "tsyringe";
 
-export const run: MessageContextMenuCommand["run"] = async (_, interaction) => {
-    const localization: ViewBeatmapLeaderboardLocalization =
-        new ViewBeatmapLeaderboardLocalization(
-            CommandHelper.getLocale(interaction),
+@MessageContextMenuInteractionHandler()
+export class ViewBeatmapLeaderboardContextMenu implements IMessageContextMenuInteractionHandler {
+    readonly data = new ContextMenuCommandBuilder()
+        .setName("View Beatmap Leaderboard")
+        .setType(ApplicationCommandType.Message);
+
+    readonly meta = {
+        replyEphemeral: true,
+    } satisfies ContextMenuMeta;
+
+    constructor(
+        @inject(dependencyTokens.beatmapLookupService)
+        private readonly beatmapLookupService: IBeatmapLookupService,
+        @inject(dependencyTokens.beatmapLeaderboardPresenter)
+        private readonly beatmapLeaderboardPresenter: IBeatmapLeaderboardPresenter,
+        @inject(dependencyTokens.interactionResponder)
+        private readonly responder: IInteractionResponder,
+        @inject(dependencyTokens.i18n)
+        private readonly i18n: II18nService,
+        @inject(dependencyTokens.messageFormatter)
+        private readonly formatter: IMessageFormatter,
+    ) {}
+
+    async run({
+        interaction,
+        language,
+    }: InteractionHandlerContext<MessageContextMenuCommandInteraction>): Promise<void> {
+        const translate = this.i18n.createTranslator(
+            "viewBeatmapLeaderboard",
+            language,
         );
 
-    const beatmapId: number | null = BeatmapManager.getBeatmapIDFromMessage(
-        interaction.targetMessage,
-    );
+        const beatmapId = this.beatmapLookupService.getBeatmapIdFromMessage(
+            interaction.targetMessage,
+        );
 
-    if (!beatmapId) {
-        return InteractionHelper.reply(interaction, {
-            content: MessageCreator.createReject(
-                localization.getTranslation("beatmapNotFound"),
-            ),
-        });
+        const hash = beatmapId
+            ? await this.beatmapLookupService.getBeatmapHash(beatmapId)
+            : null;
+
+        if (hash === null) {
+            await this.responder.reply(interaction, {
+                content: this.formatter.formatReject(
+                    translate("beatmapNotFound"),
+                ),
+            });
+
+            return;
+        }
+
+        await this.beatmapLeaderboardPresenter.showLeaderboard(
+            interaction,
+            hash,
+        );
     }
-
-    const beatmapInfo: MapInfo<false> | null = await BeatmapManager.getBeatmap(
-        beatmapId,
-        { checkFile: false },
-    );
-
-    if (!beatmapInfo) {
-        return InteractionHelper.reply(interaction, {
-            content: MessageCreator.createReject(
-                localization.getTranslation("beatmapNotFound"),
-            ),
-        });
-    }
-
-    ScoreDisplayHelper.showBeatmapLeaderboard(
-        interaction,
-        beatmapInfo.hash,
-        1,
-        undefined,
-        false,
-    );
-};
-
-export const config: MessageContextMenuCommand["config"] = {
-    name: "View Beatmap Leaderboard",
-    replyEphemeral: true,
-};
+}

@@ -8,8 +8,8 @@ import { DroidHelper } from "@utils/helpers/DroidHelper";
 import { ScoreHelper } from "@utils/helpers/ScoreHelper";
 import { ObjectId } from "mongodb";
 import { Collection } from "discord.js";
-import { DatabaseTournamentMappool } from "structures/database/elainaDb/DatabaseTournamentMappool";
-import { TournamentBeatmap } from "structures/tournament/TournamentBeatmap";
+import { DatabaseTournamentMappool } from "@structures/database/elainaDb/DatabaseTournamentMappool";
+import { TournamentBeatmap } from "@structures/tournament/TournamentBeatmap";
 
 /**
  * Represents a mappool for tournament.

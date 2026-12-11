@@ -5,7 +5,7 @@ import {
     InteractionContextType,
 } from "discord.js";
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { NumberHelper } from "@utils/helpers/NumberHelper";
 import { PlayertrackLocalization } from "@localization/interactions/commands/Bot Creators/playertrack/PlayertrackLocalization";
@@ -13,7 +13,7 @@ import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 
 export const run: SlashCommand["run"] = async (_, interaction) => {
     const localization = new PlayertrackLocalization(
-        CommandHelper.getLocale(interaction)
+        CommandHelper.getLocale(interaction),
     );
 
     const uid = interaction.options.getInteger("uid", true);
@@ -23,7 +23,7 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
             uid,
             Constants.uidMinLimit,
             Constants.uidMaxLimit,
-            true
+            true,
         )
     ) {
         return InteractionHelper.reply(interaction, {

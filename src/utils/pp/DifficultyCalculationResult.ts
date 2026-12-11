@@ -5,9 +5,9 @@ import { IDifficultyCalculationResult } from "@structures/utils/IDifficultyCalcu
 /**
  * Represents a beatmap's difficulty calculation result.
  */
-export class DifficultyCalculationResult<DA extends IDifficultyAttributes>
-    implements IDifficultyCalculationResult<DA>
-{
+export class DifficultyCalculationResult<
+    DA extends IDifficultyAttributes,
+> implements IDifficultyCalculationResult<DA> {
     readonly map: MapInfo<true>;
     readonly attributes: DA;
 

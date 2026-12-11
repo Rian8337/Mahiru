@@ -3,12 +3,11 @@ import {
     InteractionContextType,
 } from "discord.js";
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { GuildMember } from "discord.js";
 import { MusicLocalization } from "@localization/interactions/commands/Fun/music/MusicLocalization";
-import { Language } from "@localization/base/Language";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 
 export const run: SlashCommand["run"] = async (_, interaction) => {
@@ -18,8 +17,8 @@ export const run: SlashCommand["run"] = async (_, interaction) => {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
                 new MusicLocalization(language).getTranslation(
-                    "userIsNotInVoiceChannel"
-                )
+                    "userIsNotInVoiceChannel",
+                ),
             ),
         });
     }

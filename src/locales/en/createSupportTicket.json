@@ -1,0 +1,7 @@
+{
+    "modalTitle": "Create Ticket",
+    "modalTitleLabel": "Title",
+    "modalTitlePlaceholder": "Enter the title of the ticket.",
+    "modalDescriptionLabel": "Description",
+    "modalDescriptionPlaceholder": "Enter the description of the ticket."
+}

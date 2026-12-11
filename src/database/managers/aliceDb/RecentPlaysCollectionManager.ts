@@ -102,7 +102,7 @@ export class RecentPlaysCollectionManager extends DatabaseCollectionManager<
     }
 
     protected override processFindOptions(
-        options?: FindOptions | undefined,
+        options?: FindOptions,
     ): FindOptions | undefined {
         if (options?.projection) {
             options.projection.hash = 1;

@@ -6,10 +6,12 @@ import {
 } from "discord.js";
 import { GoogleGenAI } from "@google/genai";
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 
-const ai = new GoogleGenAI({});
+// Pinned to v1beta on purpose: @google/genai 3 defaults to v1, and this keeps
+// the endpoint the bot used before that upgrade.
+const ai = new GoogleGenAI({ apiVersion: "v1beta" });
 
 export const run: SlashCommand["run"] = async (_, interaction) => {
     const prompt = interaction.options.getString("prompt", true).trim();

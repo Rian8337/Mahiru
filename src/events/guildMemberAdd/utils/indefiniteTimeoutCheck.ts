@@ -14,7 +14,7 @@ export const run: EventUtil["run"] = async (_, member: GuildMember) => {
     }
 
     const guildConfig = CacheManager.guildPunishmentConfigs.get(
-        member.guild.id
+        member.guild.id,
     );
 
     if (!guildConfig?.permanentTimeoutRole) {
@@ -27,11 +27,11 @@ export const run: EventUtil["run"] = async (_, member: GuildMember) => {
 
     await member.roles.add(
         guildConfig.permanentTimeoutRole,
-        "Indefinite timeout reapply"
+        "Indefinite timeout reapply",
     );
 
     await DatabaseManager.aliceDb.collections.indefiniteTimeout.removeUser(
-        member.id
+        member.id,
     );
 };
 

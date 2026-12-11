@@ -5,7 +5,7 @@ import {
     ThreadChannel,
     hyperlink,
 } from "discord.js";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 
 export const run: EventUtil["run"] = async (

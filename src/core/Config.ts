@@ -1,26 +1,84 @@
-import { url } from "inspector";
+import { getContainer } from "@dependencies/container";
+import { dependencyTokens } from "@dependencies/tokens";
+import type { Environment } from "@services/config/environmentSchema";
 import { ActivityType, Snowflake } from "discord.js";
 
 /**
  * Bot-wide configuration.
+ *
+ * The state-backed members read the config service of the current container on
+ * every access, so they follow `useContainer`.
  */
 export abstract class Config {
+    // Resolved on every access and never cached, so tests that swap the
+    // container see their own service.
+    private static get service() {
+        return getContainer().resolve(dependencyTokens.config);
+    }
+
+    /**
+     * The validated environment variables.
+     */
+    static get env(): Environment {
+        return Config.service.env;
+    }
+
     /**
      * Whether the bot is in maintenance mode.
      */
-    static maintenance = false;
+    static get maintenance(): boolean {
+        return Config.service.maintenance;
+    }
+
+    static set maintenance(value: boolean) {
+        Config.service.maintenance = value;
+    }
 
     /**
      * The reason for maintenance mode.
      */
-    static maintenanceReason = "Unknown";
+    static get maintenanceReason(): string {
+        return Config.service.maintenanceReason;
+    }
+
+    static set maintenanceReason(value: string) {
+        Config.service.maintenanceReason = value;
+    }
 
     /**
      * Whether the bot is running in debug mode.
      */
-    static readonly isDebug = !!url();
+    static get isDebug(): boolean {
+        return Config.service.isDebug;
+    }
 
-    static readonly enableDebugLog = false && Config.isDebug;
+    /**
+     * Whether debug logging is enabled. This is always `false` for now.
+     */
+    static get enableDebugLog(): boolean {
+        return false && Config.isDebug;
+    }
+
+    /**
+     * The token the bot logs in with.
+     */
+    static get botToken(): string {
+        return Config.service.botToken;
+    }
+
+    /**
+     * The ID of the deploy command.
+     */
+    static get deployCommandId(): Snowflake {
+        return Config.service.deployCommandId;
+    }
+
+    /**
+     * The ID of the undeploy command.
+     */
+    static get undeployCommandId(): Snowflake {
+        return Config.service.undeployCommandId;
+    }
 
     static readonly botOwners = [
         "132783516176875520",

@@ -1,0 +1,79 @@
+import type { DependencyContainer, InjectionToken } from "tsyringe";
+import { injectableClassesKey, registrationTokenKey } from "./decorator";
+import type { RuntimeInstances } from "./RuntimeInstances";
+import { dependencyTokens } from "./tokens";
+
+// Side-effect imports of each folder's barrel go here, so decorators run.
+import "@core/interactions/InteractionDispatcher";
+import "@core/interactions/InteractionLoader";
+import "@core/startup/index";
+import "@core/interactions/InteractionRegistry";
+import "@core/interactions/pipeline/index";
+import "@core/interactions/routers/index";
+import "@discord/index";
+import "@repositories/index";
+import "@services/index";
+
+/**
+ * Registers the runtime instances, then every class decorated with `Injectable`
+ * as a singleton under its registration token.
+ *
+ * @param container The container to register into.
+ * @param instances The dependencies created at runtime.
+ */
+export function registerDependencies(
+    container: DependencyContainer,
+    instances: RuntimeInstances,
+) {
+    container.registerInstance(dependencyTokens.config, instances.config);
+
+    container.registerInstance(dependencyTokens.dependencyContainer, container);
+    container.registerInstance(
+        dependencyTokens.resourceDisposableStack,
+        instances.resourceDisposableStack,
+    );
+
+    container.registerInstance(
+        dependencyTokens.resourceDisposer,
+        instances.resourceDisposer,
+    );
+
+    container.registerInstance(
+        dependencyTokens.processExit,
+        instances.processExit,
+    );
+
+    container.registerInstance(
+        dependencyTokens.shutdownTimeoutMs,
+        instances.shutdownTimeoutMs,
+    );
+
+    container.registerInstance(
+        dependencyTokens.discordClient,
+        instances.discordClient,
+    );
+
+    container.registerInstance(dependencyTokens.aliceDb, instances.aliceDb);
+    container.registerInstance(dependencyTokens.elainaDb, instances.elainaDb);
+
+    container.registerInstance(
+        dependencyTokens.officialDb,
+        instances.officialDb,
+    );
+
+    const classes: (new (...args: never[]) => unknown)[] =
+        Reflect.getMetadata(injectableClassesKey, globalThis) ?? [];
+
+    for (const cls of classes) {
+        const token: InjectionToken | undefined = Reflect.getMetadata(
+            registrationTokenKey,
+            cls,
+        );
+
+        if (token === undefined) {
+            throw new Error(`Class ${cls.name} has no registration token`);
+        }
+
+        container.registerSingleton(token, cls);
+    }
+}

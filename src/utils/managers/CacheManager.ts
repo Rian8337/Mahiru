@@ -1,7 +1,3 @@
-import {
-    ChannelCooldownKey,
-    GlobalCooldownKey,
-} from "structures/core/CooldownKey";
 import { LimitedCapacityCollection } from "@utils/LimitedCapacityCollection";
 import { Collection, Snowflake } from "discord.js";
 import { MapInfo } from "@rian8337/osu-base";
@@ -42,13 +38,6 @@ export abstract class CacheManager {
         Snowflake,
         string
     >(100, 1800);
-
-    /**
-     * The command cooldowns that are currently active.
-     */
-    static readonly activeCommandCooldowns = new Set<
-        ChannelCooldownKey | GlobalCooldownKey
-    >();
 
     /**
      * The users/channels that still have a math game active.
@@ -125,7 +114,7 @@ export abstract class CacheManager {
     };
 
     /**
-     * IDs of buttons that will not be listened by the `runButton` event utility.
+     * IDs of buttons that are not handled by the interaction dispatcher, because a collector listens to them.
      */
     static readonly exemptedButtonCustomIds = new Set<string>();
 

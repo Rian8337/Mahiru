@@ -1,8 +1,8 @@
 import { Constants } from "@core/Constants";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { SettingsLocalization } from "@localization/interactions/commands/Staff/settings/SettingsLocalization";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
-import { CommandUtilScope } from "structures/utils/CommandUtilScope";
+import { CommandUtilScope } from "@structures/utils/CommandUtilScope";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
@@ -10,14 +10,14 @@ import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
 
 export const run: SlashSubcommand<true>["run"] = async (
     client,
-    interaction
+    interaction,
 ) => {
     if (!interaction.inCachedGuild()) {
         return;
     }
 
     const localization = new SettingsLocalization(
-        CommandHelper.getLocale(interaction)
+        CommandHelper.getLocale(interaction),
     );
 
     const event = interaction.options.getString("event", true);
@@ -31,7 +31,7 @@ export const run: SlashSubcommand<true>["run"] = async (
     if (!eventUtilities) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
-                localization.getTranslation("eventNotFound")
+                localization.getTranslation("eventNotFound"),
             ),
         });
     }
@@ -41,7 +41,7 @@ export const run: SlashSubcommand<true>["run"] = async (
     if (!util) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
-                localization.getTranslation("eventUtilityNotFound")
+                localization.getTranslation("eventUtilityNotFound"),
             ),
         });
     }
@@ -49,7 +49,7 @@ export const run: SlashSubcommand<true>["run"] = async (
     if (
         !CommandHelper.userFulfillsCommandPermission(
             interaction,
-            util.config.togglePermissions
+            util.config.togglePermissions,
         )
     ) {
         interaction.ephemeral = true;
@@ -57,8 +57,8 @@ export const run: SlashSubcommand<true>["run"] = async (
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
                 new ConstantsLocalization(localization.language).getTranslation(
-                    Constants.noPermissionReject
-                )
+                    Constants.noPermissionReject,
+                ),
             ),
         });
     }
@@ -72,7 +72,7 @@ export const run: SlashSubcommand<true>["run"] = async (
                     ? interaction.channel.parent!
                     : interaction.channel!,
                 event,
-                utility
+                utility,
             );
             break;
 
@@ -80,7 +80,7 @@ export const run: SlashSubcommand<true>["run"] = async (
             await CommandUtilManager.enableUtilityInGuild(
                 interaction.guildId!,
                 event,
-                utility
+                utility,
             );
             break;
 
@@ -92,8 +92,8 @@ export const run: SlashSubcommand<true>["run"] = async (
                 return InteractionHelper.reply(interaction, {
                     content: MessageCreator.createReject(
                         new ConstantsLocalization(
-                            localization.language
-                        ).getTranslation(Constants.noPermissionReject)
+                            localization.language,
+                        ).getTranslation(Constants.noPermissionReject),
                     ),
                 });
             }
@@ -106,7 +106,7 @@ export const run: SlashSubcommand<true>["run"] = async (
         content: MessageCreator.createAccept(
             localization.getTranslation("eventUtilityEnableSuccess"),
             utility,
-            event
+            event,
         ),
     });
 };

@@ -1,8 +1,5 @@
 import { MapInfo } from "@rian8337/osu-base";
-import {
-    CacheableDifficultyAttributes,
-    IDifficultyAttributes,
-} from "@rian8337/osu-rebalance-difficulty-calculator";
+import { IDifficultyAttributes } from "@rian8337/osu-rebalance-difficulty-calculator";
 import { IDifficultyCalculationResult } from "@structures/utils/IDifficultyCalculationResult";
 
 /**
@@ -10,8 +7,7 @@ import { IDifficultyCalculationResult } from "@structures/utils/IDifficultyCalcu
  */
 export class RebalanceDifficultyCalculationResult<
     DA extends IDifficultyAttributes,
-> implements IDifficultyCalculationResult<DA>
-{
+> implements IDifficultyCalculationResult<DA> {
     readonly map: MapInfo<true>;
     readonly attributes: DA;
 

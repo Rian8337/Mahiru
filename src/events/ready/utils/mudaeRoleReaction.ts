@@ -1,4 +1,4 @@
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { RoleReactionCreator } from "@utils/creators/RoleReactionCreator";
 import { Guild, TextChannel, Role, Message } from "discord.js";
 

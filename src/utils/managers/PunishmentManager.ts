@@ -7,7 +7,6 @@ import {
 import { Language } from "@localization/base/Language";
 import { GuildMember, PermissionsBitField } from "discord.js";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { GuildPunishmentConfig } from "@database/utils/aliceDb/GuildPunishmentConfig";
 import { CacheManager } from "./CacheManager";
 
 /**
@@ -40,7 +39,7 @@ export abstract class PunishmentManager extends Manager {
             {},
             {
                 projection: { _id: 0 },
-            }
+            },
         );
 
         for (const config of configs.values()) {
@@ -51,7 +50,7 @@ export abstract class PunishmentManager extends Manager {
             await DatabaseManager.aliceDb.collections.indefiniteTimeout.get(
                 "id",
                 {},
-                { projection: { _id: 0 } }
+                { projection: { _id: 0 } },
             );
 
         for (const timeout of indefiniteTimeouts.values()) {
@@ -72,7 +71,7 @@ export abstract class PunishmentManager extends Manager {
         }
 
         const guildConfig = CacheManager.guildPunishmentConfigs.get(
-            member.guild.id
+            member.guild.id,
         );
 
         if (!guildConfig) {
@@ -116,7 +115,7 @@ export abstract class PunishmentManager extends Manager {
         }
 
         const guildConfig = CacheManager.guildPunishmentConfigs.get(
-            member.guild.id
+            member.guild.id,
         );
 
         if (!guildConfig) {
@@ -132,7 +131,7 @@ export abstract class PunishmentManager extends Manager {
      * @param language The language to localize.
      */
     protected static getPunishmentManagerLocalization(
-        language: Language
+        language: Language,
     ): PunishmentManagerLocalization {
         return new PunishmentManagerLocalization(language);
     }

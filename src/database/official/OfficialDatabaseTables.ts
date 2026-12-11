@@ -1,7 +1,4 @@
-import { config } from "dotenv";
-
-config();
-
+import { Config } from "@core/Config";
 /**
  * Available table names in the game's database.
  */
@@ -25,5 +22,5 @@ export enum OfficialDatabaseTables {
 export function constructOfficialDatabaseTable(
     table: OfficialDatabaseTables,
 ): string {
-    return `${process.env.OFFICIAL_DB_PREFIX}${table}`;
+    return `${Config.env.OFFICIAL_DB_PREFIX}${table}`;
 }

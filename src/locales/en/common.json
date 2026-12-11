@@ -1,0 +1,11 @@
+{
+    "test": {
+        "everyLanguage": "Key present in every language",
+        "englishOnly": "Key present only in English",
+        "greeting": "Hello, {{name}}!",
+        "itemCount_one": "{{count}} item",
+        "itemCount_other": "{{count}} items",
+        "pluralProbe_one": "one form",
+        "pluralProbe_other": "other form"
+    }
+}

@@ -1,5 +1,5 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { SettingsLocalization } from "@localization/interactions/commands/Staff/settings/SettingsLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
@@ -12,14 +12,14 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
 
     await InteractionHelper.deferReply(interaction);
     await DatabaseManager.aliceDb.collections.guildPunishmentConfig.unsetGuildLogChannel(
-        interaction.guildId
+        interaction.guildId,
     );
 
     InteractionHelper.reply(interaction, {
         content: MessageCreator.createAccept(
             new SettingsLocalization(
-                CommandHelper.getLocale(interaction)
-            ).getTranslation("unsetLogChannelSuccess")
+                CommandHelper.getLocale(interaction),
+            ).getTranslation("unsetLogChannelSuccess"),
         ),
     });
 };

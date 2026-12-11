@@ -13,7 +13,7 @@ import {
     StageChannel,
     VoiceChannel,
 } from "discord.js";
-import { OperationResult } from "structures/core/OperationResult";
+import { OperationResult } from "@structures/core/OperationResult";
 import { MusicInfo } from "@utils/music/MusicInfo";
 import { MusicQueue } from "@utils/music/MusicQueue";
 import { Language } from "@localization/base/Language";

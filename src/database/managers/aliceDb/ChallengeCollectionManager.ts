@@ -1,7 +1,7 @@
 import { DatabaseCollectionManager } from "@database/managers/DatabaseCollectionManager";
 import { Challenge } from "@database/utils/aliceDb/Challenge";
-import { DatabaseChallenge } from "structures/database/aliceDb/DatabaseChallenge";
-import { ChallengeType } from "structures/challenge/ChallengeType";
+import { DatabaseChallenge } from "@structures/database/aliceDb/DatabaseChallenge";
+import { ChallengeType } from "@structures/challenge/ChallengeType";
 
 /**
  * A manager for the `challenge` collection.

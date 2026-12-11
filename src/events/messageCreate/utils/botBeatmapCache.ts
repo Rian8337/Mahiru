@@ -1,5 +1,5 @@
 import { Message, EmbedBuilder } from "discord.js";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { BeatmapManager } from "@utils/managers/BeatmapManager";
 
 export const run: EventUtil["run"] = async (_, message: Message) => {

@@ -1,7 +1,7 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { DatabaseGuildPunishmentConfig } from "structures/database/aliceDb/DatabaseGuildPunishmentConfig";
-import { OperationResult } from "structures/core/OperationResult";
-import { RoleTimeoutPermission } from "structures/moderation/RoleTimeoutPermission";
+import { DatabaseGuildPunishmentConfig } from "@structures/database/aliceDb/DatabaseGuildPunishmentConfig";
+import { OperationResult } from "@structures/core/OperationResult";
+import { RoleTimeoutPermission } from "@structures/moderation/RoleTimeoutPermission";
 import { Manager } from "@utils/base/Manager";
 import { ArrayHelper } from "@utils/helpers/ArrayHelper";
 import { ObjectId } from "mongodb";
@@ -13,7 +13,6 @@ import {
     Role,
     Snowflake,
 } from "discord.js";
-import { CacheManager } from "@utils/managers/CacheManager";
 
 /**
  * Represents a guild's punishment configuration.

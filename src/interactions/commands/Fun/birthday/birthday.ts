@@ -3,13 +3,13 @@ import {
     InteractionContextType,
 } from "discord.js";
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 
 export const run: SlashCommand["run"] = async (_, interaction) => {
     CommandHelper.runSlashSubcommandFromInteraction(
         interaction,
-        CommandHelper.getLocale(interaction)
+        CommandHelper.getLocale(interaction),
     );
 };
 

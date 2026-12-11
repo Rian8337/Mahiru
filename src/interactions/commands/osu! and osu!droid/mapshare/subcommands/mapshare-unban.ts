@@ -2,7 +2,7 @@ import { Constants } from "@core/Constants";
 import { DatabaseManager } from "@database/DatabaseManager";
 import { PlayerInfoCollectionManager } from "@database/managers/aliceDb/PlayerInfoCollectionManager";
 import { PlayerInfo } from "@database/utils/aliceDb/PlayerInfo";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { MapshareLocalization } from "@localization/interactions/commands/osu! and osu!droid/mapshare/MapshareLocalization";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";

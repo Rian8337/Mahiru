@@ -1,5 +1,5 @@
 import { ProfileBackground } from "@database/utils/aliceDb/ProfileBackground";
-import { DatabaseProfileBackground } from "structures/database/aliceDb/DatabaseProfileBackground";
+import { DatabaseProfileBackground } from "@structures/database/aliceDb/DatabaseProfileBackground";
 import { DatabaseCollectionManager } from "../DatabaseCollectionManager";
 
 /**

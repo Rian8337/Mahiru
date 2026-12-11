@@ -1,5 +1,5 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { DatabaseUserLocale } from "structures/database/aliceDb/DatabaseUserLocale";
+import { DatabaseUserLocale } from "@structures/database/aliceDb/DatabaseUserLocale";
 import { Language } from "@localization/base/Language";
 import { Manager } from "@utils/base/Manager";
 import { ObjectId } from "mongodb";

@@ -1,4 +1,4 @@
-import { ModalRepliableInteraction } from "@structures/core/ModalRepliableInteraction";
+import { ModalRepliableInteraction } from "@discord/ModalRepliableInteraction";
 import { ActionRowBuilder, ModalBuilder, TextInputBuilder } from "discord.js";
 
 /**

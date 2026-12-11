@@ -1,6 +1,5 @@
 import { Challenge } from "@database/utils/aliceDb/Challenge";
-import { SlashSubcommandGroup } from "structures/core/SlashSubcommandGroup";
-import { Language } from "@localization/base/Language";
+import { SlashSubcommandGroup } from "@structures/core/SlashSubcommandGroup";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
@@ -20,8 +19,8 @@ export const run: SlashSubcommandGroup["run"] = async (_, interaction) => {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
                 new ConstantsLocalization(language).getTranslation(
-                    "noPermissionToExecuteCommand"
-                )
+                    "noPermissionToExecuteCommand",
+                ),
             ),
         });
     }

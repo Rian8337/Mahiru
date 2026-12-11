@@ -1,8 +1,8 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { DatabaseGuildSettings } from "structures/database/aliceDb/DatabaseGuildSettings";
-import { DisabledCommand } from "structures/moderation/DisabledCommand";
-import { DisabledEventUtil } from "structures/moderation/DisabledEventUtil";
-import { GuildChannelSettings } from "structures/moderation/GuildChannelSettings";
+import { DatabaseGuildSettings } from "@structures/database/aliceDb/DatabaseGuildSettings";
+import { DisabledCommand } from "@structures/moderation/DisabledCommand";
+import { DisabledEventUtil } from "@structures/moderation/DisabledEventUtil";
+import { GuildChannelSettings } from "@structures/moderation/GuildChannelSettings";
 import { Language } from "@localization/base/Language";
 import { Manager } from "@utils/base/Manager";
 import { ArrayHelper } from "@utils/helpers/ArrayHelper";

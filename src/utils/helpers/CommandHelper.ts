@@ -1,5 +1,8 @@
 import { Config } from "@core/Config";
 import { Constants } from "@core/Constants";
+import { loadCommonJsModule } from "@core/loadCommonJsModule";
+import { getContainer } from "@dependencies/container";
+import { dependencyTokens } from "@dependencies/tokens";
 import { Language } from "@localization/base/Language";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
 import { CommandHelperLocalization } from "@localization/utils/helpers/CommandHelper/CommandHelperLocalization";
@@ -15,7 +18,6 @@ import {
     ChatInputCommandInteraction,
     CommandInteraction,
     GuildMember,
-    Locale,
     PermissionResolvable,
     SelectMenuComponentOptionData,
     Snowflake,
@@ -26,9 +28,9 @@ import {
 import {
     ChannelCooldownKey,
     GlobalCooldownKey,
-} from "structures/core/CooldownKey";
-import { Permission } from "structures/core/Permission";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+} from "@services/cooldowns/CooldownKey";
+import { Permission } from "@core/interactions/Permission";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { CacheManager } from "../managers/CacheManager";
 import { DateTimeFormatHelper } from "./DateTimeFormatHelper";
 import { InteractionHelper } from "./InteractionHelper";
@@ -52,7 +54,7 @@ export abstract class CommandHelper extends Manager {
         interaction: ChatInputCommandInteraction,
         mainCommandDirectory: string,
         subcommandChoices: SelectMenuComponentOptionData[],
-        placeholder: string
+        placeholder: string,
     ): Promise<unknown> {
         const selectMenuInteraction =
             await SelectMenuCreator.createStringSelectMenu(
@@ -62,7 +64,7 @@ export abstract class CommandHelper extends Manager {
                 },
                 subcommandChoices,
                 [interaction.user.id],
-                20
+                20,
             );
 
         if (!selectMenuInteraction) {
@@ -73,9 +75,9 @@ export abstract class CommandHelper extends Manager {
 
         return this.runSlashSubOrGroup(
             selectMenuInteraction,
-            await import(
-                `${mainCommandDirectory}/subcommands/${pickedSubcommand}`
-            )
+            loadCommonJsModule<SlashSubcommand>(
+                `${mainCommandDirectory}/subcommands/${pickedSubcommand}`,
+            ),
         );
     }
 
@@ -126,51 +128,27 @@ export abstract class CommandHelper extends Manager {
 
     static getLocale(
         input: BaseInteraction | BaseGuildTextChannel | Snowflake | User,
-        guildId?: Snowflake
+        guildId?: Snowflake,
     ): Language {
-        let language: Language | undefined;
+        if (input instanceof BaseInteraction) {
+            return getContainer()
+                .resolve(dependencyTokens.localeService)
+                .getLanguageForInteraction(input);
+        }
 
         if (
-            (input instanceof BaseInteraction &&
-                input.channel?.type === ChannelType.DM) ||
             input instanceof User ||
             // This indicates user ID.
             (typeof input === "string" && guildId === undefined)
         ) {
-            if (input instanceof BaseInteraction) {
-                switch (input.locale) {
-                    case Locale.Korean:
-                        language = "kr";
-                        break;
-                    case Locale.SpanishES:
-                        language = "es";
-                        break;
-                    case Locale.Indonesian:
-                        language = "id";
-                        break;
-                }
-            }
-
-            return (
-                language ??
-                this.getUserPreferredLocale(
-                    input instanceof BaseInteraction
-                        ? input.user.id
-                        : input instanceof User
-                          ? input.id
-                          : input
-                )
+            return this.getUserPreferredLocale(
+                input instanceof User ? input.id : input,
             );
         }
 
         let channelId: Snowflake;
 
-        if (input instanceof BaseInteraction) {
-            channelId = input.channel?.isThread()
-                ? input.channel.parentId!
-                : input.channelId!;
-            guildId = input.guildId!;
-        } else if (input instanceof ThreadChannel) {
+        if (input instanceof ThreadChannel) {
             channelId = input.parentId!;
             guildId = input.guildId;
         } else if (input instanceof BaseGuildTextChannel) {
@@ -213,7 +191,7 @@ export abstract class CommandHelper extends Manager {
     static getUserPreferredLocale(userId: Snowflake): Language;
 
     static getUserPreferredLocale(
-        input: BaseInteraction | Snowflake | User
+        input: BaseInteraction | Snowflake | User,
     ): Language {
         const id =
             input instanceof BaseInteraction
@@ -236,14 +214,14 @@ export abstract class CommandHelper extends Manager {
      */
     static runSlashSubcommandOrGroup(
         interaction: ChatInputCommandInteraction,
-        language: Language = this.getLocale(interaction)
+        language: Language = this.getLocale(interaction),
     ): Promise<unknown> {
         if (interaction.options.getSubcommandGroup(false)) {
             return this.runSlashSubcommandGroup(interaction, language);
         } else {
             return this.runSlashSubcommandFromInteraction(
                 interaction,
-                language
+                language,
             );
         }
     }
@@ -256,12 +234,12 @@ export abstract class CommandHelper extends Manager {
      */
     static runSlashSubcommandFromInteraction(
         interaction: ChatInputCommandInteraction,
-        language: Language = this.getLocale(interaction)
+        language: Language = this.getLocale(interaction),
     ): Promise<unknown> {
         return this.runSlashSubOrGroup(
             interaction,
             this.getSlashSubcommand(interaction),
-            language
+            language,
         );
     }
 
@@ -275,12 +253,12 @@ export abstract class CommandHelper extends Manager {
      */
     static runSlashSubcommandGroup(
         interaction: ChatInputCommandInteraction,
-        language: Language = this.getLocale(interaction)
+        language: Language = this.getLocale(interaction),
     ): Promise<unknown> {
         return this.runSlashSubOrGroup(
             interaction,
             this.getSlashSubcommandGroup(interaction),
-            language
+            language,
         );
     }
 
@@ -294,14 +272,14 @@ export abstract class CommandHelper extends Manager {
     private static runSlashSubOrGroup(
         interaction: ChatInputCommandInteraction | StringSelectMenuInteraction,
         subcommand?: SlashSubcommand,
-        language: Language = this.getLocale(interaction)
+        language: Language = this.getLocale(interaction),
     ): Promise<unknown> {
         const localization = this.getLocalization(language);
 
         if (!subcommand) {
             return InteractionHelper.reply(interaction, {
                 content: MessageCreator.createReject(
-                    localization.getTranslation("commandNotFound")
+                    localization.getTranslation("commandNotFound"),
                 ),
             });
         }
@@ -310,25 +288,41 @@ export abstract class CommandHelper extends Manager {
             subcommand.config?.permissions &&
             !this.userFulfillsCommandPermission(
                 interaction,
-                subcommand.config.permissions
+                subcommand.config.permissions,
             )
         ) {
             interaction.ephemeral = true;
 
             return InteractionHelper.reply(interaction, {
-                content: MessageCreator.createReject(
-                    `${new ConstantsLocalization(language).getTranslation(
-                        Constants.noPermissionReject
-                    )} ${localization.getTranslation(
-                        "permissionsRequired"
-                    )}: \`${PermissionHelper.getPermissionString(
-                        subcommand.config.permissions
-                    )}\`.`
+                content: this.buildPermissionRejection(
+                    language,
+                    subcommand.config.permissions,
                 ),
             });
         }
 
         return subcommand.run(this.client, interaction);
+    }
+
+    /**
+     * Builds the message that tells a user they lack the permissions a
+     * subcommand group or subcommand requires.
+     *
+     * @param language The language of the message.
+     * @param permissions The permissions that are required.
+     * @returns The message.
+     */
+    static buildPermissionRejection(
+        language: Language,
+        permissions: Permission[],
+    ): string {
+        return MessageCreator.createReject(
+            `${new ConstantsLocalization(language).getTranslation(
+                Constants.noPermissionReject,
+            )} ${this.getLocalization(language).getTranslation(
+                "permissionsRequired",
+            )}: \`${PermissionHelper.getPermissionString(permissions)}\`.`,
+        );
     }
 
     /**
@@ -338,7 +332,7 @@ export abstract class CommandHelper extends Manager {
      * @returns The subcommand, if found.
      */
     static getSlashSubcommand(
-        interaction: ChatInputCommandInteraction
+        interaction: ChatInputCommandInteraction,
     ): SlashSubcommand | undefined {
         if (!interaction.options.getSubcommand(false)) {
             return;
@@ -364,7 +358,7 @@ export abstract class CommandHelper extends Manager {
      * @returns The subcommand group, if found.
      */
     static getSlashSubcommandGroup(
-        interaction: ChatInputCommandInteraction
+        interaction: ChatInputCommandInteraction,
     ): SlashSubcommand | undefined {
         if (!interaction.options.getSubcommandGroup(false)) {
             return;
@@ -389,7 +383,7 @@ export abstract class CommandHelper extends Manager {
      */
     static userFulfillsCommandPermission(
         interaction: BaseInteraction,
-        permissions: Permission[]
+        permissions: Permission[],
     ): boolean {
         for (const p of permissions) {
             switch (p) {
@@ -403,7 +397,7 @@ export abstract class CommandHelper extends Manager {
 
         return this.checkPermission(
             interaction,
-            ...(permissions as PermissionResolvable[])
+            ...(permissions as PermissionResolvable[]),
         );
     }
 
@@ -443,7 +437,7 @@ export abstract class CommandHelper extends Manager {
         // Hierarchy: global --> guild --> channel
         if (
             CommandUtilManager.globallyDisabledCommands.get(
-                interaction.commandName
+                interaction.commandName,
             ) === -1
         ) {
             return false;
@@ -451,7 +445,7 @@ export abstract class CommandHelper extends Manager {
 
         if (interaction.inGuild()) {
             const guildSetting = CommandUtilManager.guildDisabledCommands.get(
-                interaction.guildId
+                interaction.guildId,
             );
 
             if (guildSetting?.get(interaction.commandName)?.cooldown === -1) {
@@ -507,17 +501,11 @@ export abstract class CommandHelper extends Manager {
      */
     static setCooldown(
         key: ChannelCooldownKey | GlobalCooldownKey,
-        cooldown: number
+        cooldown: number,
     ): void {
-        if (cooldown === 0) {
-            return;
-        }
-
-        CacheManager.activeCommandCooldowns.add(key);
-
-        setTimeout(() => {
-            CacheManager.activeCommandCooldowns.delete(key);
-        }, cooldown * 1000);
+        getContainer()
+            .resolve(dependencyTokens.cooldownStore)
+            .activate(key, cooldown);
     }
 
     /**
@@ -527,9 +515,11 @@ export abstract class CommandHelper extends Manager {
      * @returns Whether the cooldown with the specified key still exists.
      */
     static isCooldownActive(
-        key: ChannelCooldownKey | GlobalCooldownKey
+        key: ChannelCooldownKey | GlobalCooldownKey,
     ): boolean {
-        return CacheManager.activeCommandCooldowns.has(key);
+        return getContainer()
+            .resolve(dependencyTokens.cooldownStore)
+            .isActive(key);
     }
 
     /**
@@ -558,7 +548,7 @@ export abstract class CommandHelper extends Manager {
      * @param language The language to localize.
      */
     private static getLocalization(
-        language: Language
+        language: Language,
     ): CommandHelperLocalization {
         return new CommandHelperLocalization(language);
     }

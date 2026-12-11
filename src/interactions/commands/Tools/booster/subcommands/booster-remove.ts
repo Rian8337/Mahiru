@@ -1,53 +1,79 @@
-import { DatabaseManager } from "@database/DatabaseManager";
-import { SlashSubcommand } from "@structures/core/SlashSubcommand";
-import { MessageCreator } from "@utils/creators/MessageCreator";
-import { InteractionHelper } from "@utils/helpers/InteractionHelper";
+import { SubcommandInteractionHandler } from "@core/interactions/decorators";
+import type { ISubcommandInteractionHandler } from "@core/interactions/handlers";
+import type { InteractionHandlerContext } from "@core/interactions/InteractionHandlerContext";
+import type { SubcommandMeta } from "@core/interactions/meta";
+import { dependencyTokens } from "@dependencies/tokens";
+import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import type { IMessageFormatter } from "@discord/IMessageFormatter";
+import type { IBoosterRoleService } from "@services/booster/IBoosterRoleService";
+import {
+    SlashCommandSubcommandBuilder,
+    type ChatInputCommandInteraction,
+} from "discord.js";
+import { inject } from "tsyringe";
 
-export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
-    if (!interaction.inCachedGuild()) {
-        return;
-    }
+@SubcommandInteractionHandler()
+export class BoosterRemoveSubcommand implements ISubcommandInteractionHandler {
+    readonly data = new SlashCommandSubcommandBuilder()
+        .setName("remove")
+        .setDescription("Remove your booster role.");
 
-    await InteractionHelper.deferReply(interaction);
+    readonly meta = {} satisfies SubcommandMeta;
 
-    const userBoosterRole =
-        await DatabaseManager.aliceDb.collections.boosterRole.getFromDiscordId(
+    constructor(
+        @inject(dependencyTokens.boosterRoleService)
+        private readonly boosterRoleService: IBoosterRoleService,
+        @inject(dependencyTokens.interactionResponder)
+        private readonly responder: IInteractionResponder,
+        @inject(dependencyTokens.messageFormatter)
+        private readonly formatter: IMessageFormatter,
+    ) {}
+
+    async run({
+        interaction,
+    }: InteractionHandlerContext<ChatInputCommandInteraction>): Promise<void> {
+        if (!interaction.inCachedGuild()) {
+            return;
+        }
+
+        await this.responder.deferReply(interaction);
+
+        const roleId = await this.boosterRoleService.getOwnedRoleId(
             interaction.user.id,
         );
 
-    if (!userBoosterRole) {
-        await InteractionHelper.reply(interaction, {
-            content: MessageCreator.createReject(
-                "I'm sorry, you do not have a booster role!",
+        if (!roleId) {
+            await this.responder.reply(interaction, {
+                content: this.formatter.formatReject(
+                    "I'm sorry, you do not have a booster role!",
+                ),
+            });
+
+            return;
+        }
+
+        const role = await interaction.guild.roles.fetch(roleId);
+
+        if (!role) {
+            await this.responder.reply(interaction, {
+                content: this.formatter.formatReject(
+                    "I'm sorry, I could not find your booster role!",
+                ),
+            });
+
+            return;
+        }
+
+        await role.delete(
+            `Booster role removed by ${interaction.user.tag} (${interaction.user.id})`,
+        );
+
+        await this.boosterRoleService.removeRecord(interaction.user.id);
+
+        await this.responder.reply(interaction, {
+            content: this.formatter.formatAccept(
+                "Successfully removed your booster role.",
             ),
         });
-
-        return;
     }
-
-    const role = await interaction.guild.roles.fetch(userBoosterRole.roleId);
-
-    if (!role) {
-        await InteractionHelper.reply(interaction, {
-            content: MessageCreator.createReject(
-                "I'm sorry, I could not find your booster role!",
-            ),
-        });
-
-        return;
-    }
-
-    await role.delete(
-        `Booster role removed by ${interaction.user.tag} (${interaction.user.id})`,
-    );
-
-    await DatabaseManager.aliceDb.collections.boosterRole.deleteFromDiscordId(
-        interaction.user.id,
-    );
-
-    await InteractionHelper.reply(interaction, {
-        content: MessageCreator.createAccept(
-            "Successfully removed your booster role.",
-        ),
-    });
-};
+}

@@ -9,7 +9,7 @@ import { BaseTicketPresetProcessor } from "./BaseTicketPresetProcessor";
 import { ProcessedSupportTicketPreset } from "@structures/utils/ProcessedSupportTicketPreset";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
-import { ModalRepliableInteraction } from "@structures/core/ModalRepliableInteraction";
+import { ModalRepliableInteraction } from "@discord/ModalRepliableInteraction";
 import { DatabaseSupportTicketPreset } from "@structures/database/aliceDb/DatabaseSupportTicketPreset";
 
 /**

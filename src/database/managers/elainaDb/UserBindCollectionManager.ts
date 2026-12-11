@@ -1,5 +1,5 @@
 import { UserBind } from "@database/utils/elainaDb/UserBind";
-import { DatabaseUserBind } from "structures/database/elainaDb/DatabaseUserBind";
+import { DatabaseUserBind } from "@structures/database/elainaDb/DatabaseUserBind";
 import { DatabaseCollectionManager } from "../DatabaseCollectionManager";
 import { FindOptions } from "mongodb";
 import {

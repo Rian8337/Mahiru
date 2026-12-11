@@ -1,8 +1,8 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { DatabaseCollectionManager } from "@database/managers/DatabaseCollectionManager";
 import { GuildSettings } from "@database/utils/aliceDb/GuildSettings";
-import { OperationResult } from "structures/core/OperationResult";
-import { DatabaseGuildSettings } from "structures/database/aliceDb/DatabaseGuildSettings";
+import { OperationResult } from "@structures/core/OperationResult";
+import { DatabaseGuildSettings } from "@structures/database/aliceDb/DatabaseGuildSettings";
 import { Language } from "@localization/base/Language";
 import { CacheManager } from "@utils/managers/CacheManager";
 import { Snowflake } from "discord.js";

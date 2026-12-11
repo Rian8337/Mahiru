@@ -1,6 +1,6 @@
 import { Constants } from "@core/Constants";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
 import { PPLocalization } from "@localization/interactions/commands/osu!droid Elaina PP Project/pp/PPLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";

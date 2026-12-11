@@ -12,25 +12,25 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     }
 
     const localization = new TimeoutLocalization(
-        CommandHelper.getLocale(interaction)
+        CommandHelper.getLocale(interaction),
     );
 
     await InteractionHelper.deferReply(interaction);
 
     const toTimeout = await interaction.guild.members.fetch(
-        interaction.options.getUser("user", true)
+        interaction.options.getUser("user", true),
     );
 
     if (!toTimeout) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
-                localization.getTranslation("userToTimeoutNotFound")
+                localization.getTranslation("userToTimeoutNotFound"),
             ),
         });
     }
 
     const duration = CommandHelper.convertStringTimeFormat(
-        interaction.options.getString("duration", true)
+        interaction.options.getString("duration", true),
     );
 
     const reason = interaction.options.getString("reason", true);
@@ -40,14 +40,14 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
         toTimeout,
         reason,
         duration > 0 ? duration : Number.POSITIVE_INFINITY,
-        localization.language
+        localization.language,
     );
 
     if (result.failed()) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
                 localization.getTranslation("timeoutFailed"),
-                result.reason
+                result.reason,
             ),
         });
     }
@@ -58,9 +58,9 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
             Number.isFinite(duration)
                 ? DateTimeFormatHelper.secondsToDHMS(
                       duration,
-                      localization.language
+                      localization.language,
                   )
-                : localization.getTranslation("indefiniteTimeout")
+                : localization.getTranslation("indefiniteTimeout"),
         ),
     });
 };

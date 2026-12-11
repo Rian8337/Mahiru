@@ -3,12 +3,12 @@ import { BotinfoLocalization } from "@localization/interactions/commands/General
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { GuildMember, hyperlink } from "discord.js";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { DateTimeFormatHelper } from "@utils/helpers/DateTimeFormatHelper";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 import { StringHelper } from "@utils/helpers/StringHelper";
 //@ts-expect-error: package.json will be included in distribution folder otherwise
-import packageJson from "../../../../../package.json" assert { type: "json" };
+import packageJson from "../../../../../package.json" with { type: "json" };
 
 export const run: SlashCommand["run"] = async (client, interaction) => {
     const localization = new BotinfoLocalization(

@@ -1,6 +1,6 @@
 import { EventHelper } from "@utils/helpers/EventHelper";
 import { Guild } from "discord.js";
-import { Event } from "structures/core/Event";
+import { Event } from "@structures/core/Event";
 
 export const run: Event["run"] = async (
     client,

@@ -10,7 +10,7 @@ export const run: EventUtil["run"] = async (_, member: GuildMember) => {
     }
 
     const guildConfig = CacheManager.guildPunishmentConfigs.get(
-        member.guild.id
+        member.guild.id,
     );
 
     if (!guildConfig?.permanentTimeoutRole) {
@@ -22,7 +22,7 @@ export const run: EventUtil["run"] = async (_, member: GuildMember) => {
     }
 
     await DatabaseManager.aliceDb.collections.indefiniteTimeout.addUser(
-        member.id
+        member.id,
     );
 };
 

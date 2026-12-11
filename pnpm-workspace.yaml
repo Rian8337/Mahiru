@@ -5,17 +5,18 @@ allowBuilds:
   canvas: true
   'erlpack@https://codeload.github.com/discord/erlpack/tar.gz/2a4c0e832f3cd4e07c92d4baec326a631ed50f59': true
   es5-ext: true
+  mongodb-memory-server: false
   protobufjs: true
   utf-8-validate: true
   youtube-dl-exec: true
   zlib-sync: true
 minimumReleaseAgeExclude:
-  - '@rian8337/osu-base@4.0.0-beta.104'
-  - '@rian8337/osu-difficulty-calculator@4.0.0-beta.104'
-  - '@rian8337/osu-droid-replay@4.0.0-beta.104'
-  - '@rian8337/osu-droid-replay-analyzer@4.0.0-beta.104'
-  - '@rian8337/osu-droid-utilities@4.0.0-beta.104'
-  - '@rian8337/osu-rebalance-difficulty-calculator@4.0.0-beta.104'
+  - '@rian8337/osu-base@4.0.0-beta.106'
+  - '@rian8337/osu-difficulty-calculator@4.0.0-beta.106'
+  - '@rian8337/osu-droid-replay@4.0.0-beta.106'
+  - '@rian8337/osu-droid-replay-analyzer@4.0.0-beta.106'
+  - '@rian8337/osu-droid-utilities@4.0.0-beta.106'
+  - '@rian8337/osu-rebalance-difficulty-calculator@4.0.0-beta.106'
 onlyBuiltDependencies:
   - '@discordjs/opus'
   - bufferutil

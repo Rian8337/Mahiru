@@ -1,5 +1,5 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { DatabaseRestoredPlayerCredentials } from "structures/database/aliceDb/DatabaseRestoredPlayerCredentials";
+import { DatabaseRestoredPlayerCredentials } from "@structures/database/aliceDb/DatabaseRestoredPlayerCredentials";
 import { Manager } from "@utils/base/Manager";
 
 /**

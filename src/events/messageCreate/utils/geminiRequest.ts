@@ -3,7 +3,9 @@ import { GoogleGenAI } from "@google/genai";
 import { EventUtil } from "@structures/core/EventUtil";
 import { heading, HeadingLevel, Message } from "discord.js";
 
-const ai = new GoogleGenAI({});
+// Pinned to v1beta on purpose: @google/genai 3 defaults to v1, and this keeps
+// the endpoint the bot used before that upgrade.
+const ai = new GoogleGenAI({ apiVersion: "v1beta" });
 
 export const run: EventUtil["run"] = async (_, message: Message) => {
     if (

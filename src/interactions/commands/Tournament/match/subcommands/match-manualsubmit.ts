@@ -14,11 +14,11 @@ import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 import { LocaleHelper } from "@utils/helpers/LocaleHelper";
 import { StringHelper } from "@utils/helpers/StringHelper";
 import { bold } from "discord.js";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 
 export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     const localization = new MatchLocalization(
-        CommandHelper.getLocale(interaction)
+        CommandHelper.getLocale(interaction),
     );
 
     const id = interaction.options.getString("id", true);
@@ -39,7 +39,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     if (!match) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
-                localization.getTranslation("matchDoesntExist")
+                localization.getTranslation("matchDoesntExist"),
             ),
         });
     }
@@ -52,7 +52,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
                 localization.getTranslation("teamPlayerCountDoesntMatch"),
                 "1",
                 Math.ceil(match.player.length / 2).toLocaleString(BCP47),
-                team1Scores.length.toLocaleString(BCP47)
+                team1Scores.length.toLocaleString(BCP47),
             ),
         });
     }
@@ -63,20 +63,20 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
                 localization.getTranslation("teamPlayerCountDoesntMatch"),
                 "2",
                 Math.floor(match.player.length / 2).toLocaleString(BCP47),
-                team2Scores.length.toLocaleString(BCP47)
+                team2Scores.length.toLocaleString(BCP47),
             ),
         });
     }
 
     const pool =
         await DatabaseManager.elainaDb.collections.tournamentMappool.getFromId(
-            match.matchid.split(".").shift()!
+            match.matchid.split(".").shift()!,
         );
 
     if (!pool) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
-                localization.getTranslation("mappoolNotFound")
+                localization.getTranslation("mappoolNotFound"),
             ),
         });
     }
@@ -86,7 +86,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     if (!map) {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
-                localization.getTranslation("mapNotFound")
+                localization.getTranslation("mapNotFound"),
             ),
         });
     }
@@ -101,7 +101,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
     for (let i = 0; i < match.player.length; ++i) {
         const scoreData =
             (i % 2 === 0 ? team1Scores : team2Scores)[Math.floor(i / 2)]?.split(
-                " "
+                " ",
             ) ?? [];
 
         if (
@@ -113,7 +113,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
                     localization.getTranslation("scoreDataInvalid"),
                     ((i % 2) + 1).toLocaleString(BCP47),
                     Math.floor(i / 2).toLocaleString(BCP47),
-                    scoreData.join(" ")
+                    scoreData.join(" "),
                 ),
             });
         }
@@ -134,18 +134,18 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
             parseInt(scoreData[0]),
             parseFloat(scoreData[1]) / 100,
             parseInt(scoreData[2]),
-            mods
+            mods,
         );
 
         scoreList.push(scoreV2);
 
         const scoreString = `${match.player[i][0]} - (N/A): ${bold(
-            scoreV2.toString()
+            scoreV2.toString(),
         )} - ${parseFloat(scoreData[1]).toFixed(2)}% - ${scoreData[2]} ${
             Symbols.missIcon
         }\n`;
         const failString = `${match.player[i][0]} - (N/A): ${bold(
-            "0"
+            "0",
         )} - ${bold(localization.getTranslation("failed"))}`;
 
         if (i % 2 === 0) {
@@ -166,7 +166,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
         team1OverallScore > team2OverallScore
             ? match.team[0][0]
             : match.team[1][0],
-        Math.abs(team1OverallScore - team2OverallScore).toLocaleString(BCP47)
+        Math.abs(team1OverallScore - team2OverallScore).toLocaleString(BCP47),
     );
 
     if (team1OverallScore > team2OverallScore) {
@@ -199,7 +199,7 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
             {
                 name: "=================================",
                 value: bold(description),
-            }
+            },
         );
 
     // Red team wins
@@ -219,14 +219,14 @@ export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
         return InteractionHelper.reply(interaction, {
             content: MessageCreator.createReject(
                 localization.getTranslation("submitMatchFailed"),
-                finalResult.reason
+                finalResult.reason,
             ),
         });
     }
 
     InteractionHelper.reply(interaction, {
         content: MessageCreator.createAccept(
-            localization.getTranslation("submitMatchSuccessful")
+            localization.getTranslation("submitMatchSuccessful"),
         ),
         embeds: [resultEmbed, summaryEmbed],
     });

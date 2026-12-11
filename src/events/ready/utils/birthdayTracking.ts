@@ -2,13 +2,13 @@ import { Config } from "@core/Config";
 import { Constants } from "@core/Constants";
 import { DatabaseManager } from "@database/DatabaseManager";
 import { Symbols } from "@enums/utils/Symbols";
-import { EventUtil } from "structures/core/EventUtil";
-import { DatabaseBirthday } from "structures/database/aliceDb/DatabaseBirthday";
+import { EventUtil } from "@structures/core/EventUtil";
+import { DatabaseBirthday } from "@structures/database/aliceDb/DatabaseBirthday";
 import { BirthdayTrackingLocalization } from "@localization/events/ready/birthdayTracking/BirthdayTrackingLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
-import { consola } from "consola";
+import consola from "consola";
 
 export const run: EventUtil["run"] = async (client) => {
     const interval = setInterval(async () => {

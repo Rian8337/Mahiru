@@ -65,9 +65,10 @@ export class DroidBeatmapDifficultyHelper extends BeatmapDifficultyHelper<
         calcResult:
             | PerformanceCalculationResult<IDroidPerformanceAttributes>
             | RebalancePerformanceCalculationResult<IRebalanceDroidPerformanceAttributes>,
-        replay?: ReplayAnalyzer
+        replay?: ReplayAnalyzer,
     ): Promise<void> {
-        const difficultyAttributes = calcResult.difficultyAttributes as | ExtendedDroidDifficultyAttributes
+        const difficultyAttributes = calcResult.difficultyAttributes as
+            | ExtendedDroidDifficultyAttributes
             | RebalanceExtendedDroidDifficultyAttributes;
 
         if (!ThreeFingerChecker.isEligibleToDetect(difficultyAttributes)) {
@@ -107,7 +108,7 @@ export class DroidBeatmapDifficultyHelper extends BeatmapDifficultyHelper<
         attributes: ExtendedDroidDifficultyAttributes,
         tapPenalty?: number,
         sliderCheesePenalty?: number,
-        replay?: ReplayAnalyzer
+        replay?: ReplayAnalyzer,
     ): Promise<PerformanceCalculationResult<IDroidPerformanceAttributes>>;
 
     /**
@@ -127,7 +128,7 @@ export class DroidBeatmapDifficultyHelper extends BeatmapDifficultyHelper<
         attributes: RebalanceExtendedDroidDifficultyAttributes,
         tapPenalty?: number,
         sliderCheesePenalty?: number,
-        replay?: ReplayAnalyzer
+        replay?: ReplayAnalyzer,
     ): Promise<
         RebalancePerformanceCalculationResult<IRebalanceDroidPerformanceAttributes>
     >;
@@ -140,7 +141,7 @@ export class DroidBeatmapDifficultyHelper extends BeatmapDifficultyHelper<
             | RebalanceExtendedDroidDifficultyAttributes,
         tapPenalty = 1,
         sliderCheesePenalty?: number,
-        replay?: ReplayAnalyzer
+        replay?: ReplayAnalyzer,
     ): Promise<
         | PerformanceCalculationResult<IDroidPerformanceAttributes>
         | RebalancePerformanceCalculationResult<IRebalanceDroidPerformanceAttributes>
@@ -161,12 +162,12 @@ export class DroidBeatmapDifficultyHelper extends BeatmapDifficultyHelper<
         if (attributes.mode === "live") {
             return diffCalcHelper.calculateBeatmapPerformance(
                 attributes,
-                calculationParams
+                calculationParams,
             );
         } else {
             return diffCalcHelper.calculateBeatmapRebalancePerformance(
                 attributes,
-                calculationParams
+                calculationParams,
             );
         }
     }
@@ -185,7 +186,7 @@ export class DroidBeatmapDifficultyHelper extends BeatmapDifficultyHelper<
         calcResult:
             | PerformanceCalculationResult<IDroidPerformanceAttributes>
             | RebalancePerformanceCalculationResult<IRebalanceDroidPerformanceAttributes>,
-        replay?: ReplayAnalyzer
+        replay?: ReplayAnalyzer,
     ): Promise<void> {
         if (beatmap.hitObjects.sliders === 0) {
             return;

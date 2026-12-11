@@ -1,9 +1,9 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { PrototypePP } from "@database/utils/aliceDb/PrototypePP";
 import { MessageCreator } from "@utils/creators/MessageCreator";
-import { AttachmentBuilder, inlineCode } from "discord.js";
+import { AttachmentBuilder } from "discord.js";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
 import { ModValidationHelper } from "@utils/helpers/ModValidationHelper";
 import { PPLocalization } from "@localization/interactions/commands/osu!droid Elaina PP Project/pp/PPLocalization";

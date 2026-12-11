@@ -1,5 +1,5 @@
 import { BaseDocument } from "../BaseDocument";
-import { TournamentBeatmap } from "structures/tournament/TournamentBeatmap";
+import { TournamentBeatmap } from "@structures/tournament/TournamentBeatmap";
 
 /**
  * Represents a mappool for tournament.

@@ -1,6 +1,6 @@
 import { Message, Snowflake } from "discord.js";
 import { Symbols } from "@enums/utils/Symbols";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { StringHelper } from "@utils/helpers/StringHelper";
 import { CuteNoLewdLocalization } from "@localization/events/messageCreate/cuteNoLewd/CuteNoLewdLocalization";

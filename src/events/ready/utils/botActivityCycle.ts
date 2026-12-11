@@ -1,5 +1,5 @@
 import { Config } from "@core/Config";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { ArrayHelper } from "@utils/helpers/ArrayHelper";
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
 import { ActivityType } from "discord.js";

@@ -1,4 +1,4 @@
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { LoungeLockManager } from "@utils/managers/LoungeLockManager";
 import { FancyLocalization } from "@localization/interactions/commands/Bot Creators/fancy/FancyLocalization";

@@ -1,7 +1,7 @@
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { DatabaseManager } from "@database/DatabaseManager";
 import { MessageButtonCreator } from "@utils/creators/MessageButtonCreator";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { UserbindLocalization } from "@localization/interactions/commands/osu! and osu!droid/userbind/UserbindLocalization";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";

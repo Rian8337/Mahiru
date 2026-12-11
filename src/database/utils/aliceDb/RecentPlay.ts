@@ -1,6 +1,9 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { officialPool } from "@database/official/OfficialDatabasePool";
-import { constructOfficialDatabaseTable, OfficialDatabaseTables } from "@database/official/OfficialDatabaseTables";
+import { getOfficialPool } from "@database/official/OfficialDatabasePool";
+import {
+    constructOfficialDatabaseTable,
+    OfficialDatabaseTables,
+} from "@database/official/OfficialDatabaseTables";
 import { OfficialDatabaseBeatmapDifficulty } from "@database/official/schema/OfficialDatabaseBeatmapDifficulty";
 import {
     Accuracy,
@@ -8,7 +11,7 @@ import {
     DroidScoreMultiplierCalculator,
     ModMap,
     ModUtil,
-    ScoreRank
+    ScoreRank,
 } from "@rian8337/osu-base";
 import {
     DroidDifficultyAttributes,
@@ -149,10 +152,17 @@ export class RecentPlay extends Manager {
      */
     async getTotalScore(): Promise<number> {
         if (this.scoreMultiplier === null) {
-            const difficultyMetadata = await officialPool.query<RowDataPacket[]>(
-                `SELECT * FROM ${constructOfficialDatabaseTable(OfficialDatabaseTables.beatmapDifficulty)} WHERE beatmap_hash = ? LIMIT 1`,
-                [this.hash],
-            ).then(rows => rows[0].at(0) as OfficialDatabaseBeatmapDifficulty | undefined);
+            const difficultyMetadata = await getOfficialPool()
+                .query<RowDataPacket[]>(
+                    `SELECT * FROM ${constructOfficialDatabaseTable(OfficialDatabaseTables.beatmapDifficulty)} WHERE beatmap_hash = ? LIMIT 1`,
+                    [this.hash],
+                )
+                .then(
+                    (rows) =>
+                        rows[0].at(0) as
+                            | OfficialDatabaseBeatmapDifficulty
+                            | undefined,
+                );
 
             let calculator: DroidScoreMultiplierCalculator;
 

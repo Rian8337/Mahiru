@@ -28,7 +28,7 @@ export const run: EventUtil["run"] = async (_, member: GuildMember) => {
 
     try {
         const background = await loadImage(
-            join(process.cwd(), "files", "images", "welcome-banner.png")
+            join(process.cwd(), "files", "images", "welcome-banner.png"),
         );
 
         ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
@@ -51,7 +51,7 @@ export const run: EventUtil["run"] = async (_, member: GuildMember) => {
 
     try {
         const avatar = await loadImage(
-            member.displayAvatarURL({ extension: "png", size: 128 })
+            member.displayAvatarURL({ extension: "png", size: 128 }),
         );
 
         ctx.save();
@@ -91,7 +91,7 @@ export const run: EventUtil["run"] = async (_, member: GuildMember) => {
 
     await channel.send({
         content: MessageCreator.createAccept(
-            `Welcome to the server, ${member.toString()}!`
+            `Welcome to the server, ${member.toString()}!`,
         ),
         files: [
             new AttachmentBuilder(canvas.toBuffer(), { name: "welcome.png" }),
@@ -102,7 +102,7 @@ export const run: EventUtil["run"] = async (_, member: GuildMember) => {
                     .setCustomId("initialOnboarding")
                     .setLabel("Bot Introduction")
                     .setEmoji(Symbols.wavingHand)
-                    .setStyle(ButtonStyle.Primary)
+                    .setStyle(ButtonStyle.Primary),
             ),
         ],
     });

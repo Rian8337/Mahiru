@@ -1,3 +1,4 @@
+import { Config } from "@core/Config";
 import { TatsuAPIGuildMemberRanking } from "@structures/utils/TatsuAPIGuildMemberRanking";
 import { Snowflake } from "discord.js";
 import { RESTManager } from "./RESTManager";
@@ -21,7 +22,7 @@ export abstract class TatsuRESTManager extends RESTManager {
             `https://api.tatsu.gg/v1/guilds/${guildId}/rankings/members/${userId}/all`,
             {
                 headers: {
-                    Authorization: process.env.TATSU_API_KEY!,
+                    Authorization: Config.env.TATSU_API_KEY!,
                 },
             },
         );

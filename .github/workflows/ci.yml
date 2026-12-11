@@ -20,10 +20,10 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
 
-      - name: Install Node.js v24
+      - name: Install Node.js v26
         uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version: 26
           cache: 'pnpm'
 
       - name: Install main dependencies
@@ -33,6 +33,30 @@ jobs:
       - name: Type Check
         shell: bash
         run: pnpm type-check
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install Node.js v26
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: 'pnpm'
+
+      - name: Install main dependencies
+        shell: bash
+        run: pnpm i
+
+      - name: Lint
+        shell: bash
+        run: pnpm lint
 
   test:
     name: Test
@@ -44,15 +68,21 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
 
-      - name: Install Node.js v24
+      - name: Install Node.js v26
         uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version: 26
           cache: 'pnpm'
 
       - name: Install main dependencies
         shell: bash
         run: pnpm i
+
+      - name: Cache MongoDB binaries
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
 
       - name: Test
         shell: bash

@@ -1,13 +1,13 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { Challenge } from "@database/utils/aliceDb/Challenge";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { Collection, TextChannel, User } from "discord.js";
 import { ChallengeCollectionManager } from "@database/managers/aliceDb/ChallengeCollectionManager";
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
 import { Config } from "@core/Config";
-import { OperationResult } from "structures/core/OperationResult";
-import { consola } from "consola";
+import { OperationResult } from "@structures/core/OperationResult";
+import consola from "consola";
 
 export const run: EventUtil["run"] = async (client) => {
     if (!Config.isDebug) {

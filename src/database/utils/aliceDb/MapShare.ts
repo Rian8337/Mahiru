@@ -1,8 +1,8 @@
 import { Constants } from "@core/Constants";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { DatabaseMapShare } from "structures/database/aliceDb/DatabaseMapShare";
-import { OperationResult } from "structures/core/OperationResult";
-import { MapShareSubmissionStatus } from "structures/utils/MapShareSubmissionStatus";
+import { DatabaseMapShare } from "@structures/database/aliceDb/DatabaseMapShare";
+import { OperationResult } from "@structures/core/OperationResult";
+import { MapShareSubmissionStatus } from "@structures/utils/MapShareSubmissionStatus";
 import { Manager } from "@utils/base/Manager";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { ObjectId } from "mongodb";

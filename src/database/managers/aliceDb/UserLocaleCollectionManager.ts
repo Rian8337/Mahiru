@@ -1,6 +1,6 @@
 import { UserLocale } from "@database/utils/aliceDb/UserLocale";
-import { OperationResult } from "structures/core/OperationResult";
-import { DatabaseUserLocale } from "structures/database/aliceDb/DatabaseUserLocale";
+import { OperationResult } from "@structures/core/OperationResult";
+import { DatabaseUserLocale } from "@structures/database/aliceDb/DatabaseUserLocale";
 import { Language } from "@localization/base/Language";
 import { CacheManager } from "@utils/managers/CacheManager";
 import { Snowflake } from "discord.js";

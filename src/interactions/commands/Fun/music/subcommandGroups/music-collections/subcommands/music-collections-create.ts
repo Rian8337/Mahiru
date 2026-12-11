@@ -1,7 +1,7 @@
 import { DatabaseManager } from "@database/DatabaseManager";
 import { MusicCollection } from "@database/utils/aliceDb/MusicCollection";
-import { OperationResult } from "structures/core/OperationResult";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { OperationResult } from "@structures/core/OperationResult";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { MusicLocalization } from "@localization/interactions/commands/Fun/music/MusicLocalization";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { SelectMenuCreator } from "@utils/creators/SelectMenuCreator";

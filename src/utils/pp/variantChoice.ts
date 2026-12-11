@@ -5,7 +5,11 @@ import { PPVariantSummary } from "@structures/utils/PPVariantSummary";
  * The outcome of checking a resolved variant.
  */
 export type VariantCheckResult =
-    "ok" | "notFound" | "unavailable" | "wrongMode" | "listUnavailable";
+    | "ok"
+    | "notFound"
+    | "unavailable"
+    | "wrongMode"
+    | "listUnavailable";
 
 /**
  * The localization keys that a command uses to reject a variant.

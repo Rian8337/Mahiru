@@ -9,12 +9,14 @@ import {
     UserApplicationCommandData,
 } from "discord.js";
 import { CommandCategory } from "@enums/core/CommandCategory";
-import { SlashCommand } from "structures/core/SlashCommand";
+import { SlashCommand } from "@structures/core/SlashCommand";
 import { MessageCreator } from "@utils/creators/MessageCreator";
-import { ApplicationCommandData } from "discord.js";
+import { ApplicationCommandDataResolvable } from "discord.js";
 import { DeployLocalization } from "@localization/interactions/commands/Bot Creators/deploy/DeployLocalization";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { InteractionHelper } from "@utils/helpers/InteractionHelper";
+import { getContainer } from "@dependencies/container";
+import { dependencyTokens } from "@dependencies/tokens";
 
 export const run: SlashCommand["run"] = async (client, interaction) => {
     if (!interaction.channel?.isSendable()) {
@@ -32,94 +34,106 @@ export const run: SlashCommand["run"] = async (client, interaction) => {
         return;
     }
 
-    let data: ApplicationCommandData;
-
     const type = <ApplicationCommandType>(
         (interaction.options.getInteger("type") ??
             ApplicationCommandType.ChatInput)
     );
 
-    switch (type) {
-        case ApplicationCommandType.PrimaryEntryPoint:
-            return;
+    // Class-based commands define their own data. Legacy commands have none, so
+    // they fall through to the legacy path below.
+    const classBasedData = getContainer()
+        .resolve(dependencyTokens.interactionRegistry)
+        .getApplicationCommandJSON(commandName, type);
 
-        case ApplicationCommandType.ChatInput: {
-            const command = client.interactions.chatInput.get(commandName);
+    let data: ApplicationCommandDataResolvable;
 
-            if (!command) {
-                return InteractionHelper.reply(interaction, {
-                    content: MessageCreator.createReject(
-                        localization.getTranslation("commandNotFound"),
-                    ),
-                });
-            }
+    if (classBasedData) {
+        data = classBasedData;
+    } else {
+        switch (type) {
+            case ApplicationCommandType.PrimaryEntryPoint:
+                return;
 
-            let memberPermissions: PermissionResolvable[] | null = null;
+            case ApplicationCommandType.ChatInput: {
+                const command = client.interactions.chatInput.get(commandName);
 
-            if (
-                command.config.permissions &&
-                command.config.integrationTypes?.includes(
-                    ApplicationIntegrationType.GuildInstall,
-                )
-            ) {
-                if (command.config.permissions.includes("BotOwner")) {
-                    memberPermissions = ["Administrator"];
-                } else if (!command.config.permissions.includes("Special")) {
-                    memberPermissions = <PermissionResolvable[]>(
-                        command.config.permissions
-                    );
+                if (!command) {
+                    return InteractionHelper.reply(interaction, {
+                        content: MessageCreator.createReject(
+                            localization.getTranslation("commandNotFound"),
+                        ),
+                    });
                 }
+
+                let memberPermissions: PermissionResolvable[] | null = null;
+
+                if (
+                    command.config.permissions &&
+                    command.config.integrationTypes?.includes(
+                        ApplicationIntegrationType.GuildInstall,
+                    )
+                ) {
+                    if (command.config.permissions.includes("BotOwner")) {
+                        memberPermissions = ["Administrator"];
+                    } else if (
+                        !command.config.permissions.includes("Special")
+                    ) {
+                        memberPermissions = <PermissionResolvable[]>(
+                            command.config.permissions
+                        );
+                    }
+                }
+
+                data = {
+                    name: command.config.name,
+                    description: command.config.description,
+                    options: command.config.options,
+                    defaultMemberPermissions: memberPermissions,
+                    contexts: command.config.contexts ?? [
+                        InteractionContextType.Guild,
+                        InteractionContextType.BotDM,
+                        InteractionContextType.PrivateChannel,
+                    ],
+                    integrationTypes: command.config.integrationTypes ?? [
+                        ApplicationIntegrationType.GuildInstall,
+                        ApplicationIntegrationType.UserInstall,
+                    ],
+                } satisfies ChatInputApplicationCommandData;
+
+                break;
             }
 
-            data = {
-                name: command.config.name,
-                description: command.config.description,
-                options: command.config.options,
-                defaultMemberPermissions: memberPermissions,
-                contexts: command.config.contexts ?? [
-                    InteractionContextType.Guild,
-                    InteractionContextType.BotDM,
-                    InteractionContextType.PrivateChannel,
-                ],
-                integrationTypes: command.config.integrationTypes ?? [
-                    ApplicationIntegrationType.GuildInstall,
-                    ApplicationIntegrationType.UserInstall,
-                ],
-            } satisfies ChatInputApplicationCommandData;
+            default: {
+                const command = (
+                    type === ApplicationCommandType.Message
+                        ? client.interactions.contextMenu.message
+                        : client.interactions.contextMenu.user
+                ).get(commandName);
 
-            break;
-        }
+                if (!command) {
+                    return InteractionHelper.reply(interaction, {
+                        content: MessageCreator.createReject(
+                            localization.getTranslation("commandNotFound"),
+                        ),
+                    });
+                }
 
-        default: {
-            const command = (
-                type === ApplicationCommandType.Message
-                    ? client.interactions.contextMenu.message
-                    : client.interactions.contextMenu.user
-            ).get(commandName);
-
-            if (!command) {
-                return InteractionHelper.reply(interaction, {
-                    content: MessageCreator.createReject(
-                        localization.getTranslation("commandNotFound"),
-                    ),
-                });
+                data = {
+                    name: command.config.name,
+                    type: type,
+                    contexts: command.config.contexts ?? [
+                        InteractionContextType.Guild,
+                        InteractionContextType.BotDM,
+                        InteractionContextType.PrivateChannel,
+                    ],
+                    integrationTypes: command.config.integrationTypes ?? [
+                        ApplicationIntegrationType.GuildInstall,
+                        ApplicationIntegrationType.UserInstall,
+                    ],
+                } satisfies
+                    | UserApplicationCommandData
+                    | MessageApplicationCommandData;
             }
-
-            data = {
-                name: command.config.name,
-                type: type,
-                contexts: command.config.contexts ?? [
-                    InteractionContextType.Guild,
-                    InteractionContextType.BotDM,
-                    InteractionContextType.PrivateChannel,
-                ],
-                integrationTypes: command.config.integrationTypes ?? [
-                    ApplicationIntegrationType.GuildInstall,
-                    ApplicationIntegrationType.UserInstall,
-                ],
-            } satisfies
-                | UserApplicationCommandData
-                | MessageApplicationCommandData;
         }
     }
 

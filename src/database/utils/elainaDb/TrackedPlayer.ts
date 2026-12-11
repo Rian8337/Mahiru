@@ -1,5 +1,5 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { DatabaseTrackedPlayer } from "structures/database/elainaDb/DatabaseTrackedPlayer";
+import { DatabaseTrackedPlayer } from "@structures/database/elainaDb/DatabaseTrackedPlayer";
 import { Manager } from "@utils/base/Manager";
 import { ObjectId } from "mongodb";
 

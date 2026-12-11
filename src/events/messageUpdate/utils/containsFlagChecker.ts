@@ -1,10 +1,8 @@
 import { Constants } from "@core/Constants";
 import { ExtraAttachmentFlags } from "@enums/interactions/ExtraAttachmentFlags";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
-import {
-    Message,
-} from "discord.js";
-import { EventUtil } from "structures/core/EventUtil";
+import { Message } from "discord.js";
+import { EventUtil } from "@structures/core/EventUtil";
 
 function hasBit(bitfield: number, bit: number): boolean {
     return (bitfield & bit) !== 0;
@@ -23,7 +21,10 @@ export const run: EventUtil["run"] = async (
         return;
     }
 
-    if (oldMessage.attachments.size === 0 || newMessage.attachments.size === 0) {
+    if (
+        oldMessage.attachments.size === 0 ||
+        newMessage.attachments.size === 0
+    ) {
         return;
     }
 
@@ -66,7 +67,9 @@ export const run: EventUtil["run"] = async (
         return;
     }
 
-    const reportChannel = await newMessage.guild.channels.fetch(Constants.reportChannel);
+    const reportChannel = await newMessage.guild.channels.fetch(
+        Constants.reportChannel,
+    );
 
     if (!reportChannel?.isTextBased()) {
         return;
@@ -79,17 +82,16 @@ export const run: EventUtil["run"] = async (
         footerText: `Author ID: ${newMessage.author.id} | Channel ID: ${newMessage.channel.id} | Message ID: ${newMessage.id}`,
     });
 
-    embed.setTitle("Message Flagged")
-        .addFields(
-            {
-                name: "Channel",
-                value: `${newMessage.channel} | ${newMessage.url}`,
-            },
-            {
-                name: "Flags",
-                value: tags.join(", "),
-            },
-        );
+    embed.setTitle("Message Flagged").addFields(
+        {
+            name: "Channel",
+            value: `${newMessage.channel} | ${newMessage.url}`,
+        },
+        {
+            name: "Flags",
+            value: tags.join(", "),
+        },
+    );
 
     await reportChannel.send({ embeds: [embed] });
 };

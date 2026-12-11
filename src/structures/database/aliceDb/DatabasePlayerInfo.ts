@@ -1,5 +1,5 @@
 import { Snowflake } from "discord.js";
-import { ChallengeCompletionData } from "structures/challenge/ChallengeCompletionData";
+import { ChallengeCompletionData } from "@structures/challenge/ChallengeCompletionData";
 import { ProfileImageConfig } from "@structures/profile/ProfileImageConfig";
 import { BaseDocument } from "../BaseDocument";
 

@@ -1,6 +1,6 @@
 import { GuildMember, EmbedBuilder, Role, TextChannel } from "discord.js";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { Constants } from "@core/Constants";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { LoungeLock } from "@database/utils/aliceDb/LoungeLock";

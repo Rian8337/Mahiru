@@ -1,13 +1,12 @@
 import {
     Message,
-    EmbedBuilder,
     Role,
     TextChannel,
     User,
     hyperlink,
     Snowflake,
 } from "discord.js";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { Constants } from "@core/Constants";
 

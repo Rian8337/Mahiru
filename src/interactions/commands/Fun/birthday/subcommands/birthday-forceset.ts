@@ -1,6 +1,6 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
-import { OperationResult } from "structures/core/OperationResult";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
+import { OperationResult } from "@structures/core/OperationResult";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { User } from "discord.js";
 import { BirthdayLocalization } from "@localization/interactions/commands/Fun/birthday/BirthdayLocalization";

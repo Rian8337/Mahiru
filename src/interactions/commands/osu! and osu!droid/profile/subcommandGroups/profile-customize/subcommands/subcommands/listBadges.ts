@@ -1,9 +1,9 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { SlashSubcommand } from "structures/core/SlashSubcommand";
+import { SlashSubcommand } from "@structures/core/SlashSubcommand";
 import { OnButtonPageChange } from "@structures/utils/OnButtonPageChange";
 import { Collection, GuildMember, EmbedBuilder } from "discord.js";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
-import { ProfileBadgeOwnerInfo } from "structures/interactions/commands/osu! and osu!droid/ProfileBadgeOwnerInfo";
+import { ProfileBadgeOwnerInfo } from "@structures/interactions/commands/osu! and osu!droid/ProfileBadgeOwnerInfo";
 import { MessageButtonCreator } from "@utils/creators/MessageButtonCreator";
 import { ProfileBadge } from "@database/utils/aliceDb/ProfileBadge";
 import { PlayerInfo } from "@database/utils/aliceDb/PlayerInfo";

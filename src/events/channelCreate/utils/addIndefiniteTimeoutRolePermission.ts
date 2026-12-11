@@ -12,7 +12,7 @@ export const run: EventUtil["run"] = async (_, channel: GuildChannel) => {
     }
 
     const guildConfig = CacheManager.guildPunishmentConfigs.get(
-        channel.guildId
+        channel.guildId,
     );
 
     if (!guildConfig?.permanentTimeoutRole) {
@@ -31,7 +31,7 @@ export const run: EventUtil["run"] = async (_, channel: GuildChannel) => {
         {
             type: OverwriteType.Role,
             reason: "Permanent timeout role permission",
-        }
+        },
     );
 };
 

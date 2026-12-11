@@ -1,6 +1,6 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { OperationResult } from "structures/core/OperationResult";
-import { DatabaseUserBind } from "structures/database/elainaDb/DatabaseUserBind";
+import { OperationResult } from "@structures/core/OperationResult";
+import { DatabaseUserBind } from "@structures/database/elainaDb/DatabaseUserBind";
 import { Manager } from "@utils/base/Manager";
 import { Snowflake } from "discord.js";
 import { ObjectId } from "mongodb";

@@ -1,6 +1,6 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { DatabaseBirthday } from "structures/database/aliceDb/DatabaseBirthday";
-import { OperationResult } from "structures/core/OperationResult";
+import { DatabaseBirthday } from "@structures/database/aliceDb/DatabaseBirthday";
+import { OperationResult } from "@structures/core/OperationResult";
 import { Manager } from "@utils/base/Manager";
 import { ObjectId } from "mongodb";
 import { Snowflake } from "discord.js";

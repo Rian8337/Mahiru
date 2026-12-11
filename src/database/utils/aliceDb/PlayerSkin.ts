@@ -1,5 +1,5 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { DatabasePlayerSkin } from "structures/database/aliceDb/DatabasePlayerSkin";
+import { DatabasePlayerSkin } from "@structures/database/aliceDb/DatabasePlayerSkin";
 import { Manager } from "@utils/base/Manager";
 import { ObjectId } from "mongodb";
 import { Channel, Snowflake } from "discord.js";

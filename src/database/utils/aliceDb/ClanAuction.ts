@@ -1,15 +1,15 @@
 import { DatabaseManager } from "@database/DatabaseManager";
-import { AuctionBid } from "structures/clan/AuctionBid";
-import { DatabaseClanAuction } from "structures/database/aliceDb/DatabaseClanAuction";
+import { AuctionBid } from "@structures/clan/AuctionBid";
+import { DatabaseClanAuction } from "@structures/database/aliceDb/DatabaseClanAuction";
 import { Manager } from "@utils/base/Manager";
 import { Clan } from "@database/utils/elainaDb/Clan";
 import { DateTimeFormatHelper } from "@utils/helpers/DateTimeFormatHelper";
 import { ObjectId } from "mongodb";
 import { Collection } from "discord.js";
 import { ArrayHelper } from "@utils/helpers/ArrayHelper";
-import { Powerup } from "structures/clan/Powerup";
-import { PowerupType } from "structures/clan/PowerupType";
-import { OperationResult } from "structures/core/OperationResult";
+import { Powerup } from "@structures/clan/Powerup";
+import { PowerupType } from "@structures/clan/PowerupType";
+import { OperationResult } from "@structures/core/OperationResult";
 import { Language } from "@localization/base/Language";
 import { ClanAuctionLocalization } from "@localization/database/utils/aliceDb/ClanAuction/ClanAuctionLocalization";
 

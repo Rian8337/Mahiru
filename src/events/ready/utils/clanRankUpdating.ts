@@ -1,6 +1,6 @@
 import { Config } from "@core/Config";
 import { DatabaseManager } from "@database/DatabaseManager";
-import { EventUtil } from "structures/core/EventUtil";
+import { EventUtil } from "@structures/core/EventUtil";
 import { Player } from "@rian8337/osu-droid-utilities";
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
 import { DroidHelper } from "@utils/helpers/DroidHelper";

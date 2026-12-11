@@ -12,15 +12,30 @@ export default defineConfig({
         alias: [
             alias("core", "core"),
             alias("database", "database"),
+            alias("dependencies", "dependencies"),
+            alias("discord", "discord"),
             alias("enums", "enums"),
             alias("events", "events"),
             alias("interactions", "interactions"),
+            alias("locales", "locales"),
             alias("localization", "localization"),
+            alias("repositories", "repositories"),
+            alias("services", "services"),
             alias("structures", "structures"),
             alias("utils", "utils"),
+            {
+                find: /^@test\//,
+                replacement: fileURLToPath(
+                    new URL("./tests/", import.meta.url),
+                ),
+            },
         ],
     },
     test: {
-        include: ["src/**/*.test.ts"],
+        include: ["tests/unit/**/*.test.ts", "tests/integration/**/*.test.ts"],
+        setupFiles: ["./tests/setup/setup.ts"],
+        mockReset: true,
+        passWithNoTests: false,
+        maxWorkers: "25%",
     },
 });

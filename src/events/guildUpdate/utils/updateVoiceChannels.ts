@@ -13,7 +13,7 @@ interface VoiceChannelSetting {
 function createVoiceChannelSetting(
     id: VoiceChannels,
     bitrateKbps?: 64 | 96 | 128 | 256 | 384,
-    order?: number
+    order?: number,
 ): VoiceChannelSetting {
     if (bitrateKbps === undefined) {
         switch (id) {
@@ -96,7 +96,7 @@ function createVoiceChannelSetting(
 export const run: EventUtil["run"] = async (
     _,
     oldGuild: Guild,
-    newGuild: Guild
+    newGuild: Guild,
 ) => {
     if (
         newGuild.id !== Constants.mainServer ||
@@ -123,17 +123,17 @@ export const run: EventUtil["run"] = async (
                 createVoiceChannelSetting(
                     VoiceChannels.streaming128Kbps,
                     96,
-                    1
+                    1,
                 ),
                 createVoiceChannelSetting(
                     VoiceChannels.streaming256Kbps,
                     96,
-                    2
+                    2,
                 ),
                 createVoiceChannelSetting(
                     VoiceChannels.streaming384Kbps,
                     96,
-                    3
+                    3,
                 ),
                 createVoiceChannelSetting(VoiceChannels.music64Kbps),
                 createVoiceChannelSetting(VoiceChannels.music128Kbps, 96, 1),
@@ -143,18 +143,18 @@ export const run: EventUtil["run"] = async (
                 createVoiceChannelSetting(
                     VoiceChannels.fancyMusic128Kbps,
                     96,
-                    1
+                    1,
                 ),
                 createVoiceChannelSetting(
                     VoiceChannels.fancyMusic256Kbps,
                     96,
-                    2
+                    2,
                 ),
                 createVoiceChannelSetting(
                     VoiceChannels.fancyMusic384Kbps,
                     96,
-                    3
-                )
+                    3,
+                ),
             );
             break;
 
@@ -165,7 +165,7 @@ export const run: EventUtil["run"] = async (
                 createVoiceChannelSetting(
                     VoiceChannels.main128Kbps,
                     undefined,
-                    1
+                    1,
                 ),
                 createVoiceChannelSetting(VoiceChannels.main256Kbps, 128, 2),
                 createVoiceChannelSetting(VoiceChannels.main384Kbps, 128, 3),
@@ -173,7 +173,7 @@ export const run: EventUtil["run"] = async (
                 createVoiceChannelSetting(
                     VoiceChannels.fancy128Kbps,
                     undefined,
-                    1
+                    1,
                 ),
                 createVoiceChannelSetting(VoiceChannels.fancy256Kbps, 128, 2),
                 createVoiceChannelSetting(VoiceChannels.fancy384Kbps, 128, 3),
@@ -181,23 +181,23 @@ export const run: EventUtil["run"] = async (
                 createVoiceChannelSetting(
                     VoiceChannels.streaming128Kbps,
                     undefined,
-                    1
+                    1,
                 ),
                 createVoiceChannelSetting(
                     VoiceChannels.streaming256Kbps,
                     128,
-                    2
+                    2,
                 ),
                 createVoiceChannelSetting(
                     VoiceChannels.streaming384Kbps,
                     128,
-                    3
+                    3,
                 ),
                 createVoiceChannelSetting(VoiceChannels.music64Kbps),
                 createVoiceChannelSetting(
                     VoiceChannels.music128Kbps,
                     undefined,
-                    1
+                    1,
                 ),
                 createVoiceChannelSetting(VoiceChannels.music256Kbps, 128, 2),
                 createVoiceChannelSetting(VoiceChannels.music384Kbps, 128, 3),
@@ -205,18 +205,18 @@ export const run: EventUtil["run"] = async (
                 createVoiceChannelSetting(
                     VoiceChannels.fancyMusic128Kbps,
                     undefined,
-                    1
+                    1,
                 ),
                 createVoiceChannelSetting(
                     VoiceChannels.fancyMusic256Kbps,
                     128,
-                    2
+                    2,
                 ),
                 createVoiceChannelSetting(
                     VoiceChannels.fancyMusic384Kbps,
                     128,
-                    3
-                )
+                    3,
+                ),
             );
             break;
 
@@ -228,7 +228,7 @@ export const run: EventUtil["run"] = async (
                 createVoiceChannelSetting(
                     VoiceChannels.main256Kbps,
                     undefined,
-                    1
+                    1,
                 ),
                 createVoiceChannelSetting(VoiceChannels.main384Kbps, 256, 2),
                 createVoiceChannelSetting(VoiceChannels.fancy64Kbps),
@@ -236,7 +236,7 @@ export const run: EventUtil["run"] = async (
                 createVoiceChannelSetting(
                     VoiceChannels.fancy256Kbps,
                     undefined,
-                    1
+                    1,
                 ),
                 createVoiceChannelSetting(VoiceChannels.fancy384Kbps, 256, 2),
                 createVoiceChannelSetting(VoiceChannels.streaming64Kbps),
@@ -244,19 +244,19 @@ export const run: EventUtil["run"] = async (
                 createVoiceChannelSetting(
                     VoiceChannels.streaming256Kbps,
                     undefined,
-                    1
+                    1,
                 ),
                 createVoiceChannelSetting(
                     VoiceChannels.streaming384Kbps,
                     256,
-                    2
+                    2,
                 ),
                 createVoiceChannelSetting(VoiceChannels.music64Kbps),
                 createVoiceChannelSetting(VoiceChannels.music128Kbps),
                 createVoiceChannelSetting(
                     VoiceChannels.music256Kbps,
                     undefined,
-                    1
+                    1,
                 ),
                 createVoiceChannelSetting(VoiceChannels.music384Kbps, 256, 2),
                 createVoiceChannelSetting(VoiceChannels.fancyMusic64Kbps),
@@ -264,13 +264,13 @@ export const run: EventUtil["run"] = async (
                 createVoiceChannelSetting(
                     VoiceChannels.fancyMusic256Kbps,
                     undefined,
-                    1
+                    1,
                 ),
                 createVoiceChannelSetting(
                     VoiceChannels.fancyMusic384Kbps,
                     256,
-                    2
-                )
+                    2,
+                ),
             );
             break;
 
@@ -296,7 +296,7 @@ export const run: EventUtil["run"] = async (
                 createVoiceChannelSetting(VoiceChannels.fancyMusic64Kbps),
                 createVoiceChannelSetting(VoiceChannels.fancyMusic128Kbps),
                 createVoiceChannelSetting(VoiceChannels.fancyMusic256Kbps),
-                createVoiceChannelSetting(VoiceChannels.fancyMusic384Kbps)
+                createVoiceChannelSetting(VoiceChannels.fancyMusic384Kbps),
             );
             break;
     }
@@ -305,7 +305,7 @@ export const run: EventUtil["run"] = async (
 
     for (const voiceChannelSetting of voiceChannelSettings) {
         const voiceChannel = await newGuild.channels.fetch(
-            voiceChannelSetting.id
+            voiceChannelSetting.id,
         );
 
         if (!voiceChannel?.isVoiceBased()) {
