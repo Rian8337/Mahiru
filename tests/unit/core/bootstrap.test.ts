@@ -5,7 +5,7 @@ import type { IBotStarter } from "@core/startup/IBotStarter";
 import { ResourceDisposer } from "@core/startup/ResourceDisposer";
 import { dependencyTokens } from "@dependencies/tokens";
 import { Scheduler } from "@services/scheduling/Scheduler";
-import { createFakeLogger } from "@test/fakes";
+import { createFakeDiscordGateway, createFakeLogger } from "@test/fakes";
 import { testConfig } from "@test/setup/testConfig";
 import { MongoClient } from "mongodb";
 import { createPool } from "mysql2/promise";
@@ -25,6 +25,8 @@ describe("bootstrap", () => {
     let logger: ReturnType<typeof createFakeLogger>;
     let exit: ReturnType<typeof vi.fn<(code: number) => void>>;
     let signalListeners: Map<string, () => void>;
+    let rejectionListeners: ((reason: unknown) => void)[];
+    let gateway: ReturnType<typeof createFakeDiscordGateway>;
     let options: BootstrapOptions;
 
     beforeEach(() => {
@@ -72,19 +74,28 @@ describe("bootstrap", () => {
         });
 
         signalListeners = new Map();
+        rejectionListeners = [];
+        gateway = createFakeDiscordGateway();
 
         options = {
             logger,
             container,
             exit,
-            signalSource: {
+            processEventSource: {
                 once: (signal, listener) => {
                     signalListeners.set(signal, listener);
+                },
+                on: (_event, listener) => {
+                    rejectionListeners.push(listener);
                 },
             },
             // Replaces the real starter, which would log in to Discord.
             overrides: (child) => {
                 child.registerInstance(dependencyTokens.botStarter, botStarter);
+                child.registerInstance(
+                    dependencyTokens.discordGateway,
+                    gateway,
+                );
             },
             createConfig: vi.fn(() => {
                 events.push("createConfig");
@@ -209,6 +220,21 @@ describe("bootstrap", () => {
         ]);
     });
 
+    it("reports unhandled rejections after the bot has started, and keeps running", async () => {
+        await runBootstrap();
+
+        expect(rejectionListeners).toHaveLength(1);
+
+        const error = new Error("a");
+
+        rejectionListeners[0]!(error);
+        rejectionListeners[0]!("b");
+
+        expect(gateway.reportError).toHaveBeenNthCalledWith(1, error);
+        expect(gateway.reportError).toHaveBeenNthCalledWith(2, "b");
+        expect(exit).not.toHaveBeenCalled();
+    });
+
     describe("on a signal", () => {
         it("disposes the scheduler, the bot, the pool and Mongo, in that order, then exits 0", async () => {
             await runBootstrap();
@@ -262,6 +288,7 @@ describe("bootstrap", () => {
             ]);
 
             expect(signalListeners.size).toBe(0);
+            expect(rejectionListeners).toHaveLength(0);
         });
 
         it("disposes the scheduler too when the starter fails after putting it on the resources", async () => {
