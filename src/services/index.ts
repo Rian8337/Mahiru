@@ -10,6 +10,9 @@ export type {
 export { ConfigService } from "./config/ConfigService";
 export type { Environment } from "./config/environmentSchema";
 export type { IConfigService } from "./config/IConfigService";
+export { CommandSettingsStore } from "./commands/CommandSettingsStore";
+export type { ICommandSettingsStore } from "./commands/ICommandSettingsStore";
+export type { ILegacyCommandSettingsState } from "./commands/ILegacyCommandSettingsState";
 export { CooldownStore } from "./cooldowns/CooldownStore";
 export type {
     ChannelCooldownKey,

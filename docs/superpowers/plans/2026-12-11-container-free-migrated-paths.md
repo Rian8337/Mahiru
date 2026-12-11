@@ -57,19 +57,25 @@ permission rejection and `Bot`'s deploy IDs get their inputs injected or passed 
 - Test: `tests/unit/services/commands/CommandSettingsStore.test.ts`,
   `tests/unit/utils/managers/CommandUtilManager.test.ts`, `tests/unit/utils/helpers/CommandHelper.test.ts` (create any that do not exist)
 
-**Interfaces:**
+**Interfaces:** (revised 2026-12-12, user decision: split by audience)
 - Produces: `dependencyTokens.commandSettingsStore: InjectionToken<ICommandSettingsStore>`
   (`Symbol.for("CommandSettingsStore")`), with the class registered as a singleton via `@Injectable`.
-- Produces: `ICommandSettingsStore`:
+- Produces: `ICommandSettingsStore`, queries only and with no collections. It is what migrated code injects.
   ```ts
-  readonly channelDisabledCommands: Collection<Snowflake, Collection<string, DisabledCommand>>;
-  readonly guildDisabledCommands: Collection<Snowflake, Collection<string, DisabledCommand>>;
-  readonly globallyDisabledCommands: Collection<string, number>;
-  globalCommandCooldown: number;
   isCommandEnabled(commandName: string, guildId: Snowflake | null, channelId: Snowflake | null): boolean;
+  readonly globalCooldown: number;
+  getGlobalCommandCooldown(commandName: string): number | undefined;
+  getGuildCommandCooldown(guildId: Snowflake, commandName: string): number | undefined;
+  getChannelCommandCooldown(channelId: Snowflake, commandName: string): number | undefined;
   ```
-  The collections are exposed as-is because legacy code mutates them in place. Say so in a `//`
-  comment, not in JSDoc.
+  Each cooldown getter returns the raw stored value. `-1` means disabled and `undefined` means unset.
+- Produces: `ILegacyCommandSettingsState` in `src/services/commands/ILegacyCommandSettingsState.ts`,
+  for `CommandUtilManager` only (say so in its JSDoc). It holds the three mutable `Collection`s, with
+  the current names and types, and `globalCommandCooldown: number`.
+  `dependencyTokens.legacyCommandSettingsState: InjectionToken<ILegacyCommandSettingsState>`
+  (`Symbol.for("LegacyCommandSettingsState")`) is registered in `registerDependencies`, after the class
+  loop, with `container.register(token, { useToken: dependencyTokens.commandSettingsStore })`, so both
+  tokens resolve the same singleton. `CommandSettingsStore` implements both interfaces.
 
 - [ ] **Step 1: Write the failing store tests.** Use `new CommandSettingsStore()`. The disabled marker is `cooldown: -1` (or `-1` in the global map):
   - `isCommandEnabled("ping", "guild", "channel")` is `true` with empty state.
@@ -78,15 +84,15 @@ permission rejection and `Bot`'s deploy IDs get their inputs injected or passed 
   - It is `false` when `channelDisabledCommands` has `channel → ping{cooldown:-1}`.
   - It is `true` when every level only has `cooldown: 30` / `30`.
   - It is `true` for `isCommandEnabled("ping", null, "channel")` when only the guild disables it (Review Focus 1).
-  - `globalCommandCooldown` starts at `0`.
+  - `globalCooldown` starts at `0`. Each `get*CommandCooldown` returns `undefined` when unset, and the stored value (including `-1`) when set. Arrange state through the concrete class's legacy maps.
 - [ ] **Step 2: Write the failing bridge tests.** These are legacy wrapper tests, so they swap the container the way `InteractionHelper.test.ts` does: `createTestContainer()`, then `useContainer`, and restore the root `container` in `afterEach`.
-  - `CommandUtilManager.guildDisabledCommands` is `toBe` the store's collection (`testContainer.resolve(dependencyTokens.commandSettingsStore)`), and the same holds for the channel and global maps (Review Focus 2).
-  - `CommandUtilManager.globalCommandCooldown = 15` makes `store.globalCommandCooldown` equal `15`, and the getter reads it back (Review Focus 3).
-  - `CommandHelper.isCommandEnabled(createFakeChatInput({ commandName: "ping", guildId: "guild" }))` returns `false` after the store's global map gets `ping → -1`.
+  - `testContainer.resolve(dependencyTokens.legacyCommandSettingsState)` is `toBe` `testContainer.resolve(dependencyTokens.commandSettingsStore)`, the same singleton. `CommandUtilManager.guildDisabledCommands` is `toBe` the legacy state's collection, and the same holds for the channel and global maps (Review Focus 2).
+  - `CommandUtilManager.globalCommandCooldown = 15` makes `store.globalCooldown` return `15`, and the getter reads it back (Review Focus 3).
+  - `CommandHelper.isCommandEnabled(createFakeChatInput({ commandName: "ping", guildId: "guild" }))` returns `false` after the legacy state's global map gets `ping → -1`.
 - [ ] **Step 3: Run the tests** with `pnpm test tests/unit/services/commands tests/unit/utils/managers/CommandUtilManager.test.ts tests/unit/utils/helpers/CommandHelper.test.ts`. Expected: they FAIL, because the module, token and getters do not exist yet.
 - [ ] **Step 4: Implement.**
   - The store's `isCommandEnabled` has the same hierarchy as today's `CommandHelper.isCommandEnabled`: global, then guild (only when `guildId !== null`), then channel.
-  - In `CommandUtilManager`, `static get channelDisabledCommands()` and the other getters resolve `dependencyTokens.commandSettingsStore` through `getContainer()` on every access, and the cooldown also gets `static set`. Event-utility maps, `init` and persistence are unchanged.
+  - In `CommandUtilManager`, `static get channelDisabledCommands()` and the other getters resolve `dependencyTokens.legacyCommandSettingsState` through `getContainer()` on every access, and the cooldown also gets `static set`. Event-utility maps, `init` and persistence are unchanged.
   - `CommandHelper.isCommandEnabled(interaction)` passes `interaction.commandName`, `interaction.guildId` and `interaction.channelId` to the store.
 - [ ] **Step 5: Run the tests again, plus `pnpm test tests/unit/core/startup`.** Expected: PASS. `LegacyStartup` still calls `CommandUtilManager.init`.
 - [ ] **Step 6: Hand over.** Suggested message: `Move command settings state into an injectable store`.
@@ -104,12 +110,12 @@ permission rejection and `Bot`'s deploy IDs get their inputs injected or passed 
 
 - [ ] **Step 1: Update the tests first.**
   - Each test builds `settings = new CommandSettingsStore()` in `beforeEach` and passes it to the constructor.
-  - Every `CommandUtilManager.x` write becomes `settings.x`.
+  - Every `CommandUtilManager.x` write becomes a write to `settings.x`, through the concrete class's legacy maps, which is how tests arrange state.
   - Delete the `afterEach` blocks that clear static maps, and the `CommandUtilManager` import.
   - Assertions stay as they are.
 - [ ] **Step 2: Run** `pnpm test tests/unit/core/interactions/pipeline/steps`. Expected: type errors or FAIL, because the constructors do not take the store yet.
 - [ ] **Step 3: Implement.**
-  - `CooldownStep` reads `this.commandSettings.*` wherever it read `CommandUtilManager.*`, with the logic unchanged.
+  - `CooldownStep` uses the query methods wherever it read `CommandUtilManager.*`: `globalCooldown`, `getGlobalCommandCooldown(name)`, and the guild and channel getters (only when the id is non-null). The `?? 0` fallbacks and the tie-break logic stay unchanged.
   - `EphemeralStep` calls `this.commandSettings.isCommandEnabled(chatInput.commandName, chatInput.guildId, chatInput.channelId)` and drops the `CommandHelper` import.
 - [ ] **Step 4: Run** `pnpm test tests/unit/core/interactions`. Expected: PASS, and the dispatcher tests still resolve the steps from the container.
 - [ ] **Step 5: Hand over.** Suggested message: `Inject command settings into the cooldown and ephemeral steps`.

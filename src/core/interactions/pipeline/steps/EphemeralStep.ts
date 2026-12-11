@@ -1,7 +1,7 @@
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
+import type { ICommandSettingsStore } from "@services/commands/ICommandSettingsStore";
 import type { IConfigService } from "@services/config/IConfigService";
-import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { inject } from "tsyringe";
 import { InteractionKind } from "../../InteractionKind";
 import { narrowToChatInput } from "../../routers/routerSupport";
@@ -21,6 +21,8 @@ export class EphemeralStep implements IPipelineStep {
     constructor(
         @inject(dependencyTokens.config)
         private readonly config: IConfigService,
+        @inject(dependencyTokens.commandSettingsStore)
+        private readonly commandSettings: ICommandSettingsStore,
     ) {}
 
     async execute(
@@ -41,7 +43,11 @@ export class EphemeralStep implements IPipelineStep {
                 chatInput.inGuild() &&
                 (target.replyEphemeral ||
                     this.config.maintenance ||
-                    !CommandHelper.isCommandEnabled(chatInput));
+                    !this.commandSettings.isCommandEnabled(
+                        chatInput.commandName,
+                        chatInput.guildId,
+                        chatInput.channelId,
+                    ));
         } else {
             interaction.ephemeral =
                 target.replyEphemeral || this.config.maintenance;

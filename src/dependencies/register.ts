@@ -1,3 +1,4 @@
+import type { ILegacyCommandSettingsState } from "@services/commands/ILegacyCommandSettingsState";
 import type { DependencyContainer, InjectionToken } from "tsyringe";
 import { injectableClassesKey, registrationTokenKey } from "./decorator";
 import type { RuntimeInstances } from "./RuntimeInstances";
@@ -76,4 +77,12 @@ export function registerDependencies(
 
         container.registerSingleton(token, cls);
     }
+
+    // The same singleton, under the token that exposes its mutable state. The
+    // cast is needed because the two tokens are typed by different interfaces
+    // of the one class.
+    container.register(dependencyTokens.legacyCommandSettingsState, {
+        useToken:
+            dependencyTokens.commandSettingsStore as InjectionToken<ILegacyCommandSettingsState>,
+    });
 }

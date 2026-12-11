@@ -5,8 +5,8 @@ import type {
     ChannelCooldownKey,
     GlobalCooldownKey,
 } from "@services/cooldowns/CooldownKey";
+import type { ICommandSettingsStore } from "@services/commands/ICommandSettingsStore";
 import type { ICooldownStore } from "@services/cooldowns/ICooldownStore";
-import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
 import { inject } from "tsyringe";
 import { InteractionKind } from "../../InteractionKind";
 import type { InteractionPipelineContext } from "../InteractionPipelineContext";
@@ -26,6 +26,8 @@ export class CooldownStep implements IPipelineStep {
     constructor(
         @inject(dependencyTokens.cooldownStore)
         private readonly cooldownStore: ICooldownStore,
+        @inject(dependencyTokens.commandSettingsStore)
+        private readonly commandSettings: ICommandSettingsStore,
         @inject(dependencyTokens.messageFormatter)
         private readonly formatter: IMessageFormatter,
     ) {}
@@ -61,7 +63,7 @@ export class CooldownStep implements IPipelineStep {
             key,
             Math.max(
                 target.cooldownSeconds,
-                CommandUtilManager.globalCommandCooldown,
+                this.commandSettings.globalCooldown,
             ),
         );
 
@@ -95,32 +97,34 @@ export class CooldownStep implements IPipelineStep {
             // Guild command cooldown
             (interaction.guildId === null
                 ? undefined
-                : CommandUtilManager.guildDisabledCommands
-                      .get(interaction.guildId)
-                      ?.get(commandName)?.cooldown) ?? 0,
+                : this.commandSettings.getGuildCommandCooldown(
+                      interaction.guildId,
+                      commandName,
+                  )) ?? 0,
             // Channel command cooldown
             (interaction.channelId === null
                 ? undefined
-                : CommandUtilManager.channelDisabledCommands
-                      .get(interaction.channelId)
-                      ?.get(commandName)?.cooldown) ?? 0,
+                : this.commandSettings.getChannelCommandCooldown(
+                      interaction.channelId,
+                      commandName,
+                  )) ?? 0,
         );
 
         const globalCooldown = Math.max(
             // Global command cooldown
-            CommandUtilManager.globallyDisabledCommands.get(commandName) ?? 0,
+            this.commandSettings.getGlobalCommandCooldown(commandName) ?? 0,
             // Global cooldown
-            CommandUtilManager.globalCommandCooldown,
+            this.commandSettings.globalCooldown,
         );
 
         // A disabled command has a cooldown of -1, which never wins the maxima above.
         this.cooldownStore.activate(
             globalCooldown > channelCooldown ||
                 (globalCooldown === channelCooldown &&
-                    (CommandUtilManager.globallyDisabledCommands.get(
+                    (this.commandSettings.getGlobalCommandCooldown(
                         commandName,
                     ) ||
-                        CommandUtilManager.globalCommandCooldown))
+                        this.commandSettings.globalCooldown))
                 ? globalKey
                 : channelKey,
             Math.max(channelCooldown, globalCooldown),

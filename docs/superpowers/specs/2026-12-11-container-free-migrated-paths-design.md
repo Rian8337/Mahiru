@@ -95,15 +95,32 @@ because they only read constants.
 ### Command settings state: approach 1
 
 `CommandUtilManager.channelDisabledCommands`, `guildDisabledCommands`, `globallyDisabledCommands`
-and `globalCommandCooldown` move into a new injectable `CommandSettingsStore`
-(`dependencyTokens.commandSettingsStore`, singleton, interface `ICommandSettingsStore`, in
-`src/services/commands/` or next to `cooldowns`). It owns those maps and the cooldown value, plus
-`isCommandEnabled(commandName, guildId, channelId)` (the logic of `CommandHelper.isCommandEnabled`).
+and `globalCommandCooldown` move into a new singleton `CommandSettingsStore` in
+`src/services/commands/`. It serves two audiences through two interfaces (user decision, revised
+after the first implementation exposed the raw maps to everyone):
 
-- `CooldownStep` and `EphemeralStep` inject the store.
-- `CommandUtilManager`'s four statics become getters (and a setter for `globalCommandCooldown`) that
-  delegate to the store through the container. They return the same `Collection` instances, so
-  legacy `.get`/`.set` mutations and `init` keep working unchanged.
+- **`ICommandSettingsStore`** (`dependencyTokens.commandSettingsStore`) is what migrated code
+  injects. It has queries only, with no collections and no writes: `isCommandEnabled(commandName,
+  guildId, channelId)`, the `globalCooldown` property, `getGlobalCommandCooldown(commandName)`,
+  `getGuildCommandCooldown(guildId, commandName)` and `getChannelCommandCooldown(channelId,
+  commandName)`.
+- **`ILegacyCommandSettingsState`** (`dependencyTokens.legacyCommandSettingsState`) carries the
+  mutable maps and `globalCommandCooldown`, for `CommandUtilManager` only. `registerDependencies`
+  registers this token with `useToken: dependencyTokens.commandSettingsStore`, so both tokens
+  resolve the same singleton.
+
+Write methods are deliberately not designed now. The legacy writers have bugs that proper methods
+would fix, and that behaviour change belongs to the `/settings` migration:
+- `setCommandCooldownInChannel` on an already-limited command puts the old object back, so the new
+  cooldown never reaches memory, and it pushes a duplicate entry to the database.
+- `setCommandCooldownInGuild` updates the database but not the in-memory cooldown, so a change only
+  applies after a restart.
+
+Details:
+- `CooldownStep` and `EphemeralStep` inject `ICommandSettingsStore`.
+- `CommandUtilManager`'s four statics become getters (and a setter for `globalCommandCooldown`)
+  over `ILegacyCommandSettingsState`, resolved through the container. They return the same
+  `Collection` instances, so legacy `.get`/`.set` mutations and `init` keep working unchanged.
 - `CommandHelper.isCommandEnabled` delegates to the store.
 - The `CooldownStep` / `EphemeralStep` tests build a real store and stop resetting static maps.
 
