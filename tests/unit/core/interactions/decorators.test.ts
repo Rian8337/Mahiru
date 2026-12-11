@@ -72,7 +72,7 @@ class SampleChatInputCommand implements IChatInputInteractionHandler {
     ): Promise<void> {}
 
     async beforeSubcommand(
-        _interaction: ChatInputCommandInteraction,
+        _context: InteractionHandlerContext<ChatInputCommandInteraction>,
     ): Promise<boolean> {
         return true;
     }
@@ -102,7 +102,7 @@ class SampleSubcommandGroup implements ISubcommandGroupInteractionHandler {
     readonly meta = { replyEphemeral: true };
 
     async beforeSubcommand(
-        _interaction: ChatInputCommandInteraction,
+        _context: InteractionHandlerContext<ChatInputCommandInteraction>,
     ): Promise<boolean> {
         return true;
     }
@@ -339,7 +339,19 @@ describe("handler interface types", () => {
                     ISubcommandGroupInteractionHandler["beforeSubcommand"]
                 >
             >[0]
-        >().toEqualTypeOf<ChatInputCommandInteraction>();
+        >().toEqualTypeOf<
+            InteractionHandlerContext<ChatInputCommandInteraction>
+        >();
+    });
+
+    it("types the chat input command hook parameter", () => {
+        expectTypeOf<
+            Parameters<
+                NonNullable<IChatInputInteractionHandler["beforeSubcommand"]>
+            >[0]
+        >().toEqualTypeOf<
+            InteractionHandlerContext<ChatInputCommandInteraction>
+        >();
     });
 
     it("keeps CommandExample identical to the legacy example element", () => {

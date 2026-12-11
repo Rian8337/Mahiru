@@ -11,25 +11,32 @@ export const run: EventUtil["run"] = async (client, error: Error) => {
         return;
     }
 
-    const errorLogChannel: TextChannel = <TextChannel>(
-        await client.channels.fetch("833903416475516939")
-    );
+    // A failure here must only be logged. Letting it reject would report it
+    // through the same "error" event, which would run this utility again and
+    // loop.
+    try {
+        const errorLogChannel: TextChannel = <TextChannel>(
+            await client.channels.fetch("833903416475516939")
+        );
 
-    if (!errorLogChannel) {
-        return;
+        if (!errorLogChannel) {
+            return;
+        }
+
+        const attachment: AttachmentBuilder = new AttachmentBuilder(
+            Buffer.from(error.stack!),
+            { name: "stack.txt" },
+        );
+
+        await errorLogChannel.send({
+            content: `[${new Date().toUTCString()}] Error occurred: ${
+                error.message
+            }`,
+            files: [attachment],
+        });
+    } catch (e) {
+        consola.error("Failed to send the error to the error log channel", e);
     }
-
-    const attachment: AttachmentBuilder = new AttachmentBuilder(
-        Buffer.from(error.stack!),
-        { name: "stack.txt" },
-    );
-
-    errorLogChannel.send({
-        content: `[${new Date().toUTCString()}] Error occurred: ${
-            error.message
-        }`,
-        files: [attachment],
-    });
 };
 
 export const config: EventUtil["config"] = {

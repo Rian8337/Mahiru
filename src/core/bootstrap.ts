@@ -28,13 +28,23 @@ export type DatabaseConnections = AsyncDisposable & {
 };
 
 /**
- * Where process signals come from, which is the process itself by default.
+ * Where process signals and unhandled rejections come from, which is the
+ * process itself by default.
  */
-export interface SignalSource {
+export interface ProcessEventSource {
     /**
      * Calls the listener the first time the signal is received.
      */
     once(signal: "SIGINT" | "SIGTERM", listener: () => void): unknown;
+
+    /**
+     * Calls the listener with the reason every time a promise is rejected
+     * without anything handling it.
+     */
+    on(
+        event: "unhandledRejection",
+        listener: (reason: unknown) => void,
+    ): unknown;
 }
 
 /**
@@ -72,9 +82,9 @@ export interface BootstrapOptions {
     exit?: (code: number) => void;
 
     /**
-     * Where the shutdown signals come from. Defaults to the process.
+     * Where process signals and unhandled rejections come from. Defaults to the process.
      */
-    signalSource?: SignalSource;
+    processEventSource?: ProcessEventSource;
 
     /**
      * Called once the dependencies are registered and before anything is
@@ -112,6 +122,8 @@ export interface BootstrapOptions {
 /**
  * Starts the bot: it acquires the resources, registers the dependencies, starts
  * the bot, and then listens for `SIGINT` and `SIGTERM` to shut down gracefully.
+ * Once the bot has started, it also reports unhandled rejections instead of
+ * letting them end the process.
  *
  * This is the only code that creates the runtime instances, because the
  * container cannot resolve what it has not been given yet. Everything after
@@ -129,7 +141,7 @@ export async function bootstrap(options: BootstrapOptions) {
         container = getContainer(),
         timeoutMs = 10_000,
         exit = (code: number) => process.exit(code),
-        signalSource = process,
+        processEventSource = process,
     } = options;
 
     const createConfig =
@@ -203,12 +215,22 @@ export async function bootstrap(options: BootstrapOptions) {
             dependencyTokens.shutdownHandler,
         );
 
-        signalSource.once("SIGINT", () =>
+        processEventSource.once("SIGINT", () =>
             shutdownHandler.handleSignal("SIGINT"),
         );
 
-        signalSource.once("SIGTERM", () =>
+        processEventSource.once("SIGTERM", () =>
             shutdownHandler.handleSignal("SIGTERM"),
+        );
+
+        const unhandledRejectionHandler = container.resolve(
+            dependencyTokens.unhandledRejectionHandler,
+        );
+
+        // From here on, a stray rejection is reported and the bot keeps
+        // running. uncaughtException keeps Node's default of ending the process.
+        processEventSource.on("unhandledRejection", (reason) =>
+            unhandledRejectionHandler.handleRejection(reason),
         );
     } catch (e) {
         logger.error("Failed to start the bot", e);

@@ -3,3 +3,4 @@ export * from "./BotStarter";
 export * from "./EventLoader";
 export * from "./LegacyStartup";
 export * from "./ShutdownHandler";
+export * from "./UnhandledRejectionHandler";

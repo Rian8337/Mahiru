@@ -657,6 +657,46 @@ describe("ChatInputRouter", () => {
             });
         });
 
+        it("passes the context to the command's and the group's beforeSubcommand", async () => {
+            const { router } = createRouter();
+            const commandHook = vi.fn(async () => true);
+            const groupHook = vi.fn(async () => true);
+            const interaction = createFakeChatInput({
+                commandName: "pool",
+                group: "leaderboard",
+                subcommand: "view",
+            });
+
+            addChatInput(router, "pool", {
+                ...createChatInputHandler("pool"),
+                beforeSubcommand: commandHook,
+            });
+            addSubcommandGroup(router, "pool", "pool-leaderboard", {
+                ...createGroupHandler("leaderboard"),
+                beforeSubcommand: groupHook,
+            });
+            addSubcommand(
+                router,
+                "pool",
+                "pool-leaderboard",
+                "pool-leaderboard-view",
+                createSubcommandHandler("view"),
+            );
+
+            await router
+                .resolve(interaction)
+                ?.run(createFakeHandlerContext(interaction, "id"));
+
+            expect(commandHook).toHaveBeenCalledExactlyOnceWith({
+                interaction,
+                language: "id",
+            });
+            expect(groupHook).toHaveBeenCalledExactlyOnceWith({
+                interaction,
+                language: "id",
+            });
+        });
+
         it("new chain stops when beforeSubcommand returns false", async () => {
             const { router } = createRouter();
 
