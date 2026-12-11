@@ -18,3 +18,4 @@ export * from "./fakeOperationResult";
 export * from "./fakeSupportTicketService";
 export * from "./fakeBeatmapLookupService";
 export * from "./fakeBeatmapLeaderboardPresenter";
+export * from "./fakeErrorLogClient";

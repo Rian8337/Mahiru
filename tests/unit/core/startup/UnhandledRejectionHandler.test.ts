@@ -61,7 +61,7 @@ describe("UnhandledRejectionHandler", () => {
 
         expect(() => fixture.handler.handleRejection(reason)).not.toThrow();
 
-        expect(fixture.logger.error).toHaveBeenCalledWith(
+        expect(fixture.logger.error).toHaveBeenCalledExactlyOnceWith(
             expect.any(String),
             reason,
             reportingError,
