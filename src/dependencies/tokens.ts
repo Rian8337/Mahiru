@@ -11,6 +11,7 @@ import type { IEventLoader } from "@core/startup/IEventLoader";
 import type { ILegacyStartup } from "@core/startup/ILegacyStartup";
 import type { IResourceDisposer } from "@core/startup/IResourceDisposer";
 import type { IShutdownHandler } from "@core/startup/IShutdownHandler";
+import type { IUnhandledRejectionHandler } from "@core/startup/IUnhandledRejectionHandler";
 import type { IInteractionLoader } from "@core/interactions/IInteractionLoader";
 import type { IInteractionDispatcher } from "@core/interactions/IInteractionDispatcher";
 import type { IPipelineStep } from "@core/interactions/pipeline/IPipelineStep";
@@ -133,4 +134,7 @@ export const dependencyTokens = {
     shutdownHandler: Symbol.for(
         "ShutdownHandler",
     ) as InjectionToken<IShutdownHandler>,
+    unhandledRejectionHandler: Symbol.for(
+        "UnhandledRejectionHandler",
+    ) as InjectionToken<IUnhandledRejectionHandler>,
 } as const;
