@@ -50,11 +50,11 @@ export interface IChatInputInteractionHandler {
     /**
      * Runs before a subcommand of the command executes.
      *
-     * @param interaction The interaction that executes the subcommand.
+     * @param context The interaction that executes the subcommand and its surrounding context.
      * @returns Whether to continue executing the subcommand.
      */
     beforeSubcommand?(
-        interaction: ChatInputCommandInteraction,
+        context: InteractionHandlerContext<ChatInputCommandInteraction>,
     ): Promise<boolean>;
 }
 
@@ -75,11 +75,11 @@ export interface ISubcommandGroupInteractionHandler {
     /**
      * Runs before a subcommand of the group executes.
      *
-     * @param interaction The interaction that executes the subcommand.
+     * @param context The interaction that executes the subcommand and its surrounding context.
      * @returns Whether to continue executing the subcommand.
      */
     beforeSubcommand?(
-        interaction: ChatInputCommandInteraction,
+        context: InteractionHandlerContext<ChatInputCommandInteraction>,
     ): Promise<boolean>;
 }
 

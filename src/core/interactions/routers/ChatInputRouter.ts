@@ -571,15 +571,13 @@ export class ChatInputRouter
         group: SubcommandGroupNode | undefined,
         subcommand: ISubcommandInteractionHandler | undefined,
     ): Promise<void> {
-        const { interaction } = context;
-
         if (!subcommand) {
             await node.handler.run?.(context);
 
             return;
         }
 
-        if (!(await (node.handler.beforeSubcommand?.(interaction) ?? true))) {
+        if (!(await (node.handler.beforeSubcommand?.(context) ?? true))) {
             return;
         }
 
@@ -593,9 +591,7 @@ export class ChatInputRouter
                 return;
             }
 
-            if (
-                !(await (group.handler.beforeSubcommand?.(interaction) ?? true))
-            ) {
+            if (!(await (group.handler.beforeSubcommand?.(context) ?? true))) {
                 return;
             }
         }
