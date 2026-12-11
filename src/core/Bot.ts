@@ -12,7 +12,7 @@ import { StringHelper } from "@utils/helpers/StringHelper";
 import { Manager } from "@utils/base/Manager";
 import { BotInteractions } from "@structures/core/BotInteractions";
 import type { IInteractionLookup } from "@core/interactions/IInteractionRegistry";
-import { Config } from "./Config";
+import type { IConfigService } from "@services/config/IConfigService";
 
 /**
  * The Discord client of the bot.
@@ -77,14 +77,19 @@ export class Bot extends Client<true> {
      * defines it, and from the legacy `interactions` otherwise.
      *
      * @param registry The registry to ask for the definitions of class-based commands.
+     * @param commandIds The IDs of the deploy and undeploy commands.
      * @param forceRegister Whether to force register the commands.
      */
     async registerDeployCommands(
         registry: IInteractionLookup,
+        commandIds: Pick<
+            IConfigService,
+            "deployCommandId" | "undeployCommandId"
+        >,
         forceRegister?: boolean,
     ): Promise<void> {
-        const deployCommandID = Config.deployCommandId;
-        const undeployCommandID = Config.undeployCommandId;
+        const deployCommandID = commandIds.deployCommandId;
+        const undeployCommandID = commandIds.undeployCommandId;
 
         const registerCommand = async (name: string): Promise<void> => {
             consola.info(`Registering ${name} command`);

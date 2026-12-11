@@ -35,6 +35,7 @@
       // Migrated code gets its dependencies through the constructor, and does
       // not reach for the container, and does not leave promises dangling.
       "files": [
+        "src/core/Bot.ts",
         "src/core/interactions/**",
         "src/core/startup/**",
         "src/services/**",

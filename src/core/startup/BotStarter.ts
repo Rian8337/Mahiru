@@ -62,7 +62,7 @@ export class BotStarter implements IBotStarter {
         await this.bot.login(this.config.botToken);
 
         await this.legacyStartup.initUtilities();
-        await this.bot.registerDeployCommands(this.registry);
+        await this.bot.registerDeployCommands(this.registry, this.config);
 
         this.logger.success("Discord API connection established");
         this.logger.success("Mahiru Shiina is up and running");

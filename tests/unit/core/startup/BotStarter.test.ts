@@ -111,6 +111,7 @@ describe("BotStarter", () => {
 
         expect(bot.registerDeployCommands).toHaveBeenCalledExactlyOnceWith(
             container.resolve(dependencyTokens.interactionRegistry),
+            container.resolve(dependencyTokens.config),
         );
     });
 
