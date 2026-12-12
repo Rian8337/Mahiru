@@ -20,5 +20,6 @@ export function createFakeSupportTicketService(): Mocked<ISupportTicketService> 
         close: vi.fn(async () => createFakeSuccessResult()),
         reopen: vi.fn(async () => createFakeSuccessResult()),
         canModify: vi.fn(() => true),
+        edit: vi.fn(async () => createFakeSuccessResult()),
     };
 }

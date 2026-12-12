@@ -47,9 +47,11 @@
         "src/interactions/buttons/Support Ticket/assignSupportTicket.ts",
         "src/interactions/buttons/Support Ticket/closeSupportTicket.ts",
         "src/interactions/buttons/Support Ticket/createSupportTicket.ts",
+        "src/interactions/buttons/Support Ticket/editSupportTicket.ts",
         "src/interactions/buttons/Support Ticket/reopenSupportTicket.ts",
         "src/interactions/buttons/Support Ticket/unassignSupportTicket.ts",
         "src/interactions/modals/Support Ticket/ticket-create.ts",
+        "src/interactions/modals/Support Ticket/ticket-edit.ts",
         "src/interactions/contextmenus/message/viewBeatmapLeaderboard.ts"
       ],
       "rules": {

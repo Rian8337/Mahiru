@@ -89,4 +89,20 @@ export interface ISupportTicketService {
      * @returns Whether the user can change the ticket.
      */
     canModify(ticket: DatabaseSupportTicket, userId: Snowflake): boolean;
+
+    /**
+     * Changes the title and description of an open ticket.
+     *
+     * @param ticket The ticket.
+     * @param title The new title.
+     * @param description The new description.
+     * @param language The language of the user who edits it.
+     * @returns The result of the edit, with the reason if it failed.
+     */
+    edit(
+        ticket: DatabaseSupportTicket,
+        title: string,
+        description: string,
+        language: Language,
+    ): Promise<OperationResult>;
 }

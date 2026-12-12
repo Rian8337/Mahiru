@@ -70,4 +70,13 @@ export class LegacySupportTicketService implements ISupportTicketService {
     canModify(ticket: DatabaseSupportTicket, userId: Snowflake): boolean {
         return new SupportTicket(ticket).canModify(userId);
     }
+
+    edit(
+        ticket: DatabaseSupportTicket,
+        title: string,
+        description: string,
+        language: Language,
+    ): Promise<OperationResult> {
+        return new SupportTicket(ticket).edit(title, description, language);
+    }
 }

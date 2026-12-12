@@ -71,6 +71,22 @@ describe("LegacySupportTicketService", () => {
         expect(reopen.mock.contexts[0]).toMatchObject({ id: 1 });
     });
 
+    it("edits through SupportTicket, in the given language", async () => {
+        const edit = vi
+            .spyOn(SupportTicket.prototype, "edit")
+            .mockResolvedValue(createFakeSuccessResult());
+
+        await new LegacySupportTicketService().edit(
+            createFakeSupportTicket(),
+            "New",
+            "Text",
+            "kr",
+        );
+
+        expect(edit).toHaveBeenCalledExactlyOnceWith("New", "Text", "kr");
+        expect(edit.mock.contexts[0]).toMatchObject({ id: 1 });
+    });
+
     it("lets the author and bot owners modify a ticket, and nobody else", () => {
         const service = new LegacySupportTicketService();
         const ticket = createFakeSupportTicket();
