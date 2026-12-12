@@ -1,0 +1,5 @@
+{
+    "ticketNotFound": "I'm sorry, I could not find the ticket!",
+    "assignTicketFailed": "I'm sorry, I could not assign you to the ticket: %s.",
+    "assignTicketSuccess": "Successfully assigned you to the ticket."
+}

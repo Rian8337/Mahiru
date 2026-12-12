@@ -15,6 +15,7 @@ export * from "./fakeBoosterRoleService";
 export * from "./fakeBot";
 export * from "./fakeResourceDisposer";
 export * from "./fakeOperationResult";
+export * from "./fakeSupportTicket";
 export * from "./fakeSupportTicketService";
 export * from "./fakeBeatmapLookupService";
 export * from "./fakeBeatmapLeaderboardPresenter";

@@ -1,9 +1,11 @@
 import type { Language } from "@localization/base/Language";
+import enAssignSupportTicket from "./en/assignSupportTicket.json";
 import enCommon from "./en/common.json";
 import enCreateSupportTicket from "./en/createSupportTicket.json";
 import enInteractionPipeline from "./en/interactionPipeline.json";
 import enPing from "./en/ping.json";
 import enTicketCreate from "./en/ticketCreate.json";
+import enUnassignSupportTicket from "./en/unassignSupportTicket.json";
 import enViewBeatmapLeaderboard from "./en/viewBeatmapLeaderboard.json";
 import esCommon from "./es/common.json";
 import esInteractionPipeline from "./es/interactionPipeline.json";
@@ -27,9 +29,11 @@ export const resources = {
     en: {
         common: enCommon,
         interactionPipeline: enInteractionPipeline,
+        assignSupportTicket: enAssignSupportTicket,
         createSupportTicket: enCreateSupportTicket,
         ping: enPing,
         ticketCreate: enTicketCreate,
+        unassignSupportTicket: enUnassignSupportTicket,
         viewBeatmapLeaderboard: enViewBeatmapLeaderboard,
     },
     kr: {

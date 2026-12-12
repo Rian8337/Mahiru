@@ -1,13 +1,16 @@
+import { DatabaseManager } from "@database/DatabaseManager";
 import { SupportTicket } from "@database/utils/aliceDb/SupportTicket";
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { Language } from "@localization/base/Language";
 import type { OperationResult } from "@structures/core/OperationResult";
+import type { DatabaseSupportTicket } from "@structures/database/aliceDb/DatabaseSupportTicket";
 import type { Snowflake } from "discord.js";
 import type { ISupportTicketService } from "./ISupportTicketService";
 
-// A transitional adapter over `SupportTicket.create`, which will be replaced
-// once ticket creation moves out of the legacy `SupportTicket` class.
+// A transitional adapter over the legacy `SupportTicket` class, which will be
+// replaced once tickets move into a repository and a service. Every operation
+// rebuilds a `SupportTicket` from the data that it is given.
 @Injectable(dependencyTokens.supportTicketService)
 export class LegacySupportTicketService implements ISupportTicketService {
     create(
@@ -24,5 +27,29 @@ export class LegacySupportTicketService implements ISupportTicketService {
             undefined,
             language,
         );
+    }
+
+    findByThreadChannel(
+        threadChannelId: Snowflake,
+    ): Promise<DatabaseSupportTicket | null> {
+        return DatabaseManager.aliceDb.collections.supportTicket.getFromChannel(
+            threadChannelId,
+        );
+    }
+
+    // No language is passed, as before: the reason for a failure and the
+    // ticket messages are in English.
+    assign(
+        ticket: DatabaseSupportTicket,
+        userId: Snowflake,
+    ): Promise<OperationResult> {
+        return new SupportTicket(ticket).assign(userId);
+    }
+
+    unassign(
+        ticket: DatabaseSupportTicket,
+        userId: Snowflake,
+    ): Promise<OperationResult> {
+        return new SupportTicket(ticket).unassign(userId);
     }
 }
