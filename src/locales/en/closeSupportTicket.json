@@ -1,0 +1,5 @@
+{
+    "ticketNotFound": "I'm sorry, I could not find the ticket!",
+    "closeTicketFailed": "I'm sorry, I was unable to close the ticket: %s.",
+    "closeTicketSuccess": "Successfully closed the ticket."
+}

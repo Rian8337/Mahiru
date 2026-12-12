@@ -56,4 +56,37 @@ export interface ISupportTicketService {
         ticket: DatabaseSupportTicket,
         userId: Snowflake,
     ): Promise<OperationResult>;
+
+    /**
+     * Closes a ticket.
+     *
+     * @param ticket The ticket.
+     * @param language The language of the user who closes it.
+     * @returns The result of the closure, with the reason if it failed.
+     */
+    close(
+        ticket: DatabaseSupportTicket,
+        language: Language,
+    ): Promise<OperationResult>;
+
+    /**
+     * Reopens a closed ticket.
+     *
+     * @param ticket The ticket.
+     * @param language The language of the user who reopens it.
+     * @returns The result of the reopening, with the reason if it failed.
+     */
+    reopen(
+        ticket: DatabaseSupportTicket,
+        language: Language,
+    ): Promise<OperationResult>;
+
+    /**
+     * Checks whether a user can change a ticket.
+     *
+     * @param ticket The ticket.
+     * @param userId The Discord ID of the user.
+     * @returns Whether the user can change the ticket.
+     */
+    canModify(ticket: DatabaseSupportTicket, userId: Snowflake): boolean;
 }

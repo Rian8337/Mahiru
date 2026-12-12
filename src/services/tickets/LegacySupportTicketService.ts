@@ -52,4 +52,22 @@ export class LegacySupportTicketService implements ISupportTicketService {
     ): Promise<OperationResult> {
         return new SupportTicket(ticket).unassign(userId);
     }
+
+    close(
+        ticket: DatabaseSupportTicket,
+        language: Language,
+    ): Promise<OperationResult> {
+        return new SupportTicket(ticket).close(language);
+    }
+
+    reopen(
+        ticket: DatabaseSupportTicket,
+        language: Language,
+    ): Promise<OperationResult> {
+        return new SupportTicket(ticket).reopen(language);
+    }
+
+    canModify(ticket: DatabaseSupportTicket, userId: Snowflake): boolean {
+        return new SupportTicket(ticket).canModify(userId);
+    }
 }

@@ -1,3 +1,4 @@
+import { Config } from "@core/Config";
 import { SupportTicket } from "@database/utils/aliceDb/SupportTicket";
 import { LegacySupportTicketService } from "@services/tickets/LegacySupportTicketService";
 import { createFakeSuccessResult, createFakeSupportTicket } from "@test/fakes";
@@ -40,5 +41,42 @@ describe("LegacySupportTicketService", () => {
             id: 1,
             authorId: "author",
         });
+    });
+
+    it("closes through SupportTicket, in the given language", async () => {
+        const close = vi
+            .spyOn(SupportTicket.prototype, "close")
+            .mockResolvedValue(createFakeSuccessResult());
+
+        await new LegacySupportTicketService().close(
+            createFakeSupportTicket(),
+            "kr",
+        );
+
+        expect(close).toHaveBeenCalledExactlyOnceWith("kr");
+        expect(close.mock.contexts[0]).toMatchObject({ id: 1 });
+    });
+
+    it("reopens through SupportTicket, in the given language", async () => {
+        const reopen = vi
+            .spyOn(SupportTicket.prototype, "reopen")
+            .mockResolvedValue(createFakeSuccessResult());
+
+        await new LegacySupportTicketService().reopen(
+            createFakeSupportTicket(),
+            "kr",
+        );
+
+        expect(reopen).toHaveBeenCalledExactlyOnceWith("kr");
+        expect(reopen.mock.contexts[0]).toMatchObject({ id: 1 });
+    });
+
+    it("lets the author and bot owners modify a ticket, and nobody else", () => {
+        const service = new LegacySupportTicketService();
+        const ticket = createFakeSupportTicket();
+
+        expect(service.canModify(ticket, "author")).toBe(true);
+        expect(service.canModify(ticket, Config.botOwners[0])).toBe(true);
+        expect(service.canModify(ticket, "stranger")).toBe(false);
     });
 });

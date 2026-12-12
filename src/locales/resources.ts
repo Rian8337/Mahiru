@@ -1,9 +1,11 @@
 import type { Language } from "@localization/base/Language";
 import enAssignSupportTicket from "./en/assignSupportTicket.json";
+import enCloseSupportTicket from "./en/closeSupportTicket.json";
 import enCommon from "./en/common.json";
 import enCreateSupportTicket from "./en/createSupportTicket.json";
 import enInteractionPipeline from "./en/interactionPipeline.json";
 import enPing from "./en/ping.json";
+import enReopenSupportTicket from "./en/reopenSupportTicket.json";
 import enTicketCreate from "./en/ticketCreate.json";
 import enUnassignSupportTicket from "./en/unassignSupportTicket.json";
 import enViewBeatmapLeaderboard from "./en/viewBeatmapLeaderboard.json";
@@ -30,8 +32,10 @@ export const resources = {
         common: enCommon,
         interactionPipeline: enInteractionPipeline,
         assignSupportTicket: enAssignSupportTicket,
+        closeSupportTicket: enCloseSupportTicket,
         createSupportTicket: enCreateSupportTicket,
         ping: enPing,
+        reopenSupportTicket: enReopenSupportTicket,
         ticketCreate: enTicketCreate,
         unassignSupportTicket: enUnassignSupportTicket,
         viewBeatmapLeaderboard: enViewBeatmapLeaderboard,
