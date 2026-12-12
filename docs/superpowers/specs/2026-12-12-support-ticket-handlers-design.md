@@ -64,6 +64,12 @@ message calls out the change.
 reopen, including a ticket closed more than a week ago, ends in the generic error reply. The migrated
 handler passes the failure reason, as the other ticket buttons do.
 
+**Edit modal permission (found in the final review, user asked for the recheck).** `ticket-edit`
+edits whichever ticket its custom ID names and never checks who submitted it. Only the Edit button
+and `/ticket edit` open it, and both check `canModify`, but the custom ID comes back from the client.
+The migrated modal checks `canModify` again. Whether Discord would accept a forged submission is not
+confirmed.
+
 ## Kept as is
 
 - Assign and unassign do not pass the user's language to `SupportTicket`, so the failure reason is in

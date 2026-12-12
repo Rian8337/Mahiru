@@ -4,6 +4,7 @@ import {
     createFakeHandlerContext,
     createFakeModal,
     createFakeSupportTicket,
+    createFakeUser,
 } from "@test/fakes";
 import { createSupportTicketTestContainer } from "@test/unit/interactions/buttons/Support Ticket/createSupportTicketTestContainer";
 import { describe, expect, it } from "vitest";
@@ -68,6 +69,36 @@ describe("TicketEditModal", () => {
             {
                 content: harness.formatter.formatReject(
                     "I'm sorry, I could not find the ticket!",
+                ),
+            },
+        );
+    });
+
+    it("rejects a user who cannot modify the ticket", async () => {
+        await using harness = await createSupportTicketTestContainer();
+        const modal = harness.container.resolve(TicketEditModal);
+        const interaction = createFakeModal({
+            customId: "ticket-edit#thread",
+            user: createFakeUser({ id: "stranger" }),
+            fields: { title: "New", description: "Text" },
+        });
+        const ticket = createFakeSupportTicket();
+
+        harness.service.findByThreadChannel.mockResolvedValue(ticket);
+        harness.service.canModify.mockReturnValue(false);
+
+        await modal.run(createFakeHandlerContext(interaction));
+
+        expect(harness.service.canModify).toHaveBeenCalledExactlyOnceWith(
+            ticket,
+            "stranger",
+        );
+        expect(harness.service.edit).not.toHaveBeenCalled();
+        expect(harness.responder.reply).toHaveBeenCalledExactlyOnceWith(
+            interaction,
+            {
+                content: harness.formatter.formatReject(
+                    "I'm sorry, you do not have the permission to execute this command.",
                 ),
             },
         );

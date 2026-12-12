@@ -49,6 +49,21 @@ export class TicketEditModal implements IModalSubmitInteractionHandler {
             return;
         }
 
+        // Whatever opens this modal checks this too, but the thread ID comes
+        // back from the client, so it cannot be trusted on its own.
+        if (!this.supportTicketService.canModify(ticket, interaction.user.id)) {
+            await this.responder.reply(interaction, {
+                content: this.formatter.formatReject(
+                    this.i18n.translate(
+                        language,
+                        "interactionPipeline:noPermissionToExecuteCommand",
+                    ),
+                ),
+            });
+
+            return;
+        }
+
         const title = interaction.fields.getTextInputValue("title");
         const description = interaction.fields.getTextInputValue("description");
 
