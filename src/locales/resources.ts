@@ -1,9 +1,16 @@
 import type { Language } from "@localization/base/Language";
+import enAssignSupportTicket from "./en/assignSupportTicket.json";
+import enCloseSupportTicket from "./en/closeSupportTicket.json";
 import enCommon from "./en/common.json";
 import enCreateSupportTicket from "./en/createSupportTicket.json";
+import enEditSupportTicket from "./en/editSupportTicket.json";
 import enInteractionPipeline from "./en/interactionPipeline.json";
+import enMoveSupportTicket from "./en/moveSupportTicket.json";
 import enPing from "./en/ping.json";
+import enReopenSupportTicket from "./en/reopenSupportTicket.json";
 import enTicketCreate from "./en/ticketCreate.json";
+import enTicketEdit from "./en/ticketEdit.json";
+import enUnassignSupportTicket from "./en/unassignSupportTicket.json";
 import enViewBeatmapLeaderboard from "./en/viewBeatmapLeaderboard.json";
 import esCommon from "./es/common.json";
 import esInteractionPipeline from "./es/interactionPipeline.json";
@@ -27,9 +34,16 @@ export const resources = {
     en: {
         common: enCommon,
         interactionPipeline: enInteractionPipeline,
+        assignSupportTicket: enAssignSupportTicket,
+        closeSupportTicket: enCloseSupportTicket,
         createSupportTicket: enCreateSupportTicket,
+        editSupportTicket: enEditSupportTicket,
+        moveSupportTicket: enMoveSupportTicket,
         ping: enPing,
+        reopenSupportTicket: enReopenSupportTicket,
         ticketCreate: enTicketCreate,
+        ticketEdit: enTicketEdit,
+        unassignSupportTicket: enUnassignSupportTicket,
         viewBeatmapLeaderboard: enViewBeatmapLeaderboard,
     },
     kr: {

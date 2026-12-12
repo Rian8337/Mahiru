@@ -1,4 +1,9 @@
-import { ChannelType, type Snowflake } from "discord.js";
+import {
+    ChannelType,
+    ForumChannel,
+    TextChannel,
+    type Snowflake,
+} from "discord.js";
 import { createStrictProxy } from "./createStrictProxy";
 
 export interface FakeChannel {
@@ -94,4 +99,46 @@ export function createFakeChannel({
     };
 
     return createStrictProxy("Fake channel", members);
+}
+
+// The members are own properties of an object with the discord.js prototype, so
+// that `instanceof` checks see the real class.
+function createInstanceMembers(id: Snowflake, type: ChannelType) {
+    return {
+        id: { value: id, enumerable: true },
+        type: { value: type, enumerable: true },
+        toString: { value: () => `<#${id}>` },
+    };
+}
+
+/**
+ * Creates a fake guild text channel that passes `instanceof TextChannel`.
+ *
+ * Only `id`, `type` and `toString` are defined.
+ *
+ * @param id The ID of the channel.
+ * @returns The fake channel.
+ */
+export function createFakeTextChannel(id: Snowflake = "channel"): TextChannel {
+    return Object.create(
+        TextChannel.prototype,
+        createInstanceMembers(id, ChannelType.GuildText),
+    );
+}
+
+/**
+ * Creates a fake forum channel that passes `instanceof ForumChannel`.
+ *
+ * Only `id`, `type` and `toString` are defined.
+ *
+ * @param id The ID of the channel.
+ * @returns The fake channel.
+ */
+export function createFakeForumChannel(
+    id: Snowflake = "channel",
+): ForumChannel {
+    return Object.create(
+        ForumChannel.prototype,
+        createInstanceMembers(id, ChannelType.GuildForum),
+    );
 }

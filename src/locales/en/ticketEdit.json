@@ -1,0 +1,5 @@
+{
+    "ticketNotFound": "I'm sorry, I could not find the ticket!",
+    "editTicketFailed": "I'm sorry, I was unable to edit the ticket. For copying convenience, here were your title and description:\n\nTitle:\n> %s\n\n\"Description:\n> %s",
+    "editTicketSuccess": "Successfully edited your ticket."
+}

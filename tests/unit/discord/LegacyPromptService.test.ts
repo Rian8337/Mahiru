@@ -1,6 +1,8 @@
 import { LegacyPromptService } from "@discord/LegacyPromptService";
-import { createFakeChatInput } from "@test/fakes";
+import { createFakeChannelSelectMenu, createFakeChatInput } from "@test/fakes";
 import { MessageButtonCreator } from "@utils/creators/MessageButtonCreator";
+import { SelectMenuCreator } from "@utils/creators/SelectMenuCreator";
+import { ChannelType } from "discord.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 describe("LegacyPromptService", () => {
@@ -32,5 +34,32 @@ describe("LegacyPromptService", () => {
             "kr",
         );
         expect(result).toBe(false);
+    });
+
+    it("forwards the channel question to SelectMenuCreator unchanged", async () => {
+        const selection = createFakeChannelSelectMenu({ channels: [] });
+        const createChannelSelectMenu = vi
+            .spyOn(SelectMenuCreator, "createChannelSelectMenu")
+            .mockResolvedValue(selection);
+
+        const interaction = createFakeChatInput({ commandName: "test" });
+        const options = { content: "Where?" };
+
+        const result = await new LegacyPromptService().askForChannel(
+            interaction,
+            options,
+            [ChannelType.GuildText, ChannelType.GuildForum],
+            ["user1", "user2"],
+            30,
+        );
+
+        expect(createChannelSelectMenu).toHaveBeenCalledExactlyOnceWith(
+            interaction,
+            options,
+            [ChannelType.GuildText, ChannelType.GuildForum],
+            ["user1", "user2"],
+            30,
+        );
+        expect(result).toBe(selection);
     });
 });

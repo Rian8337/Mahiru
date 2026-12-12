@@ -1,5 +1,6 @@
 import {
     ApplicationCommandOptionType,
+    Collection,
     DiscordjsError,
     DiscordjsErrorCodes,
     ChannelType,
@@ -8,6 +9,7 @@ import {
     type APIInteractionGuildMember,
     type AutocompleteInteraction,
     type ButtonInteraction,
+    type ChannelSelectMenuInteraction,
     type ChatInputCommandInteraction,
     type Guild,
     type GuildMember,
@@ -16,6 +18,7 @@ import {
     type ModalSubmitInteraction,
     type PermissionsString,
     type StringSelectMenuInteraction,
+    type GuildBasedChannel,
     type Role,
     type Snowflake,
     type User,
@@ -84,6 +87,13 @@ export interface FakeButtonOptions extends FakeInteractionOptions {
 
 export interface FakeStringSelectMenuOptions extends FakeInteractionOptions {
     readonly customId: string;
+}
+
+export interface FakeChannelSelectMenuOptions extends FakeInteractionOptions {
+    /**
+     * The channels the user picked.
+     */
+    readonly channels: readonly (FakeChannel | GuildBasedChannel)[];
 }
 
 export interface FakeModalOptions extends FakeInteractionOptions {
@@ -568,6 +578,37 @@ export function createFakeStringSelectMenu({
         buildUpdateDeferral(state),
         {
             customId,
+        },
+    );
+}
+
+/**
+ * Creates a fake channel select menu interaction.
+ *
+ * @param options What the interaction carries, including the picked channels.
+ * @returns The fake interaction, typed as a discord.js `ChannelSelectMenuInteraction`.
+ */
+export function createFakeChannelSelectMenu({
+    channels,
+    ...common
+}: FakeChannelSelectMenuOptions): ChannelSelectMenuInteraction {
+    const state = { deferred: false, replied: false };
+
+    return finalizeFake(
+        buildCommonMembers(common),
+        buildTypeGuards([
+            "isChannelSelectMenu",
+            "isAnySelectMenu",
+            "isMessageComponent",
+            "isRepliable",
+        ]),
+        buildResponseMembers(state),
+        buildModalShowing(state),
+        buildUpdateDeferral(state),
+        {
+            channels: new Collection(
+                channels.map((channel) => [channel.id, channel]),
+            ),
         },
     );
 }

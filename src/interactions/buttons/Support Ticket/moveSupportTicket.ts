@@ -1,63 +1,97 @@
-import { Config } from "@core/Config";
-import { Constants } from "@core/Constants";
-import { DatabaseManager } from "@database/DatabaseManager";
-import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
-import { MoveSupportTicketLocalization } from "@localization/interactions/buttons/Support Ticket/moveSupportTicket/MoveSupportTicketLocalization";
-import { ButtonCommand } from "@structures/core/ButtonCommand";
-import { MessageCreator } from "@utils/creators/MessageCreator";
-import { SelectMenuCreator } from "@utils/creators/SelectMenuCreator";
-import { CommandHelper } from "@utils/helpers/CommandHelper";
-import { InteractionHelper } from "@utils/helpers/InteractionHelper";
+import { ButtonInteractionHandler } from "@core/interactions/decorators";
+import type { IButtonInteractionHandler } from "@core/interactions/handlers";
+import type { InteractionHandlerContext } from "@core/interactions/InteractionHandlerContext";
+import type { ButtonMeta } from "@core/interactions/meta";
+import { dependencyTokens } from "@dependencies/tokens";
+import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import type { IMessageFormatter } from "@discord/IMessageFormatter";
+import type { IPromptService } from "@discord/IPromptService";
+import type { IConfigService } from "@services/config/IConfigService";
+import type { II18nService } from "@services/i18n/II18nService";
+import type { ISupportTicketService } from "@services/tickets/ISupportTicketService";
 import {
     ChannelType,
     ForumChannel,
     TextChannel,
     channelMention,
+    type ButtonInteraction,
 } from "discord.js";
+import { inject } from "tsyringe";
 
-export const run: ButtonCommand["run"] = async (_, interaction) => {
-    if (!interaction.inCachedGuild()) {
-        return;
-    }
+@ButtonInteractionHandler()
+export class MoveSupportTicketButton implements IButtonInteractionHandler {
+    readonly meta = {
+        cooldown: 30,
+        replyEphemeral: true,
+    } satisfies ButtonMeta;
 
-    const language = CommandHelper.getLocale(interaction);
-    const localization = new MoveSupportTicketLocalization(language);
+    constructor(
+        @inject(dependencyTokens.supportTicketService)
+        private readonly supportTicketService: ISupportTicketService,
+        @inject(dependencyTokens.interactionResponder)
+        private readonly responder: IInteractionResponder,
+        @inject(dependencyTokens.promptService)
+        private readonly promptService: IPromptService,
+        @inject(dependencyTokens.i18n)
+        private readonly i18n: II18nService,
+        @inject(dependencyTokens.messageFormatter)
+        private readonly formatter: IMessageFormatter,
+        @inject(dependencyTokens.config)
+        private readonly config: IConfigService,
+    ) {}
 
-    await InteractionHelper.deferReply(interaction);
+    async run({
+        interaction,
+        language,
+    }: InteractionHandlerContext<ButtonInteraction>): Promise<void> {
+        if (!interaction.inCachedGuild()) {
+            return;
+        }
 
-    const threadChannelId = interaction.customId.split("#")[1];
-    const ticket =
-        await DatabaseManager.aliceDb.collections.supportTicket.getFromChannel(
-            threadChannelId,
+        const translate = this.i18n.createTranslator(
+            "moveSupportTicket",
+            language,
         );
 
-    if (!ticket) {
-        return InteractionHelper.reply(interaction, {
-            content: MessageCreator.createReject(
-                localization.getTranslation("ticketNotFound"),
-            ),
-        });
-    }
+        await this.responder.deferReply(interaction);
 
-    if (
-        ticket.authorId !== interaction.user.id &&
-        !interaction.member.roles.cache.hasAny(...Config.verifyPerm)
-    ) {
-        return InteractionHelper.reply(interaction, {
-            content: MessageCreator.createReject(
-                new ConstantsLocalization(language).getTranslation(
-                    Constants.noPermissionReject,
+        const threadChannelId = interaction.customId.split("#")[1];
+        const ticket =
+            await this.supportTicketService.findByThreadChannel(
+                threadChannelId,
+            );
+
+        if (!ticket) {
+            await this.responder.reply(interaction, {
+                content: this.formatter.formatReject(
+                    translate("ticketNotFound"),
                 ),
-            ),
-        });
-    }
+            });
 
-    const selectMenuInteraction =
-        await SelectMenuCreator.createChannelSelectMenu(
+            return;
+        }
+
+        if (
+            ticket.authorId !== interaction.user.id &&
+            !interaction.member.roles.cache.hasAny(...this.config.verifyPerm)
+        ) {
+            await this.responder.reply(interaction, {
+                content: this.formatter.formatReject(
+                    this.i18n.translate(
+                        language,
+                        "interactionPipeline:noPermissionToExecuteCommand",
+                    ),
+                ),
+            });
+
+            return;
+        }
+
+        const selection = await this.promptService.askForChannel(
             interaction,
             {
-                content: MessageCreator.createWarn(
-                    localization.getTranslation("selectChannelPrompt"),
+                content: this.formatter.formatWarn(
+                    translate("selectChannelPrompt"),
                 ),
             },
             [ChannelType.GuildText, ChannelType.GuildForum],
@@ -65,41 +99,43 @@ export const run: ButtonCommand["run"] = async (_, interaction) => {
             30,
         );
 
-    if (!selectMenuInteraction) {
-        return;
-    }
+        if (!selection) {
+            return;
+        }
 
-    await selectMenuInteraction.deferUpdate();
+        await this.responder.deferUpdate(selection);
 
-    const channel = selectMenuInteraction.channels.first();
-    if (
-        !channel ||
-        (!(channel instanceof TextChannel) &&
-            !(channel instanceof ForumChannel))
-    ) {
-        return;
-    }
+        const channel = selection.channels.first();
 
-    const result = await ticket.move(channel, language);
+        if (
+            !(channel instanceof TextChannel) &&
+            !(channel instanceof ForumChannel)
+        ) {
+            return;
+        }
 
-    if (result.failed()) {
-        return InteractionHelper.reply(interaction, {
-            content: MessageCreator.createReject(
-                localization.getTranslation("moveTicketFailed"),
-                result.reason,
+        const moved = await this.supportTicketService.move(
+            ticket,
+            channel,
+            language,
+        );
+
+        if (moved.result.failed()) {
+            await this.responder.reply(interaction, {
+                content: this.formatter.formatReject(
+                    translate("moveTicketFailed"),
+                    moved.result.reason,
+                ),
+            });
+
+            return;
+        }
+
+        await this.responder.reply(interaction, {
+            content: this.formatter.formatAccept(
+                translate("moveTicketSuccess"),
+                channelMention(moved.threadChannelId),
             ),
         });
     }
-
-    InteractionHelper.reply(interaction, {
-        content: MessageCreator.createAccept(
-            localization.getTranslation("moveTicketSuccess"),
-            channelMention(ticket.threadChannelId),
-        ),
-    });
-};
-
-export const config: ButtonCommand["config"] = {
-    cooldown: 30,
-    replyEphemeral: true,
-};
+}

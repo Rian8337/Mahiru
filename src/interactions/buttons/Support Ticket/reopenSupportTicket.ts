@@ -1,67 +1,100 @@
-import { Constants } from "@core/Constants";
-import { DatabaseManager } from "@database/DatabaseManager";
-import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
-import { ReopenSupportTicketLocalization } from "@localization/interactions/buttons/Support Ticket/reopenSupportTicket/ReopenSupportTicketLocalization";
-import { ButtonCommand } from "@structures/core/ButtonCommand";
-import { MessageCreator } from "@utils/creators/MessageCreator";
-import { CommandHelper } from "@utils/helpers/CommandHelper";
-import { InteractionHelper } from "@utils/helpers/InteractionHelper";
+import { ButtonInteractionHandler } from "@core/interactions/decorators";
+import type { IButtonInteractionHandler } from "@core/interactions/handlers";
+import type { InteractionHandlerContext } from "@core/interactions/InteractionHandlerContext";
+import type { ButtonMeta } from "@core/interactions/meta";
+import { dependencyTokens } from "@dependencies/tokens";
+import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import type { IMessageFormatter } from "@discord/IMessageFormatter";
+import { SupportTicketStatus } from "@enums/ticket/SupportTicketStatus";
+import type { II18nService } from "@services/i18n/II18nService";
+import type { ISupportTicketService } from "@services/tickets/ISupportTicketService";
+import type { ButtonInteraction } from "discord.js";
+import { inject } from "tsyringe";
 
-export const run: ButtonCommand["run"] = async (_, interaction) => {
-    const language = CommandHelper.getLocale(interaction);
-    const localization = new ReopenSupportTicketLocalization(language);
+@ButtonInteractionHandler()
+export class ReopenSupportTicketButton implements IButtonInteractionHandler {
+    readonly meta = {
+        replyEphemeral: true,
+    } satisfies ButtonMeta;
 
-    await InteractionHelper.deferReply(interaction);
+    constructor(
+        @inject(dependencyTokens.supportTicketService)
+        private readonly supportTicketService: ISupportTicketService,
+        @inject(dependencyTokens.interactionResponder)
+        private readonly responder: IInteractionResponder,
+        @inject(dependencyTokens.i18n)
+        private readonly i18n: II18nService,
+        @inject(dependencyTokens.messageFormatter)
+        private readonly formatter: IMessageFormatter,
+    ) {}
 
-    const threadChannelId = interaction.customId.split("#")[1];
-    const ticket =
-        await DatabaseManager.aliceDb.collections.supportTicket.getFromChannel(
-            threadChannelId,
+    async run({
+        interaction,
+        language,
+    }: InteractionHandlerContext<ButtonInteraction>): Promise<void> {
+        const translate = this.i18n.createTranslator(
+            "reopenSupportTicket",
+            language,
         );
 
-    if (!ticket) {
-        return InteractionHelper.reply(interaction, {
-            content: MessageCreator.createReject(
-                localization.getTranslation("ticketNotFound"),
-            ),
-        });
-    }
+        await this.responder.deferReply(interaction);
 
-    if (!ticket.isClosed) {
-        return InteractionHelper.reply(interaction, {
-            content: MessageCreator.createReject(
-                localization.getTranslation("ticketIsNotClosed"),
-            ),
-        });
-    }
+        const threadChannelId = interaction.customId.split("#")[1];
+        const ticket =
+            await this.supportTicketService.findByThreadChannel(
+                threadChannelId,
+            );
 
-    if (!ticket.canModify(interaction.user.id)) {
-        return InteractionHelper.reply(interaction, {
-            content: MessageCreator.createReject(
-                new ConstantsLocalization(language).getTranslation(
-                    Constants.noPermissionReject,
+        if (!ticket) {
+            await this.responder.reply(interaction, {
+                content: this.formatter.formatReject(
+                    translate("ticketNotFound"),
                 ),
+            });
+
+            return;
+        }
+
+        if (ticket.status !== SupportTicketStatus.closed) {
+            await this.responder.reply(interaction, {
+                content: this.formatter.formatReject(
+                    translate("ticketIsNotClosed"),
+                ),
+            });
+
+            return;
+        }
+
+        if (!this.supportTicketService.canModify(ticket, interaction.user.id)) {
+            await this.responder.reply(interaction, {
+                content: this.formatter.formatReject(
+                    this.i18n.translate(
+                        language,
+                        "interactionPipeline:noPermissionToExecuteCommand",
+                    ),
+                ),
+            });
+
+            return;
+        }
+
+        const result = await this.supportTicketService.reopen(ticket, language);
+
+        if (result.failed()) {
+            await this.responder.reply(interaction, {
+                content: this.formatter.formatReject(
+                    translate("reopenTicketFailed"),
+                    result.reason,
+                ),
+            });
+
+            return;
+        }
+
+        await this.responder.reply(interaction, {
+            content: this.formatter.formatAccept(
+                translate("reopenTicketSuccess"),
             ),
         });
     }
-
-    const result = await ticket.reopen(language);
-
-    if (result.failed()) {
-        return InteractionHelper.reply(interaction, {
-            content: MessageCreator.createReject(
-                localization.getTranslation("reopenTicketFailed"),
-            ),
-        });
-    }
-
-    InteractionHelper.reply(interaction, {
-        content: MessageCreator.createAccept(
-            localization.getTranslation("reopenTicketSuccess"),
-        ),
-    });
-};
-
-export const config: ButtonCommand["config"] = {
-    replyEphemeral: true,
-};
+}
