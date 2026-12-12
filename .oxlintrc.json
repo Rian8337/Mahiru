@@ -35,6 +35,7 @@
       // Migrated code gets its dependencies through the constructor, and does
       // not reach for the container, and does not leave promises dangling.
       "files": [
+        "src/core/Bot.ts",
         "src/core/interactions/**",
         "src/core/startup/**",
         "src/services/**",
@@ -55,6 +56,38 @@
               {
                 "name": "@dependencies/container",
                 "message": "Take the dependency through the constructor, or inject the dependencyContainer token, instead of reaching for the container."
+              },
+              {
+                "name": "@core/Config",
+                "message": "Inject dependencyTokens.config."
+              },
+              {
+                "name": "@utils/creators/MessageCreator",
+                "message": "Inject dependencyTokens.messageFormatter."
+              },
+              {
+                "name": "@utils/managers/CommandUtilManager",
+                "message": "Inject dependencyTokens.commandSettingsStore."
+              }
+            ],
+            // The same modules reached through relative paths. Each file name
+            // is unique in src, so matching on it is enough.
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}/(?:.*/)?dependencies/container$",
+                "message": "Take the dependency through the constructor, or inject the dependencyContainer token, instead of reaching for the container."
+              },
+              {
+                "regex": "^\\.{1,2}/(?:.*/)?Config$",
+                "message": "Inject dependencyTokens.config."
+              },
+              {
+                "regex": "^\\.{1,2}/(?:.*/)?MessageCreator$",
+                "message": "Inject dependencyTokens.messageFormatter."
+              },
+              {
+                "regex": "^\\.{1,2}/(?:.*/)?CommandUtilManager$",
+                "message": "Inject dependencyTokens.commandSettingsStore."
               }
             ]
           }

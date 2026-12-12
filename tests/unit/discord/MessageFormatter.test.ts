@@ -1,9 +1,7 @@
 import { dependencyTokens } from "@dependencies/tokens";
 import { MessageFormatter } from "@discord/MessageFormatter";
-import { createHandlerScope } from "@test/setup/createHandlerScope";
 import { createTestContainer } from "@test/setup/createTestContainer";
 import { buildTestConfig } from "@test/setup/testConfig";
-import { MessageCreator } from "@utils/creators/MessageCreator";
 import { describe, expect, it } from "vitest";
 
 const productionEmojis = {
@@ -82,26 +80,4 @@ describe("MessageFormatter", () => {
                 .formatReject("Nope"),
         ).toBe(`<:emoji:${debugEmojis.reject}> **| Nope**`);
     });
-
-    // The legacy creator reads the config through the current container.
-    it.each([false, true])(
-        "matches MessageCreator when isDebug is %s",
-        async (isDebug) => {
-            const config = buildTestConfig(isDebug);
-            await using _scope = await createHandlerScope({
-                instances: { config },
-            });
-            const formatter = new MessageFormatter(config);
-
-            expect(formatter.formatAccept("%s ok", "x")).toBe(
-                MessageCreator.createAccept("%s ok", "x"),
-            );
-            expect(formatter.formatReject("%s no", "x")).toBe(
-                MessageCreator.createReject("%s no", "x"),
-            );
-            expect(formatter.formatWarn("%s hm", "x")).toBe(
-                MessageCreator.createWarn("%s hm", "x"),
-            );
-        },
-    );
 });

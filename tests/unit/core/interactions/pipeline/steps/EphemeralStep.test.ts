@@ -10,24 +10,24 @@ import {
     createFakeUser,
     createFakeUserContextMenu,
 } from "@test/fakes";
+import { CommandSettingsStore } from "@services/commands/CommandSettingsStore";
 import { buildTestConfig } from "@test/setup/testConfig";
-import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
 import { Collection } from "discord.js";
-import { afterEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
     createFakeTarget,
     createInteractionPipelineContext,
 } from "../createInteractionPipelineContext";
 
 describe("EphemeralStep", () => {
-    afterEach(() => {
-        CommandUtilManager.globallyDisabledCommands.clear();
-        CommandUtilManager.guildDisabledCommands.clear();
-        CommandUtilManager.channelDisabledCommands.clear();
+    let settings: CommandSettingsStore;
+
+    beforeEach(() => {
+        settings = new CommandSettingsStore();
     });
 
     it("runs for every kind the pipeline handles", () => {
-        expect(new EphemeralStep(buildTestConfig()).kinds).toEqual(
+        expect(new EphemeralStep(buildTestConfig(), settings).kinds).toEqual(
             new Set([
                 InteractionKind.ChatInput,
                 InteractionKind.UserContextMenu,
@@ -54,7 +54,7 @@ describe("EphemeralStep", () => {
                 guildId: options.inGuild === false ? null : "guild",
             });
 
-            const result = await new EphemeralStep(config).execute(
+            const result = await new EphemeralStep(config, settings).execute(
                 createInteractionPipelineContext({
                     interaction,
                     target: createFakeTarget({
@@ -97,7 +97,7 @@ describe("EphemeralStep", () => {
 
         describe("disabled command forces ephemeral in guilds", () => {
             it("when it is disabled globally", async () => {
-                CommandUtilManager.globallyDisabledCommands.set("ping", -1);
+                settings.globallyDisabledCommands.set("ping", -1);
 
                 const { interaction } = await run();
 
@@ -105,7 +105,7 @@ describe("EphemeralStep", () => {
             });
 
             it("when it is disabled in the guild", async () => {
-                CommandUtilManager.guildDisabledCommands.set(
+                settings.guildDisabledCommands.set(
                     "guild",
                     new Collection([["ping", { name: "ping", cooldown: -1 }]]),
                 );
@@ -116,7 +116,7 @@ describe("EphemeralStep", () => {
             });
 
             it("when it is disabled in the channel", async () => {
-                CommandUtilManager.channelDisabledCommands.set(
+                settings.channelDisabledCommands.set(
                     "channel",
                     new Collection([["ping", { name: "ping", cooldown: -1 }]]),
                 );
@@ -127,8 +127,8 @@ describe("EphemeralStep", () => {
             });
 
             it("but not when only a cooldown is set", async () => {
-                CommandUtilManager.globallyDisabledCommands.set("ping", 30);
-                CommandUtilManager.guildDisabledCommands.set(
+                settings.globallyDisabledCommands.set("ping", 30);
+                settings.guildDisabledCommands.set(
                     "guild",
                     new Collection([["ping", { name: "ping", cooldown: 30 }]]),
                 );
@@ -139,7 +139,7 @@ describe("EphemeralStep", () => {
             });
 
             it("but not in DMs", async () => {
-                CommandUtilManager.globallyDisabledCommands.set("ping", -1);
+                settings.globallyDisabledCommands.set("ping", -1);
 
                 const { interaction } = await run({ inGuild: false });
 
@@ -184,7 +184,7 @@ describe("EphemeralStep", () => {
 
             const interaction = create();
 
-            await new EphemeralStep(config).execute(
+            await new EphemeralStep(config, settings).execute(
                 createInteractionPipelineContext({
                     interaction,
                     target: createFakeTarget({ replyEphemeral }),
@@ -207,7 +207,7 @@ describe("EphemeralStep", () => {
         });
 
         it("ignores disabled commands", async () => {
-            CommandUtilManager.globallyDisabledCommands.set("ping", -1);
+            settings.globallyDisabledCommands.set("ping", -1);
 
             expect((await run(false, false)).ephemeral).toBe(false);
         });

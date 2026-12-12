@@ -14,7 +14,6 @@ import { DebugGateStep } from "@core/interactions/pipeline/steps/DebugGateStep";
 import { NotFoundStep } from "@core/interactions/pipeline/steps/NotFoundStep";
 import { PermissionStep } from "@core/interactions/pipeline/steps/PermissionStep";
 import { RunStep } from "@core/interactions/pipeline/steps/RunStep";
-import { useContainer } from "@dependencies/container";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { ILocaleService } from "@services/locale/ILocaleService";
 import { I18nService } from "@services/i18n/I18nService";
@@ -34,12 +33,11 @@ import {
     createFakeUser,
     createFakeUserContextMenu,
 } from "@test/fakes";
+import { MessageFormatter } from "@discord/MessageFormatter";
 import { createTestContainer } from "@test/setup/createTestContainer";
 import { buildTestConfig, testConfig } from "@test/setup/testConfig";
-import { MessageCreator } from "@utils/creators/MessageCreator";
 import { CacheManager } from "@utils/managers/CacheManager";
 import { MessageFlags } from "discord.js";
-import { container } from "tsyringe";
 import { afterEach, describe, expect, it, vi, type Mocked } from "vitest";
 import { createFakeTarget } from "./pipeline/createInteractionPipelineContext";
 import {
@@ -81,9 +79,6 @@ async function createHarness({ isDebug = false } = {}) {
         },
     });
 
-    // The rejection messages read `Config`, which resolves from the current container.
-    useContainer(testContainer);
-
     const steps = testContainer.resolveAll(
         dependencyTokens.interactionPipelineStep,
     );
@@ -105,7 +100,6 @@ async function createHarness({ isDebug = false } = {}) {
                 gateway,
             ),
         [Symbol.asyncDispose]: async () => {
-            useContainer(container);
             await testContainer[Symbol.asyncDispose]();
         },
     };
@@ -630,8 +624,6 @@ describe("InteractionDispatcher with the registered pipeline", () => {
             },
         });
 
-        useContainer(testContainer);
-
         const registry: IInteractionRegistry = testContainer.resolve(
             dependencyTokens.interactionRegistry,
         );
@@ -645,7 +637,6 @@ describe("InteractionDispatcher with the registered pipeline", () => {
                 dependencyTokens.interactionDispatcher,
             ),
             [Symbol.asyncDispose]: async () => {
-                useContainer(container);
                 await testContainer[Symbol.asyncDispose]();
             },
         };
@@ -701,7 +692,7 @@ describe("InteractionDispatcher with the registered pipeline", () => {
 
         expect(interaction.reply).toHaveBeenCalledTimes(1);
         expect(interaction.reply).toHaveBeenCalledWith({
-            content: MessageCreator.createReject(
+            content: new MessageFormatter(buildTestConfig()).formatReject(
                 new I18nService().translate(
                     "en",
                     "interactionPipeline:commandNotFound",

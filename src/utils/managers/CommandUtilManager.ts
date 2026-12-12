@@ -1,3 +1,6 @@
+import { getContainer } from "@dependencies/container";
+import { dependencyTokens } from "@dependencies/tokens";
+import type { ILegacyCommandSettingsState } from "@services/commands/ILegacyCommandSettingsState";
 import { DatabaseManager } from "@database/DatabaseManager";
 import { GuildSettingsCollectionManager } from "@database/managers/aliceDb/GuildSettingsCollectionManager";
 import { OperationResult } from "@structures/core/OperationResult";
@@ -19,31 +22,49 @@ import {
  * A manager for commands and utilities.
  */
 export abstract class CommandUtilManager extends Manager {
+    private static get commandSettings(): ILegacyCommandSettingsState {
+        return getContainer().resolve(
+            dependencyTokens.legacyCommandSettingsState,
+        );
+    }
+
     /**
      * The commands that are disabled in channels, mapped by channel ID.
      */
-    static readonly channelDisabledCommands = new Collection<
+    static get channelDisabledCommands(): Collection<
         Snowflake,
         Collection<string, DisabledCommand>
-    >();
+    > {
+        return this.commandSettings.channelDisabledCommands;
+    }
 
     /**
      * The commands that are disabled in guilds, mapped by guild ID.
      */
-    static readonly guildDisabledCommands = new Collection<
+    static get guildDisabledCommands(): Collection<
         Snowflake,
         Collection<string, DisabledCommand>
-    >();
+    > {
+        return this.commandSettings.guildDisabledCommands;
+    }
 
     /**
      * The commands that are globally disabled, mapped by their name.
      */
-    static readonly globallyDisabledCommands = new Collection<string, number>();
+    static get globallyDisabledCommands(): Collection<string, number> {
+        return this.commandSettings.globallyDisabledCommands;
+    }
 
     /**
      * The global cooldown for all commands.
      */
-    static globalCommandCooldown = 0;
+    static get globalCommandCooldown(): number {
+        return this.commandSettings.globalCommandCooldown;
+    }
+
+    static set globalCommandCooldown(value: number) {
+        this.commandSettings.globalCommandCooldown = value;
+    }
 
     /**
      * The event utilities that are disabled in channels, mapped by channel ID.

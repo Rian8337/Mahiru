@@ -9,7 +9,6 @@ import { CommandHelperLocalization } from "@localization/utils/helpers/CommandHe
 import { Manager } from "@utils/base/Manager";
 import { MessageCreator } from "@utils/creators/MessageCreator";
 import { SelectMenuCreator } from "@utils/creators/SelectMenuCreator";
-import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
 import {
     ApplicationCommandOptionType,
     BaseGuildTextChannel,
@@ -434,30 +433,13 @@ export abstract class CommandHelper extends Manager {
      * @returns Whether the command is enabled.
      */
     static isCommandEnabled(interaction: CommandInteraction): boolean {
-        // Hierarchy: global --> guild --> channel
-        if (
-            CommandUtilManager.globallyDisabledCommands.get(
+        return getContainer()
+            .resolve(dependencyTokens.commandSettingsStore)
+            .isCommandEnabled(
                 interaction.commandName,
-            ) === -1
-        ) {
-            return false;
-        }
-
-        if (interaction.inGuild()) {
-            const guildSetting = CommandUtilManager.guildDisabledCommands.get(
                 interaction.guildId,
+                interaction.channelId,
             );
-
-            if (guildSetting?.get(interaction.commandName)?.cooldown === -1) {
-                return false;
-            }
-        }
-
-        return (
-            CommandUtilManager.channelDisabledCommands
-                .get(interaction.channelId)
-                ?.get(interaction.commandName)?.cooldown !== -1
-        );
     }
 
     /**

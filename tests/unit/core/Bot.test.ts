@@ -1,34 +1,18 @@
 import { Bot } from "@core/Bot";
 import type { IInteractionLookup } from "@core/interactions/IInteractionRegistry";
-import { useContainer } from "@dependencies/container";
-import { createTestContainer } from "@test/setup/createTestContainer";
 import { testConfig } from "@test/setup/testConfig";
 import { createLegacyCommand } from "@test/unit/core/interactions/routers/handlerFactories";
 import {
     ApplicationCommandType,
     type RESTPostAPIApplicationCommandsJSONBody,
 } from "discord.js";
-import { container } from "tsyringe";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("Bot", () => {
     let bot: Bot;
-    let testContainer: Awaited<ReturnType<typeof createTestContainer>>;
 
-    beforeEach(async () => {
-        testContainer = await createTestContainer();
-
-        // `registerDeployCommands` reads the deploy command IDs from `Config`,
-        // which resolves from the current container.
-        useContainer(testContainer);
-
+    beforeEach(() => {
         bot = new Bot();
-    });
-
-    afterEach(async () => {
-        useContainer(container);
-
-        await testContainer[Symbol.asyncDispose]();
     });
 
     describe("[Symbol.asyncDispose]", () => {
@@ -93,7 +77,7 @@ describe("Bot", () => {
             const { create } = useApplication([]);
             const registry = createRegistry(vi.fn(() => undefined));
 
-            await bot.registerDeployCommands(registry);
+            await bot.registerDeployCommands(registry, testConfig);
 
             expect(create).toHaveBeenCalledTimes(2);
 
@@ -122,6 +106,7 @@ describe("Bot", () => {
 
             await bot.registerDeployCommands(
                 createRegistry(getApplicationCommandJSON),
+                testConfig,
             );
 
             expect(getApplicationCommandJSON).toHaveBeenCalledWith(
@@ -146,6 +131,7 @@ describe("Bot", () => {
 
             await bot.registerDeployCommands(
                 createRegistry(vi.fn(() => undefined)),
+                testConfig,
             );
 
             expect(fetch).toHaveBeenCalledTimes(2);
@@ -160,6 +146,7 @@ describe("Bot", () => {
 
             await bot.registerDeployCommands(
                 createRegistry(vi.fn(() => undefined)),
+                testConfig,
                 true,
             );
 

@@ -2,6 +2,7 @@ import { PipelineStepResult } from "@core/interactions/pipeline/IPipelineStep";
 import { InteractionKind } from "@core/interactions/InteractionKind";
 import { CooldownStep } from "@core/interactions/pipeline/steps/CooldownStep";
 import { MessageFormatter } from "@discord/MessageFormatter";
+import { CommandSettingsStore } from "@services/commands/CommandSettingsStore";
 import { CooldownStore } from "@services/cooldowns/CooldownStore";
 import { Scheduler } from "@services/scheduling/Scheduler";
 import {
@@ -14,7 +15,6 @@ import {
     createFakeUserContextMenu,
 } from "@test/fakes";
 import { buildTestConfig } from "@test/setup/testConfig";
-import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
 import { Collection } from "discord.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -33,6 +33,7 @@ const globalKey = "user:ping";
 describe("CooldownStep", () => {
     let scheduler: Scheduler;
     let store: CooldownStore;
+    let settings: CommandSettingsStore;
     let step: CooldownStep;
 
     beforeEach(() => {
@@ -40,28 +41,28 @@ describe("CooldownStep", () => {
 
         scheduler = new Scheduler();
         store = new CooldownStore(scheduler);
-        step = new CooldownStep(store, new MessageFormatter(buildTestConfig()));
+        settings = new CommandSettingsStore();
+        step = new CooldownStep(
+            store,
+            settings,
+            new MessageFormatter(buildTestConfig()),
+        );
     });
 
     afterEach(() => {
         scheduler[Symbol.dispose]();
         vi.useRealTimers();
-
-        CommandUtilManager.globalCommandCooldown = 0;
-        CommandUtilManager.globallyDisabledCommands.clear();
-        CommandUtilManager.guildDisabledCommands.clear();
-        CommandUtilManager.channelDisabledCommands.clear();
     });
 
     function disableInGuild(cooldown: number) {
-        CommandUtilManager.guildDisabledCommands.set(
+        settings.guildDisabledCommands.set(
             "guild",
             new Collection([["ping", { name: "ping", cooldown }]]),
         );
     }
 
     function disableInChannel(cooldown: number) {
-        CommandUtilManager.channelDisabledCommands.set(
+        settings.channelDisabledCommands.set(
             "channel",
             new Collection([["ping", { name: "ping", cooldown }]]),
         );
@@ -143,7 +144,7 @@ describe("CooldownStep", () => {
         });
 
         it("sets the channel key when the channel cooldown is larger", async () => {
-            CommandUtilManager.globalCommandCooldown = 5;
+            settings.globalCommandCooldown = 5;
 
             await expect(runChatInput(30)).resolves.toBe(
                 PipelineStepResult.Continue,
@@ -154,7 +155,7 @@ describe("CooldownStep", () => {
         });
 
         it("sets the global key when global is larger than channel", async () => {
-            CommandUtilManager.globalCommandCooldown = 60;
+            settings.globalCommandCooldown = 60;
 
             await expect(runChatInput(30)).resolves.toBe(
                 PipelineStepResult.Continue,
@@ -165,7 +166,7 @@ describe("CooldownStep", () => {
         });
 
         it("sets the global key when global equals channel and a global cooldown exists", async () => {
-            CommandUtilManager.globalCommandCooldown = 30;
+            settings.globalCommandCooldown = 30;
 
             await expect(runChatInput(30)).resolves.toBe(
                 PipelineStepResult.Continue,
@@ -176,7 +177,7 @@ describe("CooldownStep", () => {
         });
 
         it("sets the global key when global equals channel and the command is globally limited", async () => {
-            CommandUtilManager.globallyDisabledCommands.set("ping", 30);
+            settings.globallyDisabledCommands.set("ping", 30);
 
             await expect(runChatInput(30)).resolves.toBe(
                 PipelineStepResult.Continue,
@@ -187,8 +188,8 @@ describe("CooldownStep", () => {
         });
 
         it("uses the command's global cooldown when it exceeds the global cooldown", async () => {
-            CommandUtilManager.globalCommandCooldown = 10;
-            CommandUtilManager.globallyDisabledCommands.set("ping", 90);
+            settings.globalCommandCooldown = 10;
+            settings.globallyDisabledCommands.set("ping", 90);
 
             await expect(runChatInput(0)).resolves.toBe(
                 PipelineStepResult.Continue,
@@ -234,7 +235,7 @@ describe("CooldownStep", () => {
         it("a disabled command (-1) adds no cooldown", async () => {
             disableInGuild(-1);
             disableInChannel(-1);
-            CommandUtilManager.globallyDisabledCommands.set("ping", -1);
+            settings.globallyDisabledCommands.set("ping", -1);
 
             await expect(runChatInput(0)).resolves.toBe(
                 PipelineStepResult.Continue,
@@ -276,7 +277,7 @@ describe("CooldownStep", () => {
             const interaction = createFakeChatInput({ commandName: "ping" });
             store.activate(globalKey, 10);
             store.activate(channelKey, 10);
-            CommandUtilManager.globalCommandCooldown = 60;
+            settings.globalCommandCooldown = 60;
 
             const result = await step.execute(
                 createInteractionPipelineContext({
@@ -364,7 +365,7 @@ describe("CooldownStep", () => {
         });
 
         it("sets the route key for the global cooldown when it is larger", async () => {
-            CommandUtilManager.globalCommandCooldown = 40;
+            settings.globalCommandCooldown = 40;
 
             await step.execute(createButtonContext(15));
 
@@ -372,8 +373,8 @@ describe("CooldownStep", () => {
         });
 
         it("does not read the per-command global cooldown or the guild and channel cooldowns", async () => {
-            CommandUtilManager.globallyDisabledCommands.set("vote", 500);
-            CommandUtilManager.guildDisabledCommands.set(
+            settings.globallyDisabledCommands.set("vote", 500);
+            settings.guildDisabledCommands.set(
                 "guild",
                 new Collection([["vote", { name: "vote", cooldown: 500 }]]),
             );
@@ -439,7 +440,7 @@ describe("CooldownStep", () => {
         });
 
         it("sets the command key for the larger of the handler and global cooldowns", async () => {
-            CommandUtilManager.globalCommandCooldown = 12;
+            settings.globalCommandCooldown = 12;
 
             await step.execute(createMenuContext(20));
             expectKeyToLastExactly("user:Report", 20);

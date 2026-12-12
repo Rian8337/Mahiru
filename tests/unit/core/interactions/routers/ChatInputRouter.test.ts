@@ -1,5 +1,4 @@
 import { Config } from "@core/Config";
-import { Constants } from "@core/Constants";
 import {
     ChatInputInteractionHandler,
     SubcommandGroupInteractionHandler,
@@ -17,8 +16,6 @@ import { AutocompleteRouter } from "@core/interactions/routers/AutocompleteRoute
 import { ChatInputRouter } from "@core/interactions/routers/ChatInputRouter";
 import { CommandCategory } from "@enums/core/CommandCategory";
 import type { Language } from "@localization/base/Language";
-import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
-import { CommandHelperLocalization } from "@localization/utils/helpers/CommandHelper/CommandHelperLocalization";
 import {
     createFakeHandlerContext,
     createEmptyBotInteractions,
@@ -28,7 +25,9 @@ import {
     createFakeResponder,
     createFakeUser,
 } from "@test/fakes";
-import { MessageCreator } from "@utils/creators/MessageCreator";
+import { MessageFormatter } from "@discord/MessageFormatter";
+import { I18nService } from "@services/i18n/I18nService";
+import { buildTestConfig } from "@test/setup/testConfig";
 import { PermissionHelper } from "@utils/helpers/PermissionHelper";
 import {
     ApplicationCommandOptionType,
@@ -40,10 +39,7 @@ import {
     SlashCommandSubcommandBuilder,
     SlashCommandSubcommandGroupBuilder,
 } from "discord.js";
-import { useContainer } from "@dependencies/container";
-import { createTestContainer } from "@test/setup/createTestContainer";
-import { container, type DependencyContainer } from "tsyringe";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
     addAutocomplete,
     addChatInput,
@@ -137,7 +133,12 @@ function createRouter() {
     const bot = createFakeBot(interactions);
     const responder = createFakeResponder();
 
-    const router = new ChatInputRouter(bot, responder);
+    const router = new ChatInputRouter(
+        bot,
+        responder,
+        new I18nService(),
+        new MessageFormatter(buildTestConfig()),
+    );
 
     return { router, interactions, bot, responder };
 }
@@ -162,21 +163,10 @@ function registerPoolTree(router: ChatInputRouter) {
     addSubcommand(router, "pool", null, "pool-info", new PoolInfoSubcommand());
 }
 
-let testContainer: DependencyContainer & AsyncDisposable;
-
-beforeEach(async () => {
+beforeEach(() => {
     calls.length = 0;
     allow.parent = true;
     allow.group = true;
-
-    // The rejection message reads `Config`, which resolves from the current container.
-    testContainer = await createTestContainer();
-    useContainer(testContainer);
-});
-
-afterEach(async () => {
-    useContainer(container);
-    await testContainer[Symbol.asyncDispose]();
 });
 
 describe("ChatInputRouter", () => {
@@ -735,14 +725,22 @@ describe("ChatInputRouter", () => {
                 permissions: Permission[],
                 language: Language = "en",
             ) {
-                return MessageCreator.createReject(
-                    `${new ConstantsLocalization(language).getTranslation(
-                        Constants.noPermissionReject,
-                    )} ${new CommandHelperLocalization(language).getTranslation(
-                        "permissionsRequired",
-                    )}: \`${PermissionHelper.getPermissionString(
-                        permissions,
-                    )}\`.`,
+                const i18n = new I18nService();
+
+                return new MessageFormatter(buildTestConfig()).formatReject(
+                    `${i18n.translate(
+                        language,
+                        "interactionPipeline:noPermissionToExecuteCommand",
+                    )} ${i18n.translate(
+                        language,
+                        "interactionPipeline:requiredPermissions",
+                        {
+                            permissions:
+                                PermissionHelper.getPermissionString(
+                                    permissions,
+                                ),
+                        },
+                    )}`,
                 );
             }
 
@@ -825,6 +823,66 @@ describe("ChatInputRouter", () => {
                     },
                 );
                 expect(calls).toEqual(["pool.beforeSubcommand"]);
+            });
+
+            it("rejects with the pipeline wording in English", async () => {
+                const { router, responder } = createRouter();
+
+                registerGuardedTree(router, { subcommand: ["ManageGuild"] });
+
+                const interaction = createFakeChatInput({
+                    commandName: "pool",
+                    group: "leaderboard",
+                    subcommand: "view",
+                });
+
+                await router
+                    .resolve(interaction)
+                    ?.run(createFakeHandlerContext(interaction));
+
+                expect(responder.reply).toHaveBeenCalledExactlyOnceWith(
+                    interaction,
+                    {
+                        content: new MessageFormatter(
+                            buildTestConfig(),
+                        ).formatReject(
+                            "I'm sorry, you do not have the permission to execute this command. You need these permissions: " +
+                                PermissionHelper.getPermissionString([
+                                    "ManageGuild",
+                                ]),
+                        ),
+                    },
+                );
+            });
+
+            it("rejects in Korean with the Korean strings", async () => {
+                const { router, responder } = createRouter();
+
+                registerGuardedTree(router, { subcommand: ["ManageGuild"] });
+
+                const interaction = createFakeChatInput({
+                    commandName: "pool",
+                    group: "leaderboard",
+                    subcommand: "view",
+                });
+
+                await router
+                    .resolve(interaction)
+                    ?.run(createFakeHandlerContext(interaction, "kr"));
+
+                expect(responder.reply).toHaveBeenCalledExactlyOnceWith(
+                    interaction,
+                    {
+                        content: new MessageFormatter(
+                            buildTestConfig(),
+                        ).formatReject(
+                            "죄송해요, 이 명령어를 실행할 권한이 없어요. 이 권한들이 필요해요: " +
+                                PermissionHelper.getPermissionString([
+                                    "ManageGuild",
+                                ]),
+                        ),
+                    },
+                );
             });
 
             it("rejects in the language of the context", async () => {

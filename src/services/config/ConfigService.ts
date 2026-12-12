@@ -1,3 +1,5 @@
+// This service is the injectable face of the static `Config`.
+// oxlint-disable-next-line eslint/no-restricted-imports
 import { Config } from "@core/Config";
 import type { Snowflake } from "discord.js";
 import type { Environment } from "./environmentSchema";

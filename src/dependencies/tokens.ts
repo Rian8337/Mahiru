@@ -21,6 +21,8 @@ import type { IBoosterRoleRepository } from "@repositories/IBoosterRoleRepositor
 import type { IDatabaseHealthRepository } from "@repositories/IDatabaseHealthRepository";
 import type { IBeatmapLookupService } from "@services/beatmaps/IBeatmapLookupService";
 import type { IBoosterRoleService } from "@services/booster/IBoosterRoleService";
+import type { ICommandSettingsStore } from "@services/commands/ICommandSettingsStore";
+import type { ILegacyCommandSettingsState } from "@services/commands/ILegacyCommandSettingsState";
 import type { ICooldownStore } from "@services/cooldowns/ICooldownStore";
 import type { IDroidServerHealthClient } from "@services/droid/IDroidServerHealthClient";
 import type { IConfigService } from "@services/config/IConfigService";
@@ -49,6 +51,12 @@ export const dependencyTokens = {
     cooldownStore: Symbol.for(
         "CooldownStore",
     ) as InjectionToken<ICooldownStore>,
+    commandSettingsStore: Symbol.for(
+        "CommandSettingsStore",
+    ) as InjectionToken<ICommandSettingsStore>,
+    legacyCommandSettingsState: Symbol.for(
+        "LegacyCommandSettingsState",
+    ) as InjectionToken<ILegacyCommandSettingsState>,
     localePreferences: Symbol.for(
         "LocalePreferences",
     ) as InjectionToken<ILocalePreferences>,
