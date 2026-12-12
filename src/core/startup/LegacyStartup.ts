@@ -2,6 +2,8 @@ import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import { LocaleHelper } from "@utils/helpers/LocaleHelper";
 import { AnniversaryTriviaManager } from "@utils/managers/AnniversaryTriviaManager";
+// This wrapper exists to call the legacy `CommandUtilManager.init`.
+// oxlint-disable-next-line eslint/no-restricted-imports
 import { CommandUtilManager } from "@utils/managers/CommandUtilManager";
 import { LoungeLockManager } from "@utils/managers/LoungeLockManager";
 import { ProfileManager } from "@utils/managers/ProfileManager";

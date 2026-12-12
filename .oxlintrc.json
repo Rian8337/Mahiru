@@ -56,6 +56,18 @@
               {
                 "name": "@dependencies/container",
                 "message": "Take the dependency through the constructor, or inject the dependencyContainer token, instead of reaching for the container."
+              },
+              {
+                "name": "@core/Config",
+                "message": "Inject dependencyTokens.config."
+              },
+              {
+                "name": "@utils/creators/MessageCreator",
+                "message": "Inject dependencyTokens.messageFormatter."
+              },
+              {
+                "name": "@utils/managers/CommandUtilManager",
+                "message": "Inject dependencyTokens.commandSettingsStore."
               }
             ]
           }
