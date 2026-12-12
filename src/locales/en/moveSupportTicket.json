@@ -1,0 +1,6 @@
+{
+    "ticketNotFound": "I'm sorry, I could not find the ticket!",
+    "selectChannelPrompt": "Please select a channel to move the ticket to.",
+    "moveTicketFailed": "I'm sorry, I could not move the ticket: %s.",
+    "moveTicketSuccess": "Successfully moved the ticket to %s."
+}

@@ -1,7 +1,11 @@
 import { Config } from "@core/Config";
 import { SupportTicket } from "@database/utils/aliceDb/SupportTicket";
 import { LegacySupportTicketService } from "@services/tickets/LegacySupportTicketService";
-import { createFakeSuccessResult, createFakeSupportTicket } from "@test/fakes";
+import {
+    createFakeSuccessResult,
+    createFakeSupportTicket,
+    createFakeTextChannel,
+} from "@test/fakes";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 describe("LegacySupportTicketService", () => {
@@ -85,6 +89,29 @@ describe("LegacySupportTicketService", () => {
 
         expect(edit).toHaveBeenCalledExactlyOnceWith("New", "Text", "kr");
         expect(edit.mock.contexts[0]).toMatchObject({ id: 1 });
+    });
+
+    it("returns the thread the ticket moved to", async () => {
+        const move = vi
+            .spyOn(SupportTicket.prototype, "move")
+            .mockImplementation(async function (this: SupportTicket) {
+                this.threadChannelId = "new-thread";
+
+                return createFakeSuccessResult();
+            });
+        const ticket = createFakeSupportTicket();
+        const channel = createFakeTextChannel("target");
+
+        const moved = await new LegacySupportTicketService().move(
+            ticket,
+            channel,
+            "kr",
+        );
+
+        expect(move).toHaveBeenCalledExactlyOnceWith(channel, "kr");
+        expect(moved.threadChannelId).toBe("new-thread");
+        expect(moved.result.success).toBe(true);
+        expect(ticket.threadChannelId).toBe("thread");
     });
 
     it("lets the author and bot owners modify a ticket, and nobody else", () => {

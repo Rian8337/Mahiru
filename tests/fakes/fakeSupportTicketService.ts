@@ -21,5 +21,9 @@ export function createFakeSupportTicketService(): Mocked<ISupportTicketService> 
         reopen: vi.fn(async () => createFakeSuccessResult()),
         canModify: vi.fn(() => true),
         edit: vi.fn(async () => createFakeSuccessResult()),
+        move: vi.fn(async () => ({
+            result: createFakeSuccessResult(),
+            threadChannelId: "new-thread",
+        })),
     };
 }

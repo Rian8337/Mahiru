@@ -1,7 +1,22 @@
 import type { Language } from "@localization/base/Language";
 import type { OperationResult } from "@structures/core/OperationResult";
 import type { DatabaseSupportTicket } from "@structures/database/aliceDb/DatabaseSupportTicket";
-import type { Snowflake } from "discord.js";
+import type { ForumChannel, Snowflake, TextChannel } from "discord.js";
+
+/**
+ * The outcome of moving a ticket.
+ */
+export interface TicketMoveResult {
+    /**
+     * Whether the move succeeded, with the reason if it failed.
+     */
+    readonly result: OperationResult;
+
+    /**
+     * The ID of the thread channel that holds the ticket after the attempt.
+     */
+    readonly threadChannelId: Snowflake;
+}
 
 /**
  * Creates and manages support tickets.
@@ -105,4 +120,18 @@ export interface ISupportTicketService {
         description: string,
         language: Language,
     ): Promise<OperationResult>;
+
+    /**
+     * Moves an open ticket to another channel, in a new thread.
+     *
+     * @param ticket The ticket.
+     * @param channel The channel to move the ticket to.
+     * @param language The language of the user who moves it.
+     * @returns The result of the move and the ticket's thread channel.
+     */
+    move(
+        ticket: DatabaseSupportTicket,
+        channel: TextChannel | ForumChannel,
+        language: Language,
+    ): Promise<TicketMoveResult>;
 }

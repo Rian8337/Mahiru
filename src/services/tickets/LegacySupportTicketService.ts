@@ -5,8 +5,11 @@ import { dependencyTokens } from "@dependencies/tokens";
 import type { Language } from "@localization/base/Language";
 import type { OperationResult } from "@structures/core/OperationResult";
 import type { DatabaseSupportTicket } from "@structures/database/aliceDb/DatabaseSupportTicket";
-import type { Snowflake } from "discord.js";
-import type { ISupportTicketService } from "./ISupportTicketService";
+import type { ForumChannel, Snowflake, TextChannel } from "discord.js";
+import type {
+    ISupportTicketService,
+    TicketMoveResult,
+} from "./ISupportTicketService";
 
 // A transitional adapter over the legacy `SupportTicket` class, which will be
 // replaced once tickets move into a repository and a service. Every operation
@@ -78,5 +81,18 @@ export class LegacySupportTicketService implements ISupportTicketService {
         language: Language,
     ): Promise<OperationResult> {
         return new SupportTicket(ticket).edit(title, description, language);
+    }
+
+    // `SupportTicket.move` writes the new thread onto its own instance, so the
+    // ID is read back from there.
+    async move(
+        ticket: DatabaseSupportTicket,
+        channel: TextChannel | ForumChannel,
+        language: Language,
+    ): Promise<TicketMoveResult> {
+        const supportTicket = new SupportTicket(ticket);
+        const result = await supportTicket.move(channel, language);
+
+        return { result, threadChannelId: supportTicket.threadChannelId };
     }
 }
