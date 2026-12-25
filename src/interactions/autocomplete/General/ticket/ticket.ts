@@ -1,14 +1,25 @@
-import { DatabaseManager } from "@database/DatabaseManager";
-import { AutocompleteHandler } from "@structures/core/AutocompleteHandler";
+import { AutocompleteInteractionHandler } from "@core/interactions/decorators";
+import type { IAutocompleteInteractionHandler } from "@core/interactions/handlers";
+import type { InteractionHandlerContext } from "@core/interactions/InteractionHandlerContext";
+import { dependencyTokens } from "@dependencies/tokens";
+import type { ISupportTicketPresetRepository } from "@repositories/ISupportTicketPresetRepository";
+import type { AutocompleteInteraction } from "discord.js";
+import { inject } from "tsyringe";
 
-export const run: AutocompleteHandler["run"] = async (_, interaction) => {
-    interaction.respond(
-        await DatabaseManager.aliceDb.collections.supportTicketPreset.searchPresets(
+@AutocompleteInteractionHandler()
+export class TicketAutocomplete implements IAutocompleteInteractionHandler {
+    constructor(
+        @inject(dependencyTokens.supportTicketPresetRepository)
+        private readonly presetRepository: ISupportTicketPresetRepository,
+    ) {}
+
+    async run({
+        interaction,
+    }: InteractionHandlerContext<AutocompleteInteraction>): Promise<void> {
+        const names = await this.presetRepository.searchNames(
             interaction.options.getFocused(),
-        ),
-    );
-};
+        );
 
-export const config: AutocompleteHandler["config"] = {
-    name: "ticket",
-};
+        await interaction.respond(names.map((name) => ({ name, value: name })));
+    }
+}

@@ -1,110 +1,130 @@
-import { Config } from "@core/Config";
-import { Constants } from "@core/Constants";
-import { DatabaseManager } from "@database/DatabaseManager";
+import { SubcommandInteractionHandler } from "@core/interactions/decorators";
+import type { ISubcommandInteractionHandler } from "@core/interactions/handlers";
+import type { InteractionHandlerContext } from "@core/interactions/InteractionHandlerContext";
+import type { SubcommandMeta } from "@core/interactions/meta";
+import { dependencyTokens } from "@dependencies/tokens";
+import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import type { IMessageFormatter } from "@discord/IMessageFormatter";
+import type { IPromptService } from "@discord/IPromptService";
+import type { ISupportTicketPresenter } from "@discord/tickets/ISupportTicketPresenter";
 import { SupportTicketStatus } from "@enums/ticket/SupportTicketStatus";
-import { ConstantsLocalization } from "@localization/core/constants/ConstantsLocalization";
-import { TicketLocalization } from "@localization/interactions/commands/General/ticket/TicketLocalization";
-import { SlashSubcommand } from "@structures/core/SlashSubcommand";
-import { OnButtonPageChange } from "@structures/utils/OnButtonPageChange";
-import { EmbedCreator } from "@utils/creators/EmbedCreator";
-import { MessageButtonCreator } from "@utils/creators/MessageButtonCreator";
-import { MessageCreator } from "@utils/creators/MessageCreator";
-import { CommandHelper } from "@utils/helpers/CommandHelper";
-import { InteractionHelper } from "@utils/helpers/InteractionHelper";
+import type { ISupportTicketRepository } from "@repositories/ISupportTicketRepository";
+import type { IConfigService } from "@services/config/IConfigService";
+import type { II18nService } from "@services/i18n/II18nService";
 import { StringHelper } from "@utils/helpers/StringHelper";
-import { hyperlink } from "discord.js";
+import {
+    SlashCommandSubcommandBuilder,
+    type ChatInputCommandInteraction,
+} from "discord.js";
+import { inject } from "tsyringe";
 
-export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
-    if (!interaction.inCachedGuild()) {
-        return;
-    }
-
-    const language = CommandHelper.getLocale(interaction);
-    const author = interaction.options.getUser("author") ?? interaction.user;
-    const status = <SupportTicketStatus | null>(
-        interaction.options.getInteger("status")
-    );
-
-    if (
-        author.id !== interaction.user.id &&
-        !interaction.member.roles.cache.hasAny(...Config.verifyPerm)
-    ) {
-        return InteractionHelper.reply(interaction, {
-            content: MessageCreator.createReject(
-                new ConstantsLocalization(language).getTranslation(
-                    Constants.noPermissionReject,
+@SubcommandInteractionHandler()
+export class TicketListSubcommand implements ISubcommandInteractionHandler {
+    readonly data = new SlashCommandSubcommandBuilder()
+        .setName("list")
+        .setDescription("Lists all tickets from you or a user.")
+        .addUserOption((option) =>
+            option
+                .setName("author")
+                .setDescription(
+                    "The user who opened the ticket. Defaults to yourself.",
                 ),
-            ),
-        });
-    }
-
-    const localization = new TicketLocalization(language);
-    const tickets = await DatabaseManager.aliceDb.collections.supportTicket.get(
-        "id",
-        {
-            authorId: author.id,
-            status: status ?? undefined,
-        },
-        {
-            sort: { createdAt: -1 },
-            projection: {
-                id: 1,
-                title: 1,
-                status: 1,
-                threadChannelId: 1,
-            },
-        },
-    );
-
-    if (tickets.size === 0) {
-        return InteractionHelper.reply(interaction, {
-            content: MessageCreator.createReject(
-                localization.getTranslation("noTicketsFound"),
-            ),
-        });
-    }
-
-    const ticketArray = [...tickets.values()];
-    const ticketsPerPage = 5;
-    const embed = EmbedCreator.createNormalEmbed({
-        author: interaction.user,
-        color: interaction.member.displayColor,
-    });
-
-    embed.setTitle(
-        StringHelper.formatString(
-            localization.getTranslation("ticketListEmbedTitle"),
-            author.username,
-        ),
-    );
-
-    const onPageChange: OnButtonPageChange = async (_, page) => {
-        const tickets = ticketArray.slice(
-            ticketsPerPage * (page - 1),
-            ticketsPerPage * page,
+        )
+        .addIntegerOption((option) =>
+            option
+                .setName("status")
+                .setDescription(
+                    "The ticket status to filter for. If unspecified, no status filter is applied.",
+                )
+                .addChoices(
+                    { name: "Open", value: SupportTicketStatus.open },
+                    { name: "Closed", value: SupportTicketStatus.closed },
+                ),
         );
 
-        for (let i = 0; i < tickets.length; ++i) {
-            const ticket = tickets[i];
+    readonly meta = {
+        permissions: ["Special"],
+    } satisfies SubcommandMeta;
 
-            embed.addFields({
-                name: `${ticketsPerPage * (page - 1) + i + 1}. ${ticket.title}`,
-                value: `${localization.getTranslation("ticketStatus")}: ${ticket.statusToString()} | ${hyperlink(localization.getTranslation("ticketGoToChannel"), ticket.threadChannelURL)}`,
-            });
-        }
-    };
+    constructor(
+        @inject(dependencyTokens.supportTicketRepository)
+        private readonly supportTicketRepository: ISupportTicketRepository,
+        @inject(dependencyTokens.supportTicketPresenter)
+        private readonly presenter: ISupportTicketPresenter,
+        @inject(dependencyTokens.promptService)
+        private readonly promptService: IPromptService,
+        @inject(dependencyTokens.interactionResponder)
+        private readonly responder: IInteractionResponder,
+        @inject(dependencyTokens.i18n)
+        private readonly i18n: II18nService,
+        @inject(dependencyTokens.messageFormatter)
+        private readonly formatter: IMessageFormatter,
+        @inject(dependencyTokens.config)
+        private readonly config: IConfigService,
+    ) {}
 
-    MessageButtonCreator.createLimitedButtonBasedPaging(
+    async run({
         interaction,
-        { embeds: [embed] },
-        [interaction.user.id],
-        1,
-        Math.ceil(tickets.size / ticketsPerPage),
-        120,
-        onPageChange,
-    );
-};
+        language,
+    }: InteractionHandlerContext<ChatInputCommandInteraction>): Promise<void> {
+        if (!interaction.inCachedGuild()) {
+            return;
+        }
 
-export const config: SlashSubcommand["config"] = {
-    permissions: ["Special"],
-};
+        const translate = this.i18n.createTranslator("ticket", language);
+        const author =
+            interaction.options.getUser("author") ?? interaction.user;
+        const status: SupportTicketStatus | null =
+            interaction.options.getInteger("status");
+
+        if (
+            author.id !== interaction.user.id &&
+            !interaction.member.roles.cache.hasAny(...this.config.verifyPerm)
+        ) {
+            await this.responder.reply(interaction, {
+                content: this.formatter.formatReject(
+                    this.i18n.translate(
+                        language,
+                        "interactionPipeline:noPermissionToExecuteCommand",
+                    ),
+                ),
+            });
+
+            return;
+        }
+
+        const tickets = await this.supportTicketRepository.listByAuthor(
+            author.id,
+            status,
+        );
+
+        if (tickets.length === 0) {
+            await this.responder.reply(interaction, {
+                content: this.formatter.formatReject(
+                    translate("noTicketsFound"),
+                ),
+            });
+
+            return;
+        }
+
+        const pages = this.presenter.buildListPages({
+            title: StringHelper.formatString(
+                translate("ticketListEmbedTitle"),
+                author.username,
+            ),
+            tickets,
+            author: interaction.user,
+            color: interaction.member.displayColor,
+            language,
+        });
+
+        await this.promptService.showPages(
+            interaction,
+            [interaction.user.id],
+            pages.length,
+            120,
+            (page) => ({ embeds: [pages[page - 1]] }),
+        );
+    }
+}

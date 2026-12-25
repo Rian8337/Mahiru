@@ -1,67 +1,90 @@
-import { DatabaseManager } from "@database/DatabaseManager";
-import { TicketLocalization } from "@localization/interactions/commands/General/ticket/TicketLocalization";
-import { SlashSubcommand } from "@structures/core/SlashSubcommand";
-import { MessageCreator } from "@utils/creators/MessageCreator";
-import { ModalCreator } from "@utils/creators/ModalCreator";
-import { CommandHelper } from "@utils/helpers/CommandHelper";
-import { InteractionHelper } from "@utils/helpers/InteractionHelper";
-import { TextInputBuilder, TextInputStyle } from "discord.js";
+import { SubcommandInteractionHandler } from "@core/interactions/decorators";
+import type { ISubcommandInteractionHandler } from "@core/interactions/handlers";
+import type { InteractionHandlerContext } from "@core/interactions/InteractionHandlerContext";
+import type { SubcommandMeta } from "@core/interactions/meta";
+import { dependencyTokens } from "@dependencies/tokens";
+import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import type { IMessageFormatter } from "@discord/IMessageFormatter";
+import type { ISupportTicketPresenter } from "@discord/tickets/ISupportTicketPresenter";
+import type { ISupportTicketPresetRepository } from "@repositories/ISupportTicketPresetRepository";
+import type { II18nService } from "@services/i18n/II18nService";
+import type { ISupportTicketPresetService } from "@services/tickets/ISupportTicketPresetService";
+import {
+    SlashCommandSubcommandBuilder,
+    type ChatInputCommandInteraction,
+} from "discord.js";
+import { inject } from "tsyringe";
 
-export const run: SlashSubcommand<true>["run"] = async (_, interaction) => {
-    const localization = new TicketLocalization(
-        CommandHelper.getLocale(interaction),
-    );
+@SubcommandInteractionHandler()
+export class TicketCreateSubcommand implements ISubcommandInteractionHandler {
+    readonly data = new SlashCommandSubcommandBuilder()
+        .setName("create")
+        .setDescription("Creates a new ticket.")
+        .addStringOption((option) =>
+            option
+                .setName("preset")
+                .setDescription("The preset to use.")
+                .setAutocomplete(true),
+        );
 
-    const presetName = interaction.options.getString("preset");
+    readonly meta = {
+        cooldown: 30,
+        instantDeferInDebug: false,
+    } satisfies SubcommandMeta;
 
-    if (presetName) {
-        const preset =
-            await DatabaseManager.aliceDb.collections.supportTicketPreset.getOne(
-                { name: presetName },
-                { projection: { _id: 0, title: 1, description: 1 } },
-            );
+    constructor(
+        @inject(dependencyTokens.supportTicketPresetRepository)
+        private readonly presetRepository: ISupportTicketPresetRepository,
+        @inject(dependencyTokens.supportTicketPresetService)
+        private readonly presetService: ISupportTicketPresetService,
+        @inject(dependencyTokens.supportTicketPresenter)
+        private readonly presenter: ISupportTicketPresenter,
+        @inject(dependencyTokens.interactionResponder)
+        private readonly responder: IInteractionResponder,
+        @inject(dependencyTokens.i18n)
+        private readonly i18n: II18nService,
+        @inject(dependencyTokens.messageFormatter)
+        private readonly formatter: IMessageFormatter,
+    ) {}
 
-        if (!preset) {
-            return InteractionHelper.reply(interaction, {
-                content: MessageCreator.createReject(
-                    localization.getTranslation("presetNotFound"),
-                ),
-            });
+    // Nothing here defers, because a modal cannot be shown after a deferral.
+    async run({
+        interaction,
+        language,
+    }: InteractionHandlerContext<ChatInputCommandInteraction>): Promise<void> {
+        const translate = this.i18n.createTranslator("ticket", language);
+        const presetName = interaction.options.getString("preset");
+
+        if (presetName) {
+            const preset = await this.presetRepository.findByName(presetName);
+
+            if (!preset) {
+                await this.responder.reply(interaction, {
+                    content: this.formatter.formatReject(
+                        translate("presetNotFound"),
+                    ),
+                });
+
+                return;
+            }
+
+            await this.presetService.startPreset(interaction, preset);
+
+            return;
         }
 
-        return preset.createProcessor().process(interaction, preset);
-    }
-
-    ModalCreator.createModal(
-        interaction,
-        "ticket-create",
-        localization.getTranslation("ticketCreateModalTitle"),
-        new TextInputBuilder()
-            .setCustomId("title")
-            .setRequired(true)
-            .setStyle(TextInputStyle.Short)
-            .setMaxLength(100)
-            .setPlaceholder(
-                localization.getTranslation("ticketModalTitlePlaceholder"),
-            )
-            .setLabel(localization.getTranslation("ticketModalTitleLabel")),
-        new TextInputBuilder()
-            .setCustomId("description")
-            .setRequired(true)
-            .setStyle(TextInputStyle.Paragraph)
-            .setMaxLength(1500)
-            .setPlaceholder(
-                localization.getTranslation(
+        await this.responder.showModal(
+            interaction,
+            this.presenter.buildModal({
+                customId: "ticket-create",
+                modalTitle: translate("ticketCreateModalTitle"),
+                titleLabel: translate("ticketModalTitleLabel"),
+                titlePlaceholder: translate("ticketModalTitlePlaceholder"),
+                descriptionLabel: translate("ticketModalDescriptionLabel"),
+                descriptionPlaceholder: translate(
                     "ticketModalDescriptionPlaceholder",
                 ),
-            )
-            .setLabel(
-                localization.getTranslation("ticketModalDescriptionLabel"),
-            ),
-    );
-};
-
-export const config: SlashSubcommand["config"] = {
-    cooldown: 30,
-    instantDeferInDebug: false,
-};
+            }),
+        );
+    }
+}

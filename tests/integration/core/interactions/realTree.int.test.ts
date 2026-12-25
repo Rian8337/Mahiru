@@ -12,11 +12,13 @@ import {
 } from "@test/fakes";
 import { createTestContainer } from "@test/setup/createTestContainer";
 import { CommandCategory } from "@enums/core/CommandCategory";
+import { SupportTicketStatus } from "@enums/ticket/SupportTicketStatus";
 import consola from "consola";
 import {
     ApplicationCommandOptionType,
     ApplicationCommandType,
     ApplicationIntegrationType,
+    ChannelType,
     InteractionContextType,
 } from "discord.js";
 import { execFile } from "node:child_process";
@@ -359,6 +361,178 @@ describe("the real interaction tree", () => {
         ]);
         // Only a legacy handler is in the legacy collection.
         expect(interactions.autocomplete.has("booster")).toBe(false);
+    });
+
+    it("assembled ticket JSON matches the legacy options", () => {
+        // The options of the legacy `config.options` of `/ticket`, converted
+        // to API JSON by hand, like the booster ones above.
+        const {
+            Channel: channel,
+            Integer: integer,
+            String: string,
+            Subcommand: subcommand,
+            User: user,
+        } = ApplicationCommandOptionType;
+
+        const ticketOptions = [
+            {
+                type: user,
+                name: "author",
+                description:
+                    "The user who opened the ticket. If unspecified, will default to the ticket in the channel.",
+                required: false,
+            },
+            {
+                type: integer,
+                name: "id",
+                description:
+                    "The ID of the ticket. If unspecified, will default to the ticket in the channel.",
+                required: false,
+                min_value: 1,
+            },
+        ];
+        const statusOption = {
+            type: integer,
+            name: "status",
+            description:
+                "The ticket status to filter for. If unspecified, no status filter is applied.",
+            required: false,
+            choices: [
+                { name: "Open", value: SupportTicketStatus.open },
+                { name: "Closed", value: SupportTicketStatus.closed },
+            ],
+        };
+        const ticketSubcommand = (name: string, description: string) => ({
+            type: subcommand,
+            name,
+            description,
+            options: ticketOptions,
+        });
+
+        expect(
+            registry.getApplicationCommandJSON(
+                "ticket",
+                ApplicationCommandType.ChatInput,
+            ),
+        ).toEqual({
+            type: ApplicationCommandType.ChatInput,
+            name: "ticket",
+            description: "Primary interface of the ticket system.",
+            options: [
+                ticketSubcommand("assign", "Assigns yourself to a ticket."),
+                {
+                    type: subcommand,
+                    name: "assigned",
+                    description: "Lists all tickets that you are assigned to.",
+                    options: [
+                        {
+                            type: user,
+                            name: "author",
+                            description:
+                                "The ticket author to list for. If unspecified, all ticket authors will be listed.",
+                            required: false,
+                        },
+                        statusOption,
+                    ],
+                },
+                ticketSubcommand("close", "Closes a ticket."),
+                {
+                    type: subcommand,
+                    name: "create",
+                    description: "Creates a new ticket.",
+                    options: [
+                        {
+                            type: string,
+                            name: "preset",
+                            description: "The preset to use.",
+                            required: false,
+                            autocomplete: true,
+                        },
+                    ],
+                },
+                ticketSubcommand("edit", "Edits a ticket."),
+                {
+                    type: subcommand,
+                    name: "list",
+                    description: "Lists all tickets from you or a user.",
+                    options: [
+                        {
+                            type: user,
+                            name: "author",
+                            description:
+                                "The user who opened the ticket. Defaults to yourself.",
+                            required: false,
+                        },
+                        statusOption,
+                    ],
+                },
+                {
+                    type: subcommand,
+                    name: "move",
+                    description: "Moves a ticket to a channel.",
+                    options: [
+                        {
+                            type: channel,
+                            name: "channel",
+                            description: "The channel to move the ticket to.",
+                            required: true,
+                            channel_types: [
+                                ChannelType.GuildText,
+                                ChannelType.GuildForum,
+                            ],
+                        },
+                        ...ticketOptions,
+                    ],
+                },
+                {
+                    type: subcommand,
+                    name: "presets",
+                    description: "Lists all available ticket presets.",
+                    options: [],
+                },
+                ticketSubcommand("reopen", "Reopens a ticket."),
+                ticketSubcommand(
+                    "unassign",
+                    "Unassigns a yourself from a ticket.",
+                ),
+                ticketSubcommand("view", "Views a ticket."),
+            ],
+            contexts: [InteractionContextType.Guild],
+            integration_types: [
+                ApplicationIntegrationType.GuildInstall,
+                ApplicationIntegrationType.UserInstall,
+            ],
+            default_member_permissions: null,
+        });
+    });
+
+    it("merges the cooldown of a ticket subcommand and the ephemeral reply of the command", () => {
+        const target = registry.resolve(
+            createFakeChatInput({
+                commandName: "ticket",
+                subcommand: "create",
+            }),
+        );
+
+        expect(target).toMatchObject({
+            logName: "ticket",
+            subcommand: "ticket-create",
+            cooldownSeconds: 30,
+            replyEphemeral: true,
+            instantDeferInDebug: false,
+        });
+    });
+
+    it("routes the ticket preset autocomplete to its class-based handler", () => {
+        const interaction = createFakeAutocomplete({
+            commandName: "ticket",
+            subcommand: "create",
+            focused: { name: "preset", value: "reb" },
+        });
+
+        expect(registry.resolveAutocomplete(interaction)).toBeDefined();
+        // Only a legacy handler is in the legacy collection.
+        expect(interactions.autocomplete.has("ticket")).toBe(false);
     });
 
     it("loads subcommands of at least one chat input command", () => {
