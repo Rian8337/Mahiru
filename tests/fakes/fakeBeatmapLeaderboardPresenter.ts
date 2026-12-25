@@ -1,4 +1,4 @@
-import type { IBeatmapLeaderboardPresenter } from "@discord/IBeatmapLeaderboardPresenter";
+import type { IBeatmapLeaderboardPresenter } from "@discord/beatmaps/IBeatmapLeaderboardPresenter";
 import { vi, type Mocked } from "vitest";
 
 /**

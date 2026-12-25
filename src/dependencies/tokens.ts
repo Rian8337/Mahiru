@@ -1,11 +1,11 @@
 // Only import interfaces here with `import type`, otherwise the token file and
 // the classes that use it form a runtime import cycle.
 import type { Bot } from "@core/Bot";
+import type { IBeatmapLeaderboardPresenter } from "@discord/beatmaps/IBeatmapLeaderboardPresenter";
 import type { IDiscordGateway } from "@discord/IDiscordGateway";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type { IPromptService } from "@discord/IPromptService";
-import type { IBeatmapLeaderboardPresenter } from "@discord/IBeatmapLeaderboardPresenter";
 import type { IBotStarter } from "@core/startup/IBotStarter";
 import type { IEventLoader } from "@core/startup/IEventLoader";
 import type { ILegacyStartup } from "@core/startup/ILegacyStartup";

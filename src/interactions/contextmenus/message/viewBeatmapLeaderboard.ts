@@ -3,7 +3,7 @@ import type { IMessageContextMenuInteractionHandler } from "@core/interactions/h
 import type { InteractionHandlerContext } from "@core/interactions/InteractionHandlerContext";
 import type { ContextMenuMeta } from "@core/interactions/meta";
 import { dependencyTokens } from "@dependencies/tokens";
-import type { IBeatmapLeaderboardPresenter } from "@discord/IBeatmapLeaderboardPresenter";
+import type { IBeatmapLeaderboardPresenter } from "@discord/beatmaps/IBeatmapLeaderboardPresenter";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type { IBeatmapLookupService } from "@services/beatmaps/IBeatmapLookupService";
