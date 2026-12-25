@@ -59,6 +59,17 @@ each with a test that is seen failing first (user decision).
 
 Three pull requests, in this order. Each one leaves the bot working.
 
+### Where files live
+
+Decided by the user on 2026-12-25, for all steps:
+
+- `src/services/` holds business logic. `src/discord/` turns its results into Discord output that
+  users can see.
+- General Discord tools stay at the top of `src/discord/`. A file about one feature goes in that
+  feature's subfolder, such as `src/discord/tickets/`, named like its folder in `src/services/`.
+- What handlers share is injected behind an interface, never a plain function that a test can only
+  replace with `vi.mock`.
+
 ### Step 1: `/ticket` and its autocomplete
 
 **Repositories** (in `src/repositories`, over `dependencyTokens.aliceDb`, with integration tests
@@ -81,11 +92,11 @@ against `mongodb-memory-server`):
 **Presentation.** An `ISupportTicketPresenter` in `src/discord` renders a ticket for Discord:
 
 - the user embed
-- the status label
-- the thread channel URL
+- the modal that creates or edits a ticket
+- the pages of a ticket list
 
-In this step its implementation is a `Legacy*` adapter that delegates to `SupportTicket`. Step 3
-replaces it.
+In this step its implementation is a `Legacy*` adapter that gets the user embed, status and thread
+link from `SupportTicket`. Step 3 replaces it.
 
 **Preset start.** An `ISupportTicketPresetService` with one operation, starting a preset for an
 interaction. In this step its implementation is a `Legacy*` adapter over
@@ -113,8 +124,8 @@ interaction. In this step its implementation is a `Legacy*` adapter over
   - `unassign`: cooldown 5
   - `view`: `Special`
 - **Ticket lookup.** One shared rule: if both `author` and `id` are given, look up by author and
-  ID; otherwise look up by the current channel. It lives outside the command folder, so the loader
-  does not take it for a handler.
+  ID; otherwise look up by the current channel. `ISupportTicketService.resolveTicket`
+  holds it.
 - **Permissions.** As today:
   - `assign`, `unassign` and `assigned` require staff (`verifyPerm`).
   - `close`, `move`, `view`, and `list` for someone else's tickets, let the author or staff
@@ -155,6 +166,12 @@ up through the repository. `ISupportTicketService.findByThreadChannel` is remove
   tickets with the same number from different authors overwrite each other. The fix keeps the
   title "Assigned Tickets" without formatting, and lists every ticket. `list` stops keying by
   number too.
+- **A move can overwrite another author's ticket.** `move` updates the record matched by the
+  ticket ID alone, but ticket IDs are only unique per author. The fix matches the author too, as
+  every other write does. Moved here from step 3, because `/ticket move` works from this step on.
+- **`/ticket edit` opens the form for a closed ticket**, and submitting it then fails (found in
+  step 1). The fix rejects a ticket that is not open before the permission check, like the Edit
+  button.
 
 ### Step 2: presets and the guide
 
@@ -251,11 +268,14 @@ Their strings move to a `supportTicket` namespace. The presenter's `Legacy*` ada
     button. The user accepted this, as long as step 3 fixes it.
 - **Assign and unassign mutate the caller's ticket** (`assigneeIds` of the document they were
   given). The fix leaves the input untouched.
-- **A move can overwrite another author's ticket.** `move` updates the record matched by the
-  ticket ID alone, but ticket IDs are only unique per author. The fix matches the author too, as
-  every other write does.
 - **The "ticket moved" notice links to the old thread.** It is posted in the old thread and
   mentions that same thread. The fix mentions the new thread.
+- **A ticket with a description over 1,024 characters breaks** (found while planning step 1,
+  2026-12-19). The modals accept 1,500 characters, but an embed field holds 1,024, so building the
+  user embed throws. Creating such a ticket fails after it is saved, which leaves a "Please
+  wait..." thread. Editing and viewing fail as well. The fix splits the description over as many
+  fields as it needs, the first under the "Description" name and the rest under an invisible
+  name. Shorter descriptions look as they do today. How it is split is Claude's call.
 - **A failure without a reason renders "undefined".** Database write failures come back without
   a reason. The fix gives them the reason "could not save the ticket", in the user's language
   where the operation has one. Builder's call, confirmed in the design review.
