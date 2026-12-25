@@ -26,3 +26,4 @@ export * from "./fakeSupportTicketPreset";
 export * from "./fakeSupportTicketPresetRepository";
 export * from "./fakeSupportTicketPresetService";
 export * from "./fakeSupportTicketPresenter";
+export * from "./fakeTicketMoveTarget";

@@ -6,6 +6,7 @@ import { dependencyTokens } from "@dependencies/tokens";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type { ISupportTicketPresenter } from "@discord/tickets/ISupportTicketPresenter";
+import { SupportTicketStatus } from "@enums/ticket/SupportTicketStatus";
 import type { II18nService } from "@services/i18n/II18nService";
 import type { ISupportTicketService } from "@services/tickets/ISupportTicketService";
 import {
@@ -70,6 +71,16 @@ export class TicketEditSubcommand implements ISubcommandInteractionHandler {
             await this.responder.reply(interaction, {
                 content: this.formatter.formatReject(
                     translate("ticketNotFound"),
+                ),
+            });
+
+            return;
+        }
+
+        if (ticket.status !== SupportTicketStatus.open) {
+            await this.responder.reply(interaction, {
+                content: this.formatter.formatReject(
+                    translate("ticketIsNotOpen"),
                 ),
             });
 

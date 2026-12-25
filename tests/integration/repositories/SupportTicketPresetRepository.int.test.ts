@@ -126,6 +126,10 @@ describe("SupportTicketPresetRepository", () => {
             await expect(harness.repository.searchNames("(")).resolves.toEqual(
                 [],
             );
+            // JavaScript accepts this one, but MongoDB does not.
+            await expect(harness.repository.searchNames("[]")).resolves.toEqual(
+                [],
+            );
         },
         startTimeout,
     );

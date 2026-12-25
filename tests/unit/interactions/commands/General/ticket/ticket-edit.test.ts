@@ -1,3 +1,4 @@
+import { SupportTicketStatus } from "@enums/ticket/SupportTicketStatus";
 import { TicketEditSubcommand } from "@interactions/commands/General/ticket/subcommands/ticket-edit";
 import { createFakeHandlerContext, createFakeSupportTicket } from "@test/fakes";
 import { describe, expect, it } from "vitest";
@@ -40,6 +41,29 @@ describe("TicketEditSubcommand", () => {
         expect(harness.responder.showModal).toHaveBeenCalledExactlyOnceWith(
             interaction,
             harness.presenter.buildModal.mock.results[0].value,
+        );
+    });
+
+    it("rejects a closed ticket before checking the permission", async () => {
+        await using harness = await createTicketTestContainer();
+        const handler = harness.container.resolve(TicketEditSubcommand);
+        const interaction = createTicketCommand();
+
+        harness.service.resolveTicket.mockResolvedValue(
+            createFakeSupportTicket({ status: SupportTicketStatus.closed }),
+        );
+
+        await handler.run(createFakeHandlerContext(interaction));
+
+        expect(harness.service.canModify).not.toHaveBeenCalled();
+        expect(harness.responder.showModal).not.toHaveBeenCalled();
+        expect(harness.responder.reply).toHaveBeenCalledExactlyOnceWith(
+            interaction,
+            {
+                content: harness.formatter.formatReject(
+                    "I'm sorry, the ticket is not open!",
+                ),
+            },
         );
     });
 

@@ -1,9 +1,12 @@
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { DatabaseSupportTicketPreset } from "@structures/database/aliceDb/DatabaseSupportTicketPreset";
-import type { Db } from "mongodb";
+import { MongoServerError, type Db } from "mongodb";
 import { inject } from "tsyringe";
 import type { ISupportTicketPresetRepository } from "./ISupportTicketPresetRepository";
+
+// The code of the MongoDB error for a regular expression that it cannot compile.
+const invalidRegexCode = 51091;
 
 /**
  * An `ISupportTicketPresetRepository` over the `supportticketpreset` collection
@@ -36,13 +39,25 @@ export class SupportTicketPresetRepository implements ISupportTicketPresetReposi
             return [];
         }
 
-        // 25 is the most choices that Discord accepts for an autocomplete.
-        const presets = await this.collection
-            .find({ name })
-            .limit(25)
-            .toArray();
+        try {
+            // 25 is the most choices that Discord accepts for an autocomplete.
+            const presets = await this.collection
+                .find({ name })
+                .limit(25)
+                .toArray();
 
-        return presets.map((preset) => preset.name);
+            return presets.map((preset) => preset.name);
+        } catch (error) {
+            // MongoDB rejects some patterns that JavaScript accepts, like `[]`.
+            if (
+                error instanceof MongoServerError &&
+                error.code === invalidRegexCode
+            ) {
+                return [];
+            }
+
+            throw error;
+        }
     }
 
     private get collection() {
