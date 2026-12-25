@@ -7,5 +7,11 @@ export { InteractionResponder } from "./InteractionResponder";
 export { LegacyPromptService } from "./LegacyPromptService";
 export type { IMessageFormatter } from "./IMessageFormatter";
 export { MessageFormatter } from "./MessageFormatter";
-export type { IBeatmapLeaderboardPresenter } from "./IBeatmapLeaderboardPresenter";
-export { LegacyBeatmapLeaderboardPresenter } from "./LegacyBeatmapLeaderboardPresenter";
+export type { IBeatmapLeaderboardPresenter } from "./beatmaps/IBeatmapLeaderboardPresenter";
+export { LegacyBeatmapLeaderboardPresenter } from "./beatmaps/LegacyBeatmapLeaderboardPresenter";
+export type {
+    ISupportTicketPresenter,
+    TicketListOptions,
+    TicketModalOptions,
+} from "./tickets/ISupportTicketPresenter";
+export { LegacySupportTicketPresenter } from "./tickets/LegacySupportTicketPresenter";

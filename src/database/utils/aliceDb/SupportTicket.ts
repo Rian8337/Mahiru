@@ -460,6 +460,7 @@ export class SupportTicket extends Manager implements DatabaseSupportTicket {
         const result = await this.dbManager.updateOne(
             {
                 id: this.id,
+                authorId: this.authorId,
             },
             {
                 $set: {

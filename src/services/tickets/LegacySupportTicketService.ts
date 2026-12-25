@@ -1,21 +1,38 @@
-import { DatabaseManager } from "@database/DatabaseManager";
 import { SupportTicket } from "@database/utils/aliceDb/SupportTicket";
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { Language } from "@localization/base/Language";
+import type { ISupportTicketRepository } from "@repositories/ISupportTicketRepository";
 import type { OperationResult } from "@structures/core/OperationResult";
 import type { DatabaseSupportTicket } from "@structures/database/aliceDb/DatabaseSupportTicket";
 import type { ForumChannel, Snowflake, TextChannel } from "discord.js";
+import { inject } from "tsyringe";
 import type {
     ISupportTicketService,
+    SupportTicketReference,
     TicketMoveResult,
 } from "./ISupportTicketService";
 
 // A transitional adapter over the legacy `SupportTicket` class, which will be
-// replaced once tickets move into a repository and a service. Every operation
-// rebuilds a `SupportTicket` from the data that it is given.
+// replaced once tickets move into a repository and a service. Every operation on
+// a ticket rebuilds a `SupportTicket` from the data that it is given.
 @Injectable(dependencyTokens.supportTicketService)
 export class LegacySupportTicketService implements ISupportTicketService {
+    constructor(
+        @inject(dependencyTokens.supportTicketRepository)
+        private readonly supportTicketRepository: ISupportTicketRepository,
+    ) {}
+
+    resolveTicket({
+        channelId,
+        authorId,
+        ticketId,
+    }: SupportTicketReference): Promise<DatabaseSupportTicket | null> {
+        return authorId != null && ticketId != null
+            ? this.supportTicketRepository.findByAuthor(authorId, ticketId)
+            : this.supportTicketRepository.findByThreadChannel(channelId);
+    }
+
     create(
         authorId: Snowflake,
         title: string,
@@ -29,14 +46,6 @@ export class LegacySupportTicketService implements ISupportTicketService {
             undefined,
             undefined,
             language,
-        );
-    }
-
-    findByThreadChannel(
-        threadChannelId: Snowflake,
-    ): Promise<DatabaseSupportTicket | null> {
-        return DatabaseManager.aliceDb.collections.supportTicket.getFromChannel(
-            threadChannelId,
         );
     }
 

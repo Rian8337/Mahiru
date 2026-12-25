@@ -4,14 +4,9 @@ import type { InteractionHandlerContext } from "@core/interactions/InteractionHa
 import type { ButtonMeta } from "@core/interactions/meta";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import type { ISupportTicketPresenter } from "@discord/tickets/ISupportTicketPresenter";
 import type { II18nService } from "@services/i18n/II18nService";
-import {
-    ActionRowBuilder,
-    ModalBuilder,
-    TextInputBuilder,
-    TextInputStyle,
-    type ButtonInteraction,
-} from "discord.js";
+import type { ButtonInteraction } from "discord.js";
 import { inject } from "tsyringe";
 
 @ButtonInteractionHandler()
@@ -22,6 +17,8 @@ export class CreateSupportTicketButton implements IButtonInteractionHandler {
     } satisfies ButtonMeta;
 
     constructor(
+        @inject(dependencyTokens.supportTicketPresenter)
+        private readonly presenter: ISupportTicketPresenter,
         @inject(dependencyTokens.interactionResponder)
         private readonly responder: IInteractionResponder,
         @inject(dependencyTokens.i18n)
@@ -37,31 +34,14 @@ export class CreateSupportTicketButton implements IButtonInteractionHandler {
             language,
         );
 
-        const modal = new ModalBuilder()
-            .setCustomId("ticket-create")
-            .setTitle(translate("modalTitle"))
-            .addComponents(
-                new ActionRowBuilder<TextInputBuilder>().addComponents(
-                    new TextInputBuilder()
-                        .setCustomId("title")
-                        .setRequired(true)
-                        .setStyle(TextInputStyle.Short)
-                        .setMaxLength(100)
-                        .setPlaceholder(translate("modalTitlePlaceholder"))
-                        .setLabel(translate("modalTitleLabel")),
-                ),
-                new ActionRowBuilder<TextInputBuilder>().addComponents(
-                    new TextInputBuilder()
-                        .setCustomId("description")
-                        .setRequired(true)
-                        .setStyle(TextInputStyle.Paragraph)
-                        .setMaxLength(1500)
-                        .setPlaceholder(
-                            translate("modalDescriptionPlaceholder"),
-                        )
-                        .setLabel(translate("modalDescriptionLabel")),
-                ),
-            );
+        const modal = this.presenter.buildModal({
+            customId: "ticket-create",
+            modalTitle: translate("modalTitle"),
+            titleLabel: translate("modalTitleLabel"),
+            titlePlaceholder: translate("modalTitlePlaceholder"),
+            descriptionLabel: translate("modalDescriptionLabel"),
+            descriptionPlaceholder: translate("modalDescriptionPlaceholder"),
+        });
 
         await this.responder.showModal(interaction, modal);
     }

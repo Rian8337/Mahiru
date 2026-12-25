@@ -46,4 +46,24 @@ export interface IPromptService {
         allowedUserIds: Snowflake[],
         durationSeconds: number,
     ): Promise<ChannelSelectMenuInteraction | null>;
+
+    /**
+     * Replies with the first page of a list and, if it has more than one page,
+     * buttons that switch between the pages.
+     *
+     * @param interaction The interaction to reply to.
+     * @param allowedUserIds The IDs of the users who may switch pages.
+     * @param pageCount The number of pages.
+     * @param durationSeconds How long the buttons work, in seconds.
+     * @param renderPage Builds the content of a page. Pages start at 1.
+     */
+    showPages(
+        interaction: RepliableInteraction,
+        allowedUserIds: Snowflake[],
+        pageCount: number,
+        durationSeconds: number,
+        renderPage: (
+            page: number,
+        ) => Pick<InteractionReplyOptions, "content" | "embeds">,
+    ): Promise<void>;
 }

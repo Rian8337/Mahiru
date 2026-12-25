@@ -42,7 +42,7 @@ describe("MoveSupportTicketButton", () => {
         await button.run(createFakeHandlerContext(interaction));
 
         expect(
-            harness.service.findByThreadChannel,
+            harness.repository.findByThreadChannel,
         ).toHaveBeenCalledExactlyOnceWith("thread");
         expect(harness.prompt.askForChannel).toHaveBeenCalledExactlyOnceWith(
             interaction,
@@ -56,7 +56,7 @@ describe("MoveSupportTicketButton", () => {
             30,
         );
         expect(harness.responder.deferReply).toHaveBeenCalledBefore(
-            harness.service.findByThreadChannel,
+            harness.repository.findByThreadChannel,
         );
     });
 
@@ -68,7 +68,7 @@ describe("MoveSupportTicketButton", () => {
         const channel = createFakeTextChannel("target");
         const selection = createFakeChannelSelectMenu({ channels: [channel] });
 
-        harness.service.findByThreadChannel.mockResolvedValue(ticket);
+        harness.repository.findByThreadChannel.mockResolvedValue(ticket);
         harness.prompt.askForChannel.mockResolvedValue(selection);
 
         await button.run(createFakeHandlerContext(interaction));
@@ -183,7 +183,7 @@ describe("MoveSupportTicketButton", () => {
         const button = harness.container.resolve(MoveSupportTicketButton);
         const interaction = createMoveButton();
 
-        harness.service.findByThreadChannel.mockResolvedValue(null);
+        harness.repository.findByThreadChannel.mockResolvedValue(null);
 
         await button.run(createFakeHandlerContext(interaction));
 
@@ -234,6 +234,6 @@ describe("MoveSupportTicketButton", () => {
         await button.run(createFakeHandlerContext(interaction));
 
         expect(harness.responder.deferReply).not.toHaveBeenCalled();
-        expect(harness.service.findByThreadChannel).not.toHaveBeenCalled();
+        expect(harness.repository.findByThreadChannel).not.toHaveBeenCalled();
     });
 });

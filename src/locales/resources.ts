@@ -8,6 +8,7 @@ import enInteractionPipeline from "./en/interactionPipeline.json";
 import enMoveSupportTicket from "./en/moveSupportTicket.json";
 import enPing from "./en/ping.json";
 import enReopenSupportTicket from "./en/reopenSupportTicket.json";
+import enTicket from "./en/ticket.json";
 import enTicketCreate from "./en/ticketCreate.json";
 import enTicketEdit from "./en/ticketEdit.json";
 import enUnassignSupportTicket from "./en/unassignSupportTicket.json";
@@ -41,6 +42,7 @@ export const resources = {
         moveSupportTicket: enMoveSupportTicket,
         ping: enPing,
         reopenSupportTicket: enReopenSupportTicket,
+        ticket: enTicket,
         ticketCreate: enTicketCreate,
         ticketEdit: enTicketEdit,
         unassignSupportTicket: enUnassignSupportTicket,

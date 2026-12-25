@@ -6,15 +6,15 @@ import { createFakeSupportTicket } from "./fakeSupportTicket";
 /**
  * Creates a fake support ticket service whose methods are all mocks.
  *
- * By default every lookup finds a ticket, every user can modify it and every
+ * By default every ticket resolves, every user can modify a ticket and every
  * operation succeeds. The defaults survive `mockReset`.
  *
  * @returns The fake service.
  */
 export function createFakeSupportTicketService(): Mocked<ISupportTicketService> {
     return {
+        resolveTicket: vi.fn(async () => createFakeSupportTicket()),
         create: vi.fn(async () => createFakeSuccessResult()),
-        findByThreadChannel: vi.fn(async () => createFakeSupportTicket()),
         assign: vi.fn(async () => createFakeSuccessResult()),
         unassign: vi.fn(async () => createFakeSuccessResult()),
         close: vi.fn(async () => createFakeSuccessResult()),

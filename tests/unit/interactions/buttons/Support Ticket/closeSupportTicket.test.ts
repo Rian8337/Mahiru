@@ -39,12 +39,12 @@ describe("CloseSupportTicketButton", () => {
         const interaction = createCloseButton();
         const ticket = createFakeSupportTicket();
 
-        harness.service.findByThreadChannel.mockResolvedValue(ticket);
+        harness.repository.findByThreadChannel.mockResolvedValue(ticket);
 
         await button.run(createFakeHandlerContext(interaction));
 
         expect(
-            harness.service.findByThreadChannel,
+            harness.repository.findByThreadChannel,
         ).toHaveBeenCalledExactlyOnceWith("thread");
         expect(harness.service.close).toHaveBeenCalledExactlyOnceWith(
             ticket,
@@ -59,7 +59,7 @@ describe("CloseSupportTicketButton", () => {
             },
         );
         expect(harness.responder.deferReply).toHaveBeenCalledBefore(
-            harness.service.findByThreadChannel,
+            harness.repository.findByThreadChannel,
         );
     });
 
@@ -104,7 +104,7 @@ describe("CloseSupportTicketButton", () => {
         const button = harness.container.resolve(CloseSupportTicketButton);
         const interaction = createCloseButton();
 
-        harness.service.findByThreadChannel.mockResolvedValue(null);
+        harness.repository.findByThreadChannel.mockResolvedValue(null);
 
         await button.run(createFakeHandlerContext(interaction));
 
@@ -147,6 +147,6 @@ describe("CloseSupportTicketButton", () => {
         await button.run(createFakeHandlerContext(interaction));
 
         expect(harness.responder.deferReply).not.toHaveBeenCalled();
-        expect(harness.service.findByThreadChannel).not.toHaveBeenCalled();
+        expect(harness.repository.findByThreadChannel).not.toHaveBeenCalled();
     });
 });

@@ -30,12 +30,12 @@ describe("UnassignSupportTicketButton", () => {
         const interaction = createUnassignButton();
         const ticket = createFakeSupportTicket();
 
-        harness.service.findByThreadChannel.mockResolvedValue(ticket);
+        harness.repository.findByThreadChannel.mockResolvedValue(ticket);
 
         await button.run(createFakeHandlerContext(interaction));
 
         expect(
-            harness.service.findByThreadChannel,
+            harness.repository.findByThreadChannel,
         ).toHaveBeenCalledExactlyOnceWith("thread");
         expect(harness.service.unassign).toHaveBeenCalledExactlyOnceWith(
             ticket,
@@ -50,7 +50,7 @@ describe("UnassignSupportTicketButton", () => {
             },
         );
         expect(harness.responder.deferReply).toHaveBeenCalledBefore(
-            harness.service.findByThreadChannel,
+            harness.repository.findByThreadChannel,
         );
     });
 
@@ -59,7 +59,7 @@ describe("UnassignSupportTicketButton", () => {
         const button = harness.container.resolve(UnassignSupportTicketButton);
         const interaction = createUnassignButton();
 
-        harness.service.findByThreadChannel.mockResolvedValue(null);
+        harness.repository.findByThreadChannel.mockResolvedValue(null);
 
         await button.run(createFakeHandlerContext(interaction));
 

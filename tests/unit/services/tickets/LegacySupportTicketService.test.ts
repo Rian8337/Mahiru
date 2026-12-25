@@ -4,11 +4,18 @@ import { LegacySupportTicketService } from "@services/tickets/LegacySupportTicke
 import {
     createFakeSuccessResult,
     createFakeSupportTicket,
+    createFakeSupportTicketRepository,
     createFakeTextChannel,
 } from "@test/fakes";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 describe("LegacySupportTicketService", () => {
+    function createService() {
+        return new LegacySupportTicketService(
+            createFakeSupportTicketRepository(),
+        );
+    }
+
     afterEach(() => {
         vi.restoreAllMocks();
     });
@@ -18,10 +25,7 @@ describe("LegacySupportTicketService", () => {
             .spyOn(SupportTicket.prototype, "assign")
             .mockResolvedValue(createFakeSuccessResult());
 
-        await new LegacySupportTicketService().assign(
-            createFakeSupportTicket(),
-            "u1",
-        );
+        await createService().assign(createFakeSupportTicket(), "u1");
 
         expect(assign).toHaveBeenCalledExactlyOnceWith("u1");
         expect(assign.mock.contexts[0]).toMatchObject({
@@ -35,10 +39,7 @@ describe("LegacySupportTicketService", () => {
             .spyOn(SupportTicket.prototype, "unassign")
             .mockResolvedValue(createFakeSuccessResult());
 
-        await new LegacySupportTicketService().unassign(
-            createFakeSupportTicket(),
-            "u1",
-        );
+        await createService().unassign(createFakeSupportTicket(), "u1");
 
         expect(unassign).toHaveBeenCalledExactlyOnceWith("u1");
         expect(unassign.mock.contexts[0]).toMatchObject({
@@ -52,10 +53,7 @@ describe("LegacySupportTicketService", () => {
             .spyOn(SupportTicket.prototype, "close")
             .mockResolvedValue(createFakeSuccessResult());
 
-        await new LegacySupportTicketService().close(
-            createFakeSupportTicket(),
-            "kr",
-        );
+        await createService().close(createFakeSupportTicket(), "kr");
 
         expect(close).toHaveBeenCalledExactlyOnceWith("kr");
         expect(close.mock.contexts[0]).toMatchObject({ id: 1 });
@@ -66,10 +64,7 @@ describe("LegacySupportTicketService", () => {
             .spyOn(SupportTicket.prototype, "reopen")
             .mockResolvedValue(createFakeSuccessResult());
 
-        await new LegacySupportTicketService().reopen(
-            createFakeSupportTicket(),
-            "kr",
-        );
+        await createService().reopen(createFakeSupportTicket(), "kr");
 
         expect(reopen).toHaveBeenCalledExactlyOnceWith("kr");
         expect(reopen.mock.contexts[0]).toMatchObject({ id: 1 });
@@ -80,7 +75,7 @@ describe("LegacySupportTicketService", () => {
             .spyOn(SupportTicket.prototype, "edit")
             .mockResolvedValue(createFakeSuccessResult());
 
-        await new LegacySupportTicketService().edit(
+        await createService().edit(
             createFakeSupportTicket(),
             "New",
             "Text",
@@ -102,11 +97,7 @@ describe("LegacySupportTicketService", () => {
         const ticket = createFakeSupportTicket();
         const channel = createFakeTextChannel("target");
 
-        const moved = await new LegacySupportTicketService().move(
-            ticket,
-            channel,
-            "kr",
-        );
+        const moved = await createService().move(ticket, channel, "kr");
 
         expect(move).toHaveBeenCalledExactlyOnceWith(channel, "kr");
         expect(moved.threadChannelId).toBe("new-thread");
@@ -115,11 +106,73 @@ describe("LegacySupportTicketService", () => {
     });
 
     it("lets the author and bot owners modify a ticket, and nobody else", () => {
-        const service = new LegacySupportTicketService();
+        const service = createService();
         const ticket = createFakeSupportTicket();
 
         expect(service.canModify(ticket, "author")).toBe(true);
         expect(service.canModify(ticket, Config.botOwners[0])).toBe(true);
         expect(service.canModify(ticket, "stranger")).toBe(false);
+    });
+
+    describe("resolveTicket", () => {
+        it("finds by author and number when both are given", async () => {
+            const repository = createFakeSupportTicketRepository();
+            const service = new LegacySupportTicketService(repository);
+            const ticket = createFakeSupportTicket({ authorId: "a", id: 3 });
+
+            repository.findByAuthor.mockResolvedValue(ticket);
+
+            await expect(
+                service.resolveTicket({
+                    channelId: "current",
+                    authorId: "a",
+                    ticketId: 3,
+                }),
+            ).resolves.toBe(ticket);
+            expect(repository.findByAuthor).toHaveBeenCalledExactlyOnceWith(
+                "a",
+                3,
+            );
+            expect(repository.findByThreadChannel).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            { name: "neither is given", reference: {} },
+            { name: "only the author is given", reference: { authorId: "a" } },
+            { name: "only the number is given", reference: { ticketId: 3 } },
+            {
+                name: "the author is null",
+                reference: { authorId: null, ticketId: 3 },
+            },
+            {
+                name: "the number is null",
+                reference: { authorId: "a", ticketId: null },
+            },
+        ])("finds by the channel when $name", async ({ reference }) => {
+            const repository = createFakeSupportTicketRepository();
+            const service = new LegacySupportTicketService(repository);
+            const ticket = createFakeSupportTicket();
+
+            repository.findByThreadChannel.mockResolvedValue(ticket);
+
+            await expect(
+                service.resolveTicket({ channelId: "current", ...reference }),
+            ).resolves.toBe(ticket);
+            expect(
+                repository.findByThreadChannel,
+            ).toHaveBeenCalledExactlyOnceWith("current");
+            expect(repository.findByAuthor).not.toHaveBeenCalled();
+        });
+
+        it("resolves null when there is no ticket", async () => {
+            const repository = createFakeSupportTicketRepository();
+            const service = new LegacySupportTicketService(repository);
+
+            repository.findByThreadChannel.mockResolvedValue(null);
+
+            await expect(
+                service.resolveTicket({ channelId: "current" }),
+            ).resolves.toBeNull();
+        });
     });
 });

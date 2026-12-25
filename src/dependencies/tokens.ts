@@ -1,11 +1,12 @@
 // Only import interfaces here with `import type`, otherwise the token file and
 // the classes that use it form a runtime import cycle.
 import type { Bot } from "@core/Bot";
+import type { IBeatmapLeaderboardPresenter } from "@discord/beatmaps/IBeatmapLeaderboardPresenter";
 import type { IDiscordGateway } from "@discord/IDiscordGateway";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type { IPromptService } from "@discord/IPromptService";
-import type { IBeatmapLeaderboardPresenter } from "@discord/IBeatmapLeaderboardPresenter";
+import type { ISupportTicketPresenter } from "@discord/tickets/ISupportTicketPresenter";
 import type { IBotStarter } from "@core/startup/IBotStarter";
 import type { IEventLoader } from "@core/startup/IEventLoader";
 import type { ILegacyStartup } from "@core/startup/ILegacyStartup";
@@ -19,6 +20,8 @@ import type { IInteractionRouter } from "@core/interactions/routers/IInteraction
 import type { IInteractionRegistry } from "@core/interactions/IInteractionRegistry";
 import type { IBoosterRoleRepository } from "@repositories/IBoosterRoleRepository";
 import type { IDatabaseHealthRepository } from "@repositories/IDatabaseHealthRepository";
+import type { ISupportTicketPresetRepository } from "@repositories/ISupportTicketPresetRepository";
+import type { ISupportTicketRepository } from "@repositories/ISupportTicketRepository";
 import type { IBeatmapLookupService } from "@services/beatmaps/IBeatmapLookupService";
 import type { IBoosterRoleService } from "@services/booster/IBoosterRoleService";
 import type { ICommandSettingsStore } from "@services/commands/ICommandSettingsStore";
@@ -32,6 +35,7 @@ import type { ILocaleService } from "@services/locale/ILocaleService";
 import type { ILogger } from "@services/logging/ILogger";
 import type { IPingService } from "@services/ping/IPingService";
 import type { IScheduler } from "@services/scheduling/IScheduler";
+import type { ISupportTicketPresetService } from "@services/tickets/ISupportTicketPresetService";
 import type { ISupportTicketService } from "@services/tickets/ISupportTicketService";
 import type { Db } from "mongodb";
 import type { Pool } from "mysql2/promise";
@@ -89,9 +93,21 @@ export const dependencyTokens = {
     boosterRoleService: Symbol.for(
         "BoosterRoleService",
     ) as InjectionToken<IBoosterRoleService>,
+    supportTicketRepository: Symbol.for(
+        "SupportTicketRepository",
+    ) as InjectionToken<ISupportTicketRepository>,
+    supportTicketPresetRepository: Symbol.for(
+        "SupportTicketPresetRepository",
+    ) as InjectionToken<ISupportTicketPresetRepository>,
+    supportTicketPresetService: Symbol.for(
+        "SupportTicketPresetService",
+    ) as InjectionToken<ISupportTicketPresetService>,
     supportTicketService: Symbol.for(
         "SupportTicketService",
     ) as InjectionToken<ISupportTicketService>,
+    supportTicketPresenter: Symbol.for(
+        "SupportTicketPresenter",
+    ) as InjectionToken<ISupportTicketPresenter>,
     beatmapLookupService: Symbol.for(
         "BeatmapLookupService",
     ) as InjectionToken<IBeatmapLookupService>,

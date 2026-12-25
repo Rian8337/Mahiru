@@ -30,12 +30,12 @@ describe("AssignSupportTicketButton", () => {
         const interaction = createAssignButton();
         const ticket = createFakeSupportTicket();
 
-        harness.service.findByThreadChannel.mockResolvedValue(ticket);
+        harness.repository.findByThreadChannel.mockResolvedValue(ticket);
 
         await button.run(createFakeHandlerContext(interaction));
 
         expect(
-            harness.service.findByThreadChannel,
+            harness.repository.findByThreadChannel,
         ).toHaveBeenCalledExactlyOnceWith("thread");
         expect(harness.service.assign).toHaveBeenCalledExactlyOnceWith(
             ticket,
@@ -50,7 +50,7 @@ describe("AssignSupportTicketButton", () => {
             },
         );
         expect(harness.responder.deferReply).toHaveBeenCalledBefore(
-            harness.service.findByThreadChannel,
+            harness.repository.findByThreadChannel,
         );
     });
 
@@ -59,7 +59,7 @@ describe("AssignSupportTicketButton", () => {
         const button = harness.container.resolve(AssignSupportTicketButton);
         const interaction = createAssignButton();
 
-        harness.service.findByThreadChannel.mockResolvedValue(null);
+        harness.repository.findByThreadChannel.mockResolvedValue(null);
 
         await button.run(createFakeHandlerContext(interaction));
 

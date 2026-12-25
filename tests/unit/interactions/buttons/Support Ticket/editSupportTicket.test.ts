@@ -32,55 +32,30 @@ describe("EditSupportTicketButton", () => {
         await using harness = await createSupportTicketTestContainer();
         const button = harness.container.resolve(EditSupportTicketButton);
         const interaction = createEditButton();
+        const ticket = createFakeSupportTicket();
+
+        harness.repository.findByThreadChannel.mockResolvedValue(ticket);
 
         await button.run(createFakeHandlerContext(interaction));
 
         expect(
-            harness.service.findByThreadChannel,
+            harness.repository.findByThreadChannel,
         ).toHaveBeenCalledExactlyOnceWith("thread");
         // A modal cannot be shown after a deferral.
         expect(harness.responder.deferReply).not.toHaveBeenCalled();
-        expect(harness.responder.showModal).toHaveBeenCalledTimes(1);
-
-        const [shownTo, modal] = harness.responder.showModal.mock.calls[0];
-
-        expect(shownTo).toBe(interaction);
-        expect(modal.toJSON()).toEqual({
-            custom_id: "ticket-edit#thread",
-            title: "Edit Ticket",
-            components: [
-                {
-                    type: 1,
-                    components: [
-                        {
-                            type: 4,
-                            custom_id: "title",
-                            required: true,
-                            style: 1,
-                            max_length: 100,
-                            placeholder: "Enter the title of the ticket.",
-                            label: "Title",
-                            value: "Broken",
-                        },
-                    ],
-                },
-                {
-                    type: 1,
-                    components: [
-                        {
-                            type: 4,
-                            custom_id: "description",
-                            required: true,
-                            style: 2,
-                            max_length: 1500,
-                            placeholder: "Enter the description of the ticket.",
-                            label: "Description",
-                            value: "It does not work",
-                        },
-                    ],
-                },
-            ],
+        expect(harness.presenter.buildModal).toHaveBeenCalledExactlyOnceWith({
+            customId: "ticket-edit#thread",
+            modalTitle: "Edit Ticket",
+            titleLabel: "Title",
+            titlePlaceholder: "Enter the title of the ticket.",
+            descriptionLabel: "Description",
+            descriptionPlaceholder: "Enter the description of the ticket.",
+            ticket,
         });
+        expect(harness.responder.showModal).toHaveBeenCalledExactlyOnceWith(
+            interaction,
+            harness.presenter.buildModal.mock.results[0].value,
+        );
     });
 
     it("asks the service whether the user can modify the ticket", async () => {
@@ -88,7 +63,7 @@ describe("EditSupportTicketButton", () => {
         const button = harness.container.resolve(EditSupportTicketButton);
         const ticket = createFakeSupportTicket();
 
-        harness.service.findByThreadChannel.mockResolvedValue(ticket);
+        harness.repository.findByThreadChannel.mockResolvedValue(ticket);
 
         await button.run(createFakeHandlerContext(createEditButton()));
 
@@ -103,7 +78,7 @@ describe("EditSupportTicketButton", () => {
         const button = harness.container.resolve(EditSupportTicketButton);
         const interaction = createEditButton();
 
-        harness.service.findByThreadChannel.mockResolvedValue(null);
+        harness.repository.findByThreadChannel.mockResolvedValue(null);
 
         await button.run(createFakeHandlerContext(interaction));
 
@@ -123,7 +98,7 @@ describe("EditSupportTicketButton", () => {
         const button = harness.container.resolve(EditSupportTicketButton);
         const interaction = createEditButton();
 
-        harness.service.findByThreadChannel.mockResolvedValue(
+        harness.repository.findByThreadChannel.mockResolvedValue(
             createFakeSupportTicket({ status: SupportTicketStatus.closed }),
         );
         harness.service.canModify.mockReturnValue(false);

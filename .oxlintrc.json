@@ -44,6 +44,8 @@
         "src/interactions/commands/General/ping/ping.ts",
         "src/interactions/commands/Tools/booster/**",
         "src/interactions/autocomplete/Tools/booster/**",
+        "src/interactions/commands/General/ticket/**",
+        "src/interactions/autocomplete/General/ticket/**",
         "src/interactions/buttons/Support Ticket/assignSupportTicket.ts",
         "src/interactions/buttons/Support Ticket/closeSupportTicket.ts",
         "src/interactions/buttons/Support Ticket/createSupportTicket.ts",

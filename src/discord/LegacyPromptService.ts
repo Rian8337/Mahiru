@@ -3,12 +3,13 @@ import { dependencyTokens } from "@dependencies/tokens";
 import type { Language } from "@localization/base/Language";
 import { MessageButtonCreator } from "@utils/creators/MessageButtonCreator";
 import { SelectMenuCreator } from "@utils/creators/SelectMenuCreator";
-import type {
-    ChannelSelectMenuInteraction,
-    ChannelType,
-    InteractionReplyOptions,
-    RepliableInteraction,
-    Snowflake,
+import {
+    isJSONEncodable,
+    type ChannelSelectMenuInteraction,
+    type ChannelType,
+    type InteractionReplyOptions,
+    type RepliableInteraction,
+    type Snowflake,
 } from "discord.js";
 import type { IPromptService } from "./IPromptService";
 
@@ -46,6 +47,42 @@ export class LegacyPromptService implements IPromptService {
             channelTypes,
             allowedUserIds,
             durationSeconds,
+        );
+    }
+
+    // The creator keeps its button row in `options`, so a page is assigned onto
+    // them and never replaces them.
+    async showPages(
+        interaction: RepliableInteraction,
+        allowedUserIds: Snowflake[],
+        pageCount: number,
+        durationSeconds: number,
+        renderPage: (
+            page: number,
+        ) => Pick<InteractionReplyOptions, "content" | "embeds">,
+    ): Promise<void> {
+        await MessageButtonCreator.createLimitedButtonBasedPaging(
+            interaction,
+            {},
+            allowedUserIds,
+            1,
+            pageCount,
+            durationSeconds,
+            async (options, page) => {
+                const rendered = renderPage(page);
+
+                Object.assign(options, rendered);
+
+                // The creator empties the fields of the embeds that it was
+                // given, so it gets copies and a page can be shown again.
+                if (rendered.embeds) {
+                    options.embeds = rendered.embeds.map((embed) =>
+                        structuredClone(
+                            isJSONEncodable(embed) ? embed.toJSON() : embed,
+                        ),
+                    );
+                }
+            },
         );
     }
 }
