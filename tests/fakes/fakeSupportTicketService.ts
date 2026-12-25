@@ -1,16 +1,19 @@
 import type { ISupportTicketService } from "@services/tickets/ISupportTicketService";
 import { vi, type Mocked } from "vitest";
 import { createFakeSuccessResult } from "./fakeOperationResult";
+import { createFakeSupportTicket } from "./fakeSupportTicket";
 
 /**
  * Creates a fake support ticket service whose methods are all mocks.
  *
- * By default every user can modify a ticket and every operation succeeds. The defaults survive `mockReset`.
+ * By default every ticket resolves, every user can modify a ticket and every
+ * operation succeeds. The defaults survive `mockReset`.
  *
  * @returns The fake service.
  */
 export function createFakeSupportTicketService(): Mocked<ISupportTicketService> {
     return {
+        resolveTicket: vi.fn(async () => createFakeSupportTicket()),
         create: vi.fn(async () => createFakeSuccessResult()),
         assign: vi.fn(async () => createFakeSuccessResult()),
         unassign: vi.fn(async () => createFakeSuccessResult()),

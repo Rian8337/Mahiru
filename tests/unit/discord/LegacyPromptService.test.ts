@@ -1,8 +1,15 @@
 import { LegacyPromptService } from "@discord/LegacyPromptService";
-import { createFakeChannelSelectMenu, createFakeChatInput } from "@test/fakes";
+import {
+    createFakeChannelSelectMenu,
+    createFakeChatInput,
+    createFakeMessage,
+    createFakePagedMessage,
+} from "@test/fakes";
+import { Manager } from "@utils/base/Manager";
 import { MessageButtonCreator } from "@utils/creators/MessageButtonCreator";
 import { SelectMenuCreator } from "@utils/creators/SelectMenuCreator";
-import { ChannelType } from "discord.js";
+import { InteractionHelper } from "@utils/helpers/InteractionHelper";
+import { ChannelType, EmbedBuilder } from "discord.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 describe("LegacyPromptService", () => {
@@ -61,5 +68,74 @@ describe("LegacyPromptService", () => {
             30,
         );
         expect(result).toBe(selection);
+    });
+
+    it("renders the first page, and other pages on request", async () => {
+        const createPaging = vi
+            .spyOn(MessageButtonCreator, "createLimitedButtonBasedPaging")
+            .mockResolvedValue(createFakeMessage());
+        const renderPage = vi.fn((page: number) => ({
+            embeds: [{ title: `Page ${page.toString()}` }],
+        }));
+        const interaction = createFakeChatInput({ commandName: "test" });
+
+        await new LegacyPromptService().showPages(
+            interaction,
+            ["u1"],
+            3,
+            120,
+            renderPage,
+        );
+
+        expect(createPaging).toHaveBeenCalledExactlyOnceWith(
+            interaction,
+            {},
+            ["u1"],
+            1,
+            3,
+            120,
+            expect.any(Function),
+        );
+
+        const onPageChange = createPaging.mock.calls[0][6];
+        const options = { components: [] };
+
+        await onPageChange(options, 2);
+
+        expect(renderPage).toHaveBeenCalledExactlyOnceWith(2);
+        expect(options).toEqual({
+            components: [],
+            embeds: [{ title: "Page 2" }],
+        });
+    });
+
+    it("shows a whole page again after switching back to it", async () => {
+        const { message, bot, press } = createFakePagedMessage();
+        // Built once, unlike a `renderPage` that builds a new embed every time.
+        const pages = ["A", "B"].map((name) =>
+            new EmbedBuilder().addFields({ name, value: "value" }),
+        );
+
+        Manager.init(bot);
+        vi.spyOn(InteractionHelper, "reply").mockResolvedValue(message);
+
+        await new LegacyPromptService().showPages(
+            createFakeChatInput({ commandName: "test" }),
+            ["user"],
+            2,
+            120,
+            (page) => ({ embeds: [pages[page - 1]] }),
+        );
+
+        const second = await press("pagingNext");
+        const first = await press("pagingBack");
+
+        expect(second.embeds).toEqual([
+            { fields: [{ name: "B", value: "value" }] },
+        ]);
+        expect(first.embeds).toEqual([
+            { fields: [{ name: "A", value: "value" }] },
+        ]);
+        expect(first.components).toHaveLength(1);
     });
 });

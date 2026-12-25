@@ -1,5 +1,6 @@
 export * from "./fakeDiscordGateway";
 export * from "./fakePromptService";
+export * from "./fakePagedMessage";
 export * from "./fakeHandlerContext";
 export * from "./fakeResponder";
 export * from "./createStrictProxy";
@@ -24,3 +25,4 @@ export * from "./fakeErrorLogClient";
 export * from "./fakeSupportTicketPreset";
 export * from "./fakeSupportTicketPresetRepository";
 export * from "./fakeSupportTicketPresetService";
+export * from "./fakeSupportTicketPresenter";

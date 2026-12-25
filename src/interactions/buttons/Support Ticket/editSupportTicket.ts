@@ -5,17 +5,12 @@ import type { ButtonMeta } from "@core/interactions/meta";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { IMessageFormatter } from "@discord/IMessageFormatter";
+import type { ISupportTicketPresenter } from "@discord/tickets/ISupportTicketPresenter";
 import { SupportTicketStatus } from "@enums/ticket/SupportTicketStatus";
 import type { ISupportTicketRepository } from "@repositories/ISupportTicketRepository";
 import type { II18nService } from "@services/i18n/II18nService";
 import type { ISupportTicketService } from "@services/tickets/ISupportTicketService";
-import {
-    ActionRowBuilder,
-    ModalBuilder,
-    TextInputBuilder,
-    TextInputStyle,
-    type ButtonInteraction,
-} from "discord.js";
+import type { ButtonInteraction } from "discord.js";
 import { inject } from "tsyringe";
 
 @ButtonInteractionHandler()
@@ -31,6 +26,8 @@ export class EditSupportTicketButton implements IButtonInteractionHandler {
         private readonly supportTicketRepository: ISupportTicketRepository,
         @inject(dependencyTokens.supportTicketService)
         private readonly supportTicketService: ISupportTicketService,
+        @inject(dependencyTokens.supportTicketPresenter)
+        private readonly presenter: ISupportTicketPresenter,
         @inject(dependencyTokens.interactionResponder)
         private readonly responder: IInteractionResponder,
         @inject(dependencyTokens.i18n)
@@ -88,33 +85,15 @@ export class EditSupportTicketButton implements IButtonInteractionHandler {
             return;
         }
 
-        const modal = new ModalBuilder()
-            .setCustomId(`ticket-edit#${threadChannelId}`)
-            .setTitle(translate("modalTitle"))
-            .addComponents(
-                new ActionRowBuilder<TextInputBuilder>().addComponents(
-                    new TextInputBuilder()
-                        .setCustomId("title")
-                        .setRequired(true)
-                        .setStyle(TextInputStyle.Short)
-                        .setMaxLength(100)
-                        .setPlaceholder(translate("modalTitlePlaceholder"))
-                        .setLabel(translate("modalTitleLabel"))
-                        .setValue(ticket.title),
-                ),
-                new ActionRowBuilder<TextInputBuilder>().addComponents(
-                    new TextInputBuilder()
-                        .setCustomId("description")
-                        .setRequired(true)
-                        .setStyle(TextInputStyle.Paragraph)
-                        .setMaxLength(1500)
-                        .setPlaceholder(
-                            translate("modalDescriptionPlaceholder"),
-                        )
-                        .setLabel(translate("modalDescriptionLabel"))
-                        .setValue(ticket.description),
-                ),
-            );
+        const modal = this.presenter.buildModal({
+            customId: `ticket-edit#${threadChannelId}`,
+            modalTitle: translate("modalTitle"),
+            titleLabel: translate("modalTitleLabel"),
+            titlePlaceholder: translate("modalTitlePlaceholder"),
+            descriptionLabel: translate("modalDescriptionLabel"),
+            descriptionPlaceholder: translate("modalDescriptionPlaceholder"),
+            ticket,
+        });
 
         await this.responder.showModal(interaction, modal);
     }

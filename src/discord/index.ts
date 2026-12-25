@@ -9,3 +9,9 @@ export type { IMessageFormatter } from "./IMessageFormatter";
 export { MessageFormatter } from "./MessageFormatter";
 export type { IBeatmapLeaderboardPresenter } from "./beatmaps/IBeatmapLeaderboardPresenter";
 export { LegacyBeatmapLeaderboardPresenter } from "./beatmaps/LegacyBeatmapLeaderboardPresenter";
+export type {
+    ISupportTicketPresenter,
+    TicketListOptions,
+    TicketModalOptions,
+} from "./tickets/ISupportTicketPresenter";
+export { LegacySupportTicketPresenter } from "./tickets/LegacySupportTicketPresenter";

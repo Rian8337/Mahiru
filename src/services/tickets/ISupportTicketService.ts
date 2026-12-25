@@ -1,6 +1,7 @@
 import type { Language } from "@localization/base/Language";
 import type { OperationResult } from "@structures/core/OperationResult";
 import type { DatabaseSupportTicket } from "@structures/database/aliceDb/DatabaseSupportTicket";
+import type { Nullish } from "@structures/utils/Nullish";
 import type { ForumChannel, Snowflake, TextChannel } from "discord.js";
 
 /**
@@ -19,9 +20,40 @@ export interface TicketMoveResult {
 }
 
 /**
+ * What a user gave to refer to a support ticket.
+ */
+export interface SupportTicketReference {
+    /**
+     * The channel that the user is in.
+     */
+    readonly channelId: Snowflake;
+
+    /**
+     * The author of the ticket.
+     */
+    readonly authorId?: Nullish<Snowflake>;
+
+    /**
+     * The number of the ticket, which is only unique per author.
+     */
+    readonly ticketId?: Nullish<number>;
+}
+
+/**
  * Creates and manages support tickets.
  */
 export interface ISupportTicketService {
+    /**
+     * Resolves the ticket with the given author and number if both are given,
+     * and otherwise the ticket whose thread is the given channel.
+     *
+     * @param reference What the user gave.
+     * @returns The ticket, or `null` if there is none.
+     */
+    resolveTicket(
+        reference: SupportTicketReference,
+    ): Promise<DatabaseSupportTicket | null>;
+
     /**
      * Creates a support ticket.
      *

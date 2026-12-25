@@ -6,6 +6,7 @@ import type { IDiscordGateway } from "@discord/IDiscordGateway";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type { IPromptService } from "@discord/IPromptService";
+import type { ISupportTicketPresenter } from "@discord/tickets/ISupportTicketPresenter";
 import type { IBotStarter } from "@core/startup/IBotStarter";
 import type { IEventLoader } from "@core/startup/IEventLoader";
 import type { ILegacyStartup } from "@core/startup/ILegacyStartup";
@@ -104,6 +105,9 @@ export const dependencyTokens = {
     supportTicketService: Symbol.for(
         "SupportTicketService",
     ) as InjectionToken<ISupportTicketService>,
+    supportTicketPresenter: Symbol.for(
+        "SupportTicketPresenter",
+    ) as InjectionToken<ISupportTicketPresenter>,
     beatmapLookupService: Symbol.for(
         "BeatmapLookupService",
     ) as InjectionToken<IBeatmapLookupService>,
