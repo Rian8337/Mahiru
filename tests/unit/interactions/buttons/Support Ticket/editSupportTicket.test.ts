@@ -36,7 +36,7 @@ describe("EditSupportTicketButton", () => {
         await button.run(createFakeHandlerContext(interaction));
 
         expect(
-            harness.service.findByThreadChannel,
+            harness.repository.findByThreadChannel,
         ).toHaveBeenCalledExactlyOnceWith("thread");
         // A modal cannot be shown after a deferral.
         expect(harness.responder.deferReply).not.toHaveBeenCalled();
@@ -88,7 +88,7 @@ describe("EditSupportTicketButton", () => {
         const button = harness.container.resolve(EditSupportTicketButton);
         const ticket = createFakeSupportTicket();
 
-        harness.service.findByThreadChannel.mockResolvedValue(ticket);
+        harness.repository.findByThreadChannel.mockResolvedValue(ticket);
 
         await button.run(createFakeHandlerContext(createEditButton()));
 
@@ -103,7 +103,7 @@ describe("EditSupportTicketButton", () => {
         const button = harness.container.resolve(EditSupportTicketButton);
         const interaction = createEditButton();
 
-        harness.service.findByThreadChannel.mockResolvedValue(null);
+        harness.repository.findByThreadChannel.mockResolvedValue(null);
 
         await button.run(createFakeHandlerContext(interaction));
 
@@ -123,7 +123,7 @@ describe("EditSupportTicketButton", () => {
         const button = harness.container.resolve(EditSupportTicketButton);
         const interaction = createEditButton();
 
-        harness.service.findByThreadChannel.mockResolvedValue(
+        harness.repository.findByThreadChannel.mockResolvedValue(
             createFakeSupportTicket({ status: SupportTicketStatus.closed }),
         );
         harness.service.canModify.mockReturnValue(false);

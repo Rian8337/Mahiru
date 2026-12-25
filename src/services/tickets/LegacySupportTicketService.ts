@@ -1,4 +1,3 @@
-import { DatabaseManager } from "@database/DatabaseManager";
 import { SupportTicket } from "@database/utils/aliceDb/SupportTicket";
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
@@ -29,14 +28,6 @@ export class LegacySupportTicketService implements ISupportTicketService {
             undefined,
             undefined,
             language,
-        );
-    }
-
-    findByThreadChannel(
-        threadChannelId: Snowflake,
-    ): Promise<DatabaseSupportTicket | null> {
-        return DatabaseManager.aliceDb.collections.supportTicket.getFromChannel(
-            threadChannelId,
         );
     }
 

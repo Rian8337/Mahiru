@@ -30,12 +30,12 @@ describe("TicketEditModal", () => {
         const interaction = createEditModal();
         const ticket = createFakeSupportTicket();
 
-        harness.service.findByThreadChannel.mockResolvedValue(ticket);
+        harness.repository.findByThreadChannel.mockResolvedValue(ticket);
 
         await modal.run(createFakeHandlerContext(interaction));
 
         expect(
-            harness.service.findByThreadChannel,
+            harness.repository.findByThreadChannel,
         ).toHaveBeenCalledExactlyOnceWith("thread");
         expect(harness.service.edit).toHaveBeenCalledExactlyOnceWith(
             ticket,
@@ -59,7 +59,7 @@ describe("TicketEditModal", () => {
         const modal = harness.container.resolve(TicketEditModal);
         const interaction = createEditModal();
 
-        harness.service.findByThreadChannel.mockResolvedValue(null);
+        harness.repository.findByThreadChannel.mockResolvedValue(null);
 
         await modal.run(createFakeHandlerContext(interaction));
 
@@ -84,7 +84,7 @@ describe("TicketEditModal", () => {
         });
         const ticket = createFakeSupportTicket();
 
-        harness.service.findByThreadChannel.mockResolvedValue(ticket);
+        harness.repository.findByThreadChannel.mockResolvedValue(ticket);
         harness.service.canModify.mockReturnValue(false);
 
         await modal.run(createFakeHandlerContext(interaction));

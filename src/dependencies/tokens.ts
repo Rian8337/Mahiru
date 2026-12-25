@@ -19,6 +19,7 @@ import type { IInteractionRouter } from "@core/interactions/routers/IInteraction
 import type { IInteractionRegistry } from "@core/interactions/IInteractionRegistry";
 import type { IBoosterRoleRepository } from "@repositories/IBoosterRoleRepository";
 import type { IDatabaseHealthRepository } from "@repositories/IDatabaseHealthRepository";
+import type { ISupportTicketRepository } from "@repositories/ISupportTicketRepository";
 import type { IBeatmapLookupService } from "@services/beatmaps/IBeatmapLookupService";
 import type { IBoosterRoleService } from "@services/booster/IBoosterRoleService";
 import type { ICommandSettingsStore } from "@services/commands/ICommandSettingsStore";
@@ -89,6 +90,9 @@ export const dependencyTokens = {
     boosterRoleService: Symbol.for(
         "BoosterRoleService",
     ) as InjectionToken<IBoosterRoleService>,
+    supportTicketRepository: Symbol.for(
+        "SupportTicketRepository",
+    ) as InjectionToken<ISupportTicketRepository>,
     supportTicketService: Symbol.for(
         "SupportTicketService",
     ) as InjectionToken<ISupportTicketService>,

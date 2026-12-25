@@ -39,16 +39,6 @@ export interface ISupportTicketService {
     ): Promise<OperationResult>;
 
     /**
-     * Finds the ticket that is in a thread channel.
-     *
-     * @param threadChannelId The ID of the thread channel.
-     * @returns The ticket, or `null` if the channel holds none.
-     */
-    findByThreadChannel(
-        threadChannelId: Snowflake,
-    ): Promise<DatabaseSupportTicket | null>;
-
-    /**
      * Assigns a user to a ticket.
      *
      * @param ticket The ticket.

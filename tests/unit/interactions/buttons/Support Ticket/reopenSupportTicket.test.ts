@@ -35,12 +35,12 @@ describe("ReopenSupportTicketButton", () => {
         const interaction = createReopenButton();
         const ticket = createClosedTicket();
 
-        harness.service.findByThreadChannel.mockResolvedValue(ticket);
+        harness.repository.findByThreadChannel.mockResolvedValue(ticket);
 
         await button.run(createFakeHandlerContext(interaction));
 
         expect(
-            harness.service.findByThreadChannel,
+            harness.repository.findByThreadChannel,
         ).toHaveBeenCalledExactlyOnceWith("thread");
         expect(harness.service.canModify).toHaveBeenCalledExactlyOnceWith(
             ticket,
@@ -59,7 +59,7 @@ describe("ReopenSupportTicketButton", () => {
             },
         );
         expect(harness.responder.deferReply).toHaveBeenCalledBefore(
-            harness.service.findByThreadChannel,
+            harness.repository.findByThreadChannel,
         );
     });
 
@@ -86,7 +86,7 @@ describe("ReopenSupportTicketButton", () => {
         const button = harness.container.resolve(ReopenSupportTicketButton);
         const interaction = createReopenButton();
 
-        harness.service.findByThreadChannel.mockResolvedValue(
+        harness.repository.findByThreadChannel.mockResolvedValue(
             createClosedTicket(),
         );
         harness.service.canModify.mockReturnValue(false);
@@ -109,7 +109,7 @@ describe("ReopenSupportTicketButton", () => {
         const button = harness.container.resolve(ReopenSupportTicketButton);
         const interaction = createReopenButton();
 
-        harness.service.findByThreadChannel.mockResolvedValue(null);
+        harness.repository.findByThreadChannel.mockResolvedValue(null);
 
         await button.run(createFakeHandlerContext(interaction));
 
@@ -129,7 +129,7 @@ describe("ReopenSupportTicketButton", () => {
         const button = harness.container.resolve(ReopenSupportTicketButton);
         const interaction = createReopenButton();
 
-        harness.service.findByThreadChannel.mockResolvedValue(
+        harness.repository.findByThreadChannel.mockResolvedValue(
             createClosedTicket(),
         );
         harness.service.reopen.mockResolvedValue(

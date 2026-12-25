@@ -6,6 +6,7 @@ import { dependencyTokens } from "@dependencies/tokens";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import { SupportTicketStatus } from "@enums/ticket/SupportTicketStatus";
+import type { ISupportTicketRepository } from "@repositories/ISupportTicketRepository";
 import type { II18nService } from "@services/i18n/II18nService";
 import type { ISupportTicketService } from "@services/tickets/ISupportTicketService";
 import {
@@ -26,6 +27,8 @@ export class EditSupportTicketButton implements IButtonInteractionHandler {
     } satisfies ButtonMeta;
 
     constructor(
+        @inject(dependencyTokens.supportTicketRepository)
+        private readonly supportTicketRepository: ISupportTicketRepository,
         @inject(dependencyTokens.supportTicketService)
         private readonly supportTicketService: ISupportTicketService,
         @inject(dependencyTokens.interactionResponder)
@@ -48,7 +51,7 @@ export class EditSupportTicketButton implements IButtonInteractionHandler {
 
         const threadChannelId = interaction.customId.split("#")[1];
         const ticket =
-            await this.supportTicketService.findByThreadChannel(
+            await this.supportTicketRepository.findByThreadChannel(
                 threadChannelId,
             );
 
