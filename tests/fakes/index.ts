@@ -21,3 +21,6 @@ export * from "./fakeSupportTicketRepository";
 export * from "./fakeBeatmapLookupService";
 export * from "./fakeBeatmapLeaderboardPresenter";
 export * from "./fakeErrorLogClient";
+export * from "./fakeSupportTicketPreset";
+export * from "./fakeSupportTicketPresetRepository";
+export * from "./fakeSupportTicketPresetService";

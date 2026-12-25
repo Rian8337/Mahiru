@@ -7,3 +7,5 @@ export type {
     TicketFilter,
 } from "./ISupportTicketRepository";
 export { SupportTicketRepository } from "./SupportTicketRepository";
+export type { ISupportTicketPresetRepository } from "./ISupportTicketPresetRepository";
+export { SupportTicketPresetRepository } from "./SupportTicketPresetRepository";

@@ -19,6 +19,7 @@ import type { IInteractionRouter } from "@core/interactions/routers/IInteraction
 import type { IInteractionRegistry } from "@core/interactions/IInteractionRegistry";
 import type { IBoosterRoleRepository } from "@repositories/IBoosterRoleRepository";
 import type { IDatabaseHealthRepository } from "@repositories/IDatabaseHealthRepository";
+import type { ISupportTicketPresetRepository } from "@repositories/ISupportTicketPresetRepository";
 import type { ISupportTicketRepository } from "@repositories/ISupportTicketRepository";
 import type { IBeatmapLookupService } from "@services/beatmaps/IBeatmapLookupService";
 import type { IBoosterRoleService } from "@services/booster/IBoosterRoleService";
@@ -33,6 +34,7 @@ import type { ILocaleService } from "@services/locale/ILocaleService";
 import type { ILogger } from "@services/logging/ILogger";
 import type { IPingService } from "@services/ping/IPingService";
 import type { IScheduler } from "@services/scheduling/IScheduler";
+import type { ISupportTicketPresetService } from "@services/tickets/ISupportTicketPresetService";
 import type { ISupportTicketService } from "@services/tickets/ISupportTicketService";
 import type { Db } from "mongodb";
 import type { Pool } from "mysql2/promise";
@@ -93,6 +95,12 @@ export const dependencyTokens = {
     supportTicketRepository: Symbol.for(
         "SupportTicketRepository",
     ) as InjectionToken<ISupportTicketRepository>,
+    supportTicketPresetRepository: Symbol.for(
+        "SupportTicketPresetRepository",
+    ) as InjectionToken<ISupportTicketPresetRepository>,
+    supportTicketPresetService: Symbol.for(
+        "SupportTicketPresetService",
+    ) as InjectionToken<ISupportTicketPresetService>,
     supportTicketService: Symbol.for(
         "SupportTicketService",
     ) as InjectionToken<ISupportTicketService>,
