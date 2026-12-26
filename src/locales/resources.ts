@@ -4,6 +4,7 @@ import enAssignSupportTicket from "./en/assignSupportTicket.json";
 import enCloseSupportTicket from "./en/closeSupportTicket.json";
 import enCommon from "./en/common.json";
 import enCreateSupportTicket from "./en/createSupportTicket.json";
+import enCreateSupportTicketWithPreset from "./en/createSupportTicketWithPreset.json";
 import enEditSupportTicket from "./en/editSupportTicket.json";
 import enInteractionPipeline from "./en/interactionPipeline.json";
 import enMoveSupportTicket from "./en/moveSupportTicket.json";
@@ -40,6 +41,7 @@ export const resources = {
         assignSupportTicket: enAssignSupportTicket,
         closeSupportTicket: enCloseSupportTicket,
         createSupportTicket: enCreateSupportTicket,
+        createSupportTicketWithPreset: enCreateSupportTicketWithPreset,
         editSupportTicket: enEditSupportTicket,
         moveSupportTicket: enMoveSupportTicket,
         ping: enPing,

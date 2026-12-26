@@ -1,0 +1,5 @@
+{
+    "noTicketPresetsExist": "I'm sorry, there are no ticket presets as of now!",
+    "selectPresetPrompt": "Please select a preset.",
+    "presetNotFound": "I'm sorry, I could not find the preset!"
+}

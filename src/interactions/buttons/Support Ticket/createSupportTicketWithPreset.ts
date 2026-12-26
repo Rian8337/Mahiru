@@ -1,74 +1,104 @@
-import { DatabaseManager } from "@database/DatabaseManager";
-import { CreateSupportTicketWithPresetLocalization } from "@localization/interactions/buttons/Support Ticket/createSupportTicketWithPreset/CreateSupportTicketWithPresetLocalization";
-import { ButtonCommand } from "@structures/core/ButtonCommand";
-import { MessageCreator } from "@utils/creators/MessageCreator";
-import { SelectMenuCreator } from "@utils/creators/SelectMenuCreator";
-import { CommandHelper } from "@utils/helpers/CommandHelper";
-import { InteractionHelper } from "@utils/helpers/InteractionHelper";
+import { ButtonInteractionHandler } from "@core/interactions/decorators";
+import type { IButtonInteractionHandler } from "@core/interactions/handlers";
+import type { InteractionHandlerContext } from "@core/interactions/InteractionHandlerContext";
+import type { ButtonMeta } from "@core/interactions/meta";
+import { dependencyTokens } from "@dependencies/tokens";
+import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import type { IMessageFormatter } from "@discord/IMessageFormatter";
+import type { IPromptService } from "@discord/IPromptService";
+import type { ITicketPresetProcessorRegistry } from "@discord/tickets/presets/ITicketPresetProcessorRegistry";
+import type { ISupportTicketPresetRepository } from "@repositories/ISupportTicketPresetRepository";
+import type { II18nService } from "@services/i18n/II18nService";
+import type { ButtonInteraction } from "discord.js";
+import { inject } from "tsyringe";
 
-export const run: ButtonCommand["run"] = async (_, interaction) => {
-    const dbManager = DatabaseManager.aliceDb.collections.supportTicketPreset;
-    const language = CommandHelper.getLocale(interaction);
-    const localization = new CreateSupportTicketWithPresetLocalization(
+@ButtonInteractionHandler()
+export class CreateSupportTicketWithPresetButton implements IButtonInteractionHandler {
+    readonly meta = {
+        cooldown: 300,
+        replyEphemeral: true,
+    } satisfies ButtonMeta;
+
+    constructor(
+        @inject(dependencyTokens.supportTicketPresetRepository)
+        private readonly presetRepository: ISupportTicketPresetRepository,
+        @inject(dependencyTokens.ticketPresetProcessorRegistry)
+        private readonly processorRegistry: ITicketPresetProcessorRegistry,
+        @inject(dependencyTokens.interactionResponder)
+        private readonly responder: IInteractionResponder,
+        @inject(dependencyTokens.promptService)
+        private readonly promptService: IPromptService,
+        @inject(dependencyTokens.i18n)
+        private readonly i18n: II18nService,
+        @inject(dependencyTokens.messageFormatter)
+        private readonly formatter: IMessageFormatter,
+    ) {}
+
+    async run({
+        interaction,
         language,
-    );
+    }: InteractionHandlerContext<ButtonInteraction>): Promise<void> {
+        const translate = this.i18n.createTranslator(
+            "createSupportTicketWithPreset",
+            language,
+        );
 
-    await InteractionHelper.deferReply(interaction);
+        await this.responder.deferReply(interaction);
 
-    const ticketPresetsSearch = await dbManager.get(
-        "id",
-        {},
-        { projection: { _id: 0, id: 1, name: 1 } },
-    );
+        const presets = await this.presetRepository.listPresets();
 
-    if (ticketPresetsSearch.size === 0) {
-        return InteractionHelper.reply(interaction, {
-            content: MessageCreator.createReject(
-                localization.getTranslation("noTicketPresetsExist"),
-            ),
-        });
-    }
+        if (presets.length === 0) {
+            await this.responder.reply(interaction, {
+                content: this.formatter.formatReject(
+                    translate("noTicketPresetsExist"),
+                ),
+            });
 
-    const selectMenuInteraction =
-        await SelectMenuCreator.createStringSelectMenu(
+            return;
+        }
+
+        const selection = await this.promptService.askForString(
             interaction,
             {
-                content: MessageCreator.createWarn(
-                    localization.getTranslation("selectPresetPrompt"),
+                content: this.formatter.formatWarn(
+                    translate("selectPresetPrompt"),
                 ),
             },
-            ticketPresetsSearch.map((v) => {
-                return {
-                    value: v.id.toString(),
-                    label: v.name,
-                };
-            }),
+            presets.map((preset) => ({
+                value: preset.id.toString(),
+                label: preset.name,
+            })),
             [interaction.user.id],
             60,
         );
 
-    if (!selectMenuInteraction) {
-        return;
+        if (!selection) {
+            return;
+        }
+
+        const preset = await this.presetRepository.findById(
+            parseInt(selection.values[0]),
+        );
+
+        if (!preset) {
+            await this.responder.reply(interaction, {
+                content: this.formatter.formatReject(
+                    translate("presetNotFound"),
+                ),
+            });
+
+            return;
+        }
+
+        // The modal has to answer the selection, which was not deferred.
+        await this.responder.showModal(
+            selection,
+            this.processorRegistry
+                .getProcessor(preset.id)
+                .buildModal(preset, language),
+        );
+
+        // Delete the left-over select menu, which is a reply to the button.
+        await interaction.deleteReply();
     }
-
-    const preset = await dbManager.getOne({
-        id: parseInt(selectMenuInteraction.values[0]),
-    });
-    if (!preset) {
-        return InteractionHelper.reply(interaction, {
-            content: MessageCreator.createReject(
-                localization.getTranslation("presetNotFound"),
-            ),
-        });
-    }
-
-    await preset.createProcessor().process(selectMenuInteraction, preset);
-
-    // Delete the left-over select menu, which is a reply to the original interaction.
-    await interaction.deleteReply();
-};
-
-export const config: ButtonCommand["config"] = {
-    cooldown: 300,
-    replyEphemeral: true,
-};
+}

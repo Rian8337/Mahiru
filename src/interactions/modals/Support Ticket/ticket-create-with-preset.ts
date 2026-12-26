@@ -1,56 +1,87 @@
-import { SupportTicket } from "@database/utils/aliceDb/SupportTicket";
-import { SupportTicketPreset } from "@database/utils/aliceDb/SupportTicketPreset";
-import { TicketCreateWithPresetLocalization } from "@localization/interactions/modals/Support Ticket/ticket-create-with-preset/TicketCreateWithPresetLocalization";
-import { ModalCommand } from "@structures/core/ModalCommand";
-import { MessageCreator } from "@utils/creators/MessageCreator";
-import { CommandHelper } from "@utils/helpers/CommandHelper";
-import { InteractionHelper } from "@utils/helpers/InteractionHelper";
-import { ModalTicketPresetProcessor } from "@utils/ticket/presets/ModalTicketPresetProcessor";
+import { ModalSubmitInteractionHandler } from "@core/interactions/decorators";
+import type { IModalSubmitInteractionHandler } from "@core/interactions/handlers";
+import type { InteractionHandlerContext } from "@core/interactions/InteractionHandlerContext";
+import type { ModalSubmitMeta } from "@core/interactions/meta";
+import { dependencyTokens } from "@dependencies/tokens";
+import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import type { IMessageFormatter } from "@discord/IMessageFormatter";
+import type { ITicketPresetProcessorRegistry } from "@discord/tickets/presets/ITicketPresetProcessorRegistry";
+import type { II18nService } from "@services/i18n/II18nService";
+import type { ISupportTicketService } from "@services/tickets/ISupportTicketService";
+import type { ModalSubmitInteraction } from "discord.js";
+import { inject } from "tsyringe";
 
-export const run: ModalCommand["run"] = async (_, interaction) => {
-    const language = CommandHelper.getLocale(interaction);
-    const localization = new TicketCreateWithPresetLocalization(language);
+@ModalSubmitInteractionHandler()
+export class TicketCreateWithPresetModal implements IModalSubmitInteractionHandler {
+    readonly meta = {
+        replyEphemeral: true,
+    } satisfies ModalSubmitMeta;
 
-    await InteractionHelper.deferReply(interaction);
+    constructor(
+        @inject(dependencyTokens.ticketPresetProcessorRegistry)
+        private readonly processorRegistry: ITicketPresetProcessorRegistry,
+        @inject(dependencyTokens.supportTicketService)
+        private readonly supportTicketService: ISupportTicketService,
+        @inject(dependencyTokens.interactionResponder)
+        private readonly responder: IInteractionResponder,
+        @inject(dependencyTokens.i18n)
+        private readonly i18n: II18nService,
+        @inject(dependencyTokens.messageFormatter)
+        private readonly formatter: IMessageFormatter,
+    ) {}
 
-    const id = parseInt(interaction.customId.split("#")[1]);
-
-    const presetProcessor = <ModalTicketPresetProcessor>(
-        SupportTicketPreset.createProcessor(id)
-    );
-    const processedPreset =
-        await presetProcessor.processModalSubmission(interaction);
-
-    if (!processedPreset) {
-        return;
-    }
-
-    const result = await SupportTicket.create(
-        interaction.user.id,
-        processedPreset.title,
-        processedPreset.description,
-        processedPreset.assignees,
-        id,
+    async run({
+        interaction,
         language,
-    );
+    }: InteractionHandlerContext<ModalSubmitInteraction>): Promise<void> {
+        const translate = this.i18n.createTranslator("ticketCreate", language);
 
-    if (result.failed()) {
-        return InteractionHelper.reply(interaction, {
-            content: MessageCreator.createReject(
-                localization.getTranslation("createTicketFailed"),
-                processedPreset.title,
-                processedPreset.description,
+        await this.responder.deferReply(interaction);
+
+        const presetId = parseInt(interaction.customId.split("#")[1]);
+        const processed = await this.processorRegistry
+            .getProcessor(presetId)
+            .processSubmission({
+                userId: interaction.user.id,
+                language,
+                fields: interaction.fields,
+            });
+
+        if ("rejection" in processed) {
+            // The rejection echoes what the user typed, which may contain `%s`,
+            // so it cannot be the format string itself.
+            await this.responder.reply(interaction, {
+                content: this.formatter.formatReject("%s", processed.rejection),
+            });
+
+            return;
+        }
+
+        const { title, description, assigneeIds } = processed.ticket;
+        const result = await this.supportTicketService.create(
+            interaction.user.id,
+            title,
+            description,
+            language,
+            { assigneeIds, presetId },
+        );
+
+        if (result.failed()) {
+            await this.responder.reply(interaction, {
+                content: this.formatter.formatReject(
+                    translate("createTicketFailed"),
+                    title,
+                    description,
+                ),
+            });
+
+            return;
+        }
+
+        await this.responder.reply(interaction, {
+            content: this.formatter.formatAccept(
+                translate("createTicketSuccess"),
             ),
         });
     }
-
-    InteractionHelper.reply(interaction, {
-        content: MessageCreator.createAccept(
-            localization.getTranslation("createTicketSuccess"),
-        ),
-    });
-};
-
-export const config: ModalCommand["config"] = {
-    replyEphemeral: true,
-};
+}

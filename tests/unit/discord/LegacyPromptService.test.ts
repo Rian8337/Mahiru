@@ -4,6 +4,7 @@ import {
     createFakeChatInput,
     createFakeMessage,
     createFakePagedMessage,
+    createFakeStringSelectMenu,
 } from "@test/fakes";
 import { Manager } from "@utils/base/Manager";
 import { MessageButtonCreator } from "@utils/creators/MessageButtonCreator";
@@ -64,6 +65,34 @@ describe("LegacyPromptService", () => {
             interaction,
             options,
             [ChannelType.GuildText, ChannelType.GuildForum],
+            ["user1", "user2"],
+            30,
+        );
+        expect(result).toBe(selection);
+    });
+
+    it("forwards the string question to SelectMenuCreator unchanged", async () => {
+        const selection = createFakeStringSelectMenu({ customId: "select" });
+        const createStringSelectMenu = vi
+            .spyOn(SelectMenuCreator, "createStringSelectMenu")
+            .mockResolvedValue(selection);
+
+        const interaction = createFakeChatInput({ commandName: "test" });
+        const options = { content: "Which?" };
+        const choices = [{ label: "One", value: "1" }];
+
+        const result = await new LegacyPromptService().askForString(
+            interaction,
+            options,
+            choices,
+            ["user1", "user2"],
+            30,
+        );
+
+        expect(createStringSelectMenu).toHaveBeenCalledExactlyOnceWith(
+            interaction,
+            options,
+            choices,
             ["user1", "user2"],
             30,
         );

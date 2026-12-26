@@ -51,7 +51,5 @@ export type {
 } from "./tickets/IAccountRebindService";
 export type { ISupportTicketService } from "./tickets/ISupportTicketService";
 export { LegacySupportTicketService } from "./tickets/LegacySupportTicketService";
-export type { ISupportTicketPresetService } from "./tickets/ISupportTicketPresetService";
-export { LegacySupportTicketPresetService } from "./tickets/LegacySupportTicketPresetService";
 export type { IBeatmapLookupService } from "./beatmaps/IBeatmapLookupService";
 export { LegacyBeatmapLookupService } from "./beatmaps/LegacyBeatmapLookupService";

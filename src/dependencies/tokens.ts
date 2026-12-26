@@ -40,7 +40,6 @@ import type { ILogger } from "@services/logging/ILogger";
 import type { IPingService } from "@services/ping/IPingService";
 import type { IScheduler } from "@services/scheduling/IScheduler";
 import type { IAccountRebindService } from "@services/tickets/IAccountRebindService";
-import type { ISupportTicketPresetService } from "@services/tickets/ISupportTicketPresetService";
 import type { ISupportTicketService } from "@services/tickets/ISupportTicketService";
 import type { Db } from "mongodb";
 import type { Pool } from "mysql2/promise";
@@ -104,9 +103,6 @@ export const dependencyTokens = {
     supportTicketPresetRepository: Symbol.for(
         "SupportTicketPresetRepository",
     ) as InjectionToken<ISupportTicketPresetRepository>,
-    supportTicketPresetService: Symbol.for(
-        "SupportTicketPresetService",
-    ) as InjectionToken<ISupportTicketPresetService>,
     supportTicketService: Symbol.for(
         "SupportTicketService",
     ) as InjectionToken<ISupportTicketService>,
