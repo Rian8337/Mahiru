@@ -9,6 +9,21 @@
     "typescript/no-non-null-assertion": "off",
     "typescript/unified-signatures": "off",
 
+    // The tsyringe ban is repeated in the override for migrated folders,
+    // because an override replaces this rule's settings.
+    "eslint/no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "tsyringe",
+            "importNames": ["inject", "injectAll"],
+            "message": "Import it from @dependencies/inject, which checks the token's type."
+          }
+        ]
+      }
+    ],
+
     // TODO(phase-2): 410 violations
     "typescript/no-floating-promises": "off",
     // TODO(phase-2): 44 violations
@@ -57,6 +72,11 @@
           {
             "paths": [
               {
+                "name": "tsyringe",
+                "importNames": ["inject", "injectAll"],
+                "message": "Import it from @dependencies/inject, which checks the token's type."
+              },
+              {
                 "name": "@dependencies/container",
                 "message": "Take the dependency through the constructor, or inject the dependencyContainer token, instead of reaching for the container."
               },
@@ -96,6 +116,13 @@
           }
         ],
         "typescript/no-floating-promises": "error"
+      }
+    },
+    {
+      // The typed decorators wrap tsyringe's.
+      "files": ["src/dependencies/inject.ts"],
+      "rules": {
+        "eslint/no-restricted-imports": "off"
       }
     },
     {
