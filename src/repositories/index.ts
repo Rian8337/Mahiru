@@ -5,6 +5,8 @@ export type { IDatabaseHealthRepository } from "./IDatabaseHealthRepository";
 export type {
     ISupportTicketRepository,
     TicketFilter,
+    TicketKey,
+    TicketLocation,
 } from "./ISupportTicketRepository";
 export { SupportTicketRepository } from "./SupportTicketRepository";
 export type { ISupportTicketPresetRepository } from "./ISupportTicketPresetRepository";
