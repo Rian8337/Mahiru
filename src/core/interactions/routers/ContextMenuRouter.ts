@@ -1,5 +1,5 @@
 import type { Bot } from "@core/Bot";
-import { Injectable } from "@dependencies/decorator";
+import { MultiInjectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import {
     ApplicationCommandType,
@@ -48,7 +48,7 @@ function isMessageContextMenuHandler(
 /**
  * The router of user and message context menu commands.
  */
-@Injectable(dependencyTokens.interactionRouter)
+@MultiInjectable(dependencyTokens.interactionRouter)
 export class ContextMenuRouter
     implements IInteractionRouter, ITargetResolver, IApplicationCommandSource
 {

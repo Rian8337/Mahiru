@@ -1,4 +1,4 @@
-import { Injectable } from "@dependencies/decorator";
+import { MultiInjectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type {
@@ -19,7 +19,7 @@ import { sendGateRejection } from "./sendGateRejection";
  * Turns away a user who used a handler too recently, and otherwise starts the
  * handler's cooldown. Bot owners are never subject to cooldowns.
  */
-@Injectable(dependencyTokens.interactionPipelineStep)
+@MultiInjectable(dependencyTokens.interactionPipelineStep)
 export class CooldownStep implements IPipelineStep {
     readonly kinds = cooldownPipelineKinds;
 

@@ -1,5 +1,5 @@
 import type { Bot } from "@core/Bot";
-import { Injectable } from "@dependencies/decorator";
+import { MultiInjectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { BaseInteraction } from "discord.js";
 import { inject } from "@dependencies/inject";
@@ -27,7 +27,7 @@ function isModalSubmitHandler(
 /**
  * The router of modal submissions.
  */
-@Injectable(dependencyTokens.interactionRouter)
+@MultiInjectable(dependencyTokens.interactionRouter)
 export class ModalSubmitRouter implements IInteractionRouter, ITargetResolver {
     readonly kinds = [InteractionKind.ModalSubmit];
 

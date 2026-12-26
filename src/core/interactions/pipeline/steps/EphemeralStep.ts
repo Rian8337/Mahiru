@@ -1,4 +1,4 @@
-import { Injectable } from "@dependencies/decorator";
+import { MultiInjectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { ICommandSettingsStore } from "@services/commands/ICommandSettingsStore";
 import type { IConfigService } from "@services/config/IConfigService";
@@ -14,7 +14,7 @@ import { allPipelineKinds } from "../pipelineKinds";
  * Decides whether the reply to the interaction is ephemeral, and records it in
  * `interaction.ephemeral`, which the responder reads.
  */
-@Injectable(dependencyTokens.interactionPipelineStep)
+@MultiInjectable(dependencyTokens.interactionPipelineStep)
 export class EphemeralStep implements IPipelineStep {
     readonly kinds = allPipelineKinds;
 

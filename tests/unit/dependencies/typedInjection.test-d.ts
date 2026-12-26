@@ -1,5 +1,6 @@
 // Only `pnpm type-check` reads this file. Vitest does not run it, because doing
 // so would register its classes globally.
+import { Injectable, MultiInjectable } from "@dependencies/decorator";
 import { inject, injectAll } from "@dependencies/inject";
 import type { MultiToken, SingleToken } from "@dependencies/tokenTypes";
 
@@ -45,4 +46,28 @@ export class Mismatches {
         // @ts-expect-error: single token
         @injectAll(a) readonly sixth: A[],
     ) {}
+}
+
+// @ts-expect-error: the class does not implement the token's type
+@Injectable(a)
+export class WrongSingle implements B {
+    b = "";
+}
+
+// @ts-expect-error: the class does not implement the token's type
+@MultiInjectable(many)
+export class WrongMulti implements B {
+    b = "";
+}
+
+// @ts-expect-error: multi token
+@Injectable(many)
+export class MultiAsSingle implements A {
+    a = "";
+}
+
+// @ts-expect-error: single token
+@MultiInjectable(a)
+export class SingleAsMulti implements A {
+    a = "";
 }

@@ -1,5 +1,5 @@
 import type { Bot } from "@core/Bot";
-import { Injectable } from "@dependencies/decorator";
+import { MultiInjectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { IMessageFormatter } from "@discord/IMessageFormatter";
@@ -194,7 +194,7 @@ function mapOptionIntoLegacy(
  *
  * A command's whole tree is either legacy or class-based.
  */
-@Injectable(dependencyTokens.interactionRouter)
+@MultiInjectable(dependencyTokens.interactionRouter)
 export class ChatInputRouter
     implements
         IInteractionRouter,

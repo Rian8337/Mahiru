@@ -1,4 +1,4 @@
-import { Injectable } from "@dependencies/decorator";
+import { MultiInjectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { Language } from "@localization/base/Language";
 import type { II18nService } from "@services/i18n/II18nService";
@@ -30,7 +30,7 @@ const rejectionKeys = {
 /**
  * The processor of the account rebind preset.
  */
-@Injectable(dependencyTokens.ticketPresetProcessor)
+@MultiInjectable(dependencyTokens.ticketPresetProcessor)
 export class AccountRebindPresetProcessor implements ITicketPresetProcessor {
     readonly presetId = 1;
 

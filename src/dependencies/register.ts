@@ -1,6 +1,10 @@
 import type { ILegacyCommandSettingsState } from "@services/commands/ILegacyCommandSettingsState";
 import type { DependencyContainer, InjectionToken } from "tsyringe";
-import { injectableClassesKey, registrationTokenKey } from "./decorator";
+import {
+    injectableClassesKey,
+    multiRegistrationKey,
+    registrationTokenKey,
+} from "./decorator";
 import type { RuntimeInstances } from "./RuntimeInstances";
 import { dependencyTokens } from "./tokens";
 
@@ -17,10 +21,11 @@ import "@services/index";
 
 /**
  * Registers the runtime instances, then every class decorated with `Injectable`
- * as a singleton under its registration token.
+ * or `MultiInjectable` as a singleton under its registration token.
  *
  * @param container The container to register into.
  * @param instances The dependencies created at runtime.
+ * @throws If two classes share a single token, or a class has no token.
  */
 export function registerDependencies(
     container: DependencyContainer,
@@ -65,6 +70,8 @@ export function registerDependencies(
     const classes: (new (...args: never[]) => unknown)[] =
         Reflect.getMetadata(injectableClassesKey, globalThis) ?? [];
 
+    const singleTokenClassNames = new Map<InjectionToken, string>();
+
     for (const cls of classes) {
         const token: InjectionToken | undefined = Reflect.getMetadata(
             registrationTokenKey,
@@ -73,6 +80,18 @@ export function registerDependencies(
 
         if (token === undefined) {
             throw new Error(`Class ${cls.name} has no registration token`);
+        }
+
+        if (!Reflect.getMetadata(multiRegistrationKey, cls)) {
+            const otherName = singleTokenClassNames.get(token);
+
+            if (otherName !== undefined) {
+                throw new Error(
+                    `Classes ${otherName} and ${cls.name} are both registered under the single token ${String(token)}`,
+                );
+            }
+
+            singleTokenClassNames.set(token, cls.name);
         }
 
         container.registerSingleton(token, cls);

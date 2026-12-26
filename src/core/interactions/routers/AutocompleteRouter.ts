@@ -1,5 +1,5 @@
 import type { Bot } from "@core/Bot";
-import { Injectable } from "@dependencies/decorator";
+import { MultiInjectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import {
     Collection,
@@ -50,7 +50,7 @@ function isAutocompleteHandler(
  * The handlers of a command form a tree that mirrors the command's own tree:
  * the command's handler, then its groups' and subcommands' handlers.
  */
-@Injectable(dependencyTokens.interactionRouter)
+@MultiInjectable(dependencyTokens.interactionRouter)
 export class AutocompleteRouter
     implements
         IInteractionRouter,

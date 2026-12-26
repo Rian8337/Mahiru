@@ -1,4 +1,4 @@
-import { Injectable } from "@dependencies/decorator";
+import { MultiInjectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { ILogger } from "@services/logging/ILogger";
 import type {
@@ -29,7 +29,7 @@ const logPrefixes: ReadonlyMap<InteractionKind, string> = new Map([
  * Logs who used which handler, and where. For a chat input command, the log
  * also has the subcommand group, the subcommand and the options.
  */
-@Injectable(dependencyTokens.interactionPipelineStep)
+@MultiInjectable(dependencyTokens.interactionPipelineStep)
 export class UsageLogStep implements IPipelineStep {
     readonly kinds = allPipelineKinds;
 
