@@ -1,4 +1,5 @@
 import type { Language } from "@localization/base/Language";
+import enAccountRebindPreset from "./en/accountRebindPreset.json";
 import enAssignSupportTicket from "./en/assignSupportTicket.json";
 import enCloseSupportTicket from "./en/closeSupportTicket.json";
 import enCommon from "./en/common.json";
@@ -35,6 +36,7 @@ export const resources = {
     en: {
         common: enCommon,
         interactionPipeline: enInteractionPipeline,
+        accountRebindPreset: enAccountRebindPreset,
         assignSupportTicket: enAssignSupportTicket,
         closeSupportTicket: enCloseSupportTicket,
         createSupportTicket: enCreateSupportTicket,

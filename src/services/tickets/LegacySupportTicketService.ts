@@ -38,13 +38,17 @@ export class LegacySupportTicketService implements ISupportTicketService {
         title: string,
         description: string,
         language: Language,
+        options?: {
+            readonly assigneeIds?: Snowflake[];
+            readonly presetId?: number;
+        },
     ): Promise<OperationResult> {
         return SupportTicket.create(
             authorId,
             title,
             description,
-            undefined,
-            undefined,
+            options?.assigneeIds,
+            options?.presetId,
             language,
         );
     }

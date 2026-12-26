@@ -15,3 +15,11 @@ export type {
     TicketModalOptions,
 } from "./tickets/ISupportTicketPresenter";
 export { LegacySupportTicketPresenter } from "./tickets/LegacySupportTicketPresenter";
+export { AccountRebindPresetProcessor } from "./tickets/presets/AccountRebindPresetProcessor";
+export type {
+    ITicketPresetProcessor,
+    TicketPresetResult,
+    TicketPresetSubmission,
+} from "./tickets/presets/ITicketPresetProcessor";
+export type { ITicketPresetProcessorRegistry } from "./tickets/presets/ITicketPresetProcessorRegistry";
+export { TicketPresetProcessorRegistry } from "./tickets/presets/TicketPresetProcessorRegistry";

@@ -7,6 +7,8 @@ import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type { IPromptService } from "@discord/IPromptService";
 import type { ISupportTicketPresenter } from "@discord/tickets/ISupportTicketPresenter";
+import type { ITicketPresetProcessor } from "@discord/tickets/presets/ITicketPresetProcessor";
+import type { ITicketPresetProcessorRegistry } from "@discord/tickets/presets/ITicketPresetProcessorRegistry";
 import type { IBotStarter } from "@core/startup/IBotStarter";
 import type { IEventLoader } from "@core/startup/IEventLoader";
 import type { ILegacyStartup } from "@core/startup/ILegacyStartup";
@@ -120,6 +122,14 @@ export const dependencyTokens = {
     accountRebindService: Symbol.for(
         "AccountRebindService",
     ) as InjectionToken<IAccountRebindService>,
+    // Every preset processor registers under this one token, and the registry
+    // resolves them all.
+    ticketPresetProcessor: Symbol.for(
+        "TicketPresetProcessor",
+    ) as InjectionToken<ITicketPresetProcessor>,
+    ticketPresetProcessorRegistry: Symbol.for(
+        "TicketPresetProcessorRegistry",
+    ) as InjectionToken<ITicketPresetProcessorRegistry>,
     beatmapLookupService: Symbol.for(
         "BeatmapLookupService",
     ) as InjectionToken<IBeatmapLookupService>,

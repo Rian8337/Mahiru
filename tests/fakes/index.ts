@@ -31,3 +31,6 @@ export * from "./fakeUserBindRepository";
 export * from "./fakeDroidAccountLookupService";
 export * from "./fakeOfficialUser";
 export * from "./fakePlayer";
+export * from "./fakeAccountRebindService";
+export * from "./fakeTicketPresetProcessor";
+export * from "./fakeTicketPresetProcessorRegistry";

@@ -61,6 +61,8 @@ export interface ISupportTicketService {
      * @param title The title of the ticket.
      * @param description The description of the ticket.
      * @param language The language to create the ticket in.
+     * @param options Who to assign to the ticket, and the ID of the preset
+     * that it is created from.
      * @returns The result of the creation, with the reason if it failed.
      */
     create(
@@ -68,6 +70,10 @@ export interface ISupportTicketService {
         title: string,
         description: string,
         language: Language,
+        options?: {
+            readonly assigneeIds?: Snowflake[];
+            readonly presetId?: number;
+        },
     ): Promise<OperationResult>;
 
     /**
