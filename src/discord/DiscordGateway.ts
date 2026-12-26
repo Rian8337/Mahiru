@@ -1,5 +1,6 @@
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
+import type { Snowflake } from "discord.js";
 import { inject } from "tsyringe";
 import type { IDiscordGateway } from "./IDiscordGateway";
 
@@ -8,6 +9,15 @@ import type { IDiscordGateway } from "./IDiscordGateway";
 interface GatewayClient {
     readonly ws: { readonly ping: number };
     emit(event: "error", error: Error): boolean;
+    readonly guilds: {
+        fetch(guildId: Snowflake): Promise<{
+            readonly roles: {
+                fetch(roleId: Snowflake): Promise<{
+                    readonly members: ReadonlyMap<Snowflake, unknown>;
+                } | null>;
+            };
+        }>;
+    };
 }
 
 /**
@@ -29,5 +39,15 @@ export class DiscordGateway implements IDiscordGateway {
             "error",
             error instanceof Error ? error : new Error(String(error)),
         );
+    }
+
+    async getRoleMemberIds(
+        guildId: Snowflake,
+        roleId: Snowflake,
+    ): Promise<Snowflake[]> {
+        const guild = await this.client.guilds.fetch(guildId);
+        const role = await guild.roles.fetch(roleId).catch(() => null);
+
+        return role ? [...role.members.keys()] : [];
     }
 }

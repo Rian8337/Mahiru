@@ -27,3 +27,7 @@ export * from "./fakeSupportTicketPresetRepository";
 export * from "./fakeSupportTicketPresetService";
 export * from "./fakeSupportTicketPresenter";
 export * from "./fakeTicketMoveTarget";
+export * from "./fakeUserBindRepository";
+export * from "./fakeDroidAccountLookupService";
+export * from "./fakeOfficialUser";
+export * from "./fakePlayer";

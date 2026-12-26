@@ -1,3 +1,5 @@
+import type { Snowflake } from "discord.js";
+
 /**
  * Gives access to the Discord connection.
  */
@@ -17,4 +19,18 @@ export interface IDiscordGateway {
      * @param error The error to report.
      */
     reportError(error: unknown): void;
+
+    /**
+     * Gets the members who have a role.
+     *
+     * @param guildId The ID of the guild that has the role.
+     * @param roleId The ID of the role.
+     * @returns The IDs of the members, and none if the role does not exist or
+     * cannot be fetched.
+     * @throws When the guild cannot be fetched.
+     */
+    getRoleMemberIds(
+        guildId: Snowflake,
+        roleId: Snowflake,
+    ): Promise<Snowflake[]>;
 }

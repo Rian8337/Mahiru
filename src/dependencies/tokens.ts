@@ -22,11 +22,13 @@ import type { IBoosterRoleRepository } from "@repositories/IBoosterRoleRepositor
 import type { IDatabaseHealthRepository } from "@repositories/IDatabaseHealthRepository";
 import type { ISupportTicketPresetRepository } from "@repositories/ISupportTicketPresetRepository";
 import type { ISupportTicketRepository } from "@repositories/ISupportTicketRepository";
+import type { IUserBindRepository } from "@repositories/IUserBindRepository";
 import type { IBeatmapLookupService } from "@services/beatmaps/IBeatmapLookupService";
 import type { IBoosterRoleService } from "@services/booster/IBoosterRoleService";
 import type { ICommandSettingsStore } from "@services/commands/ICommandSettingsStore";
 import type { ILegacyCommandSettingsState } from "@services/commands/ILegacyCommandSettingsState";
 import type { ICooldownStore } from "@services/cooldowns/ICooldownStore";
+import type { IDroidAccountLookupService } from "@services/droid/IDroidAccountLookupService";
 import type { IDroidServerHealthClient } from "@services/droid/IDroidServerHealthClient";
 import type { IConfigService } from "@services/config/IConfigService";
 import type { II18nService } from "@services/i18n/II18nService";
@@ -35,6 +37,7 @@ import type { ILocaleService } from "@services/locale/ILocaleService";
 import type { ILogger } from "@services/logging/ILogger";
 import type { IPingService } from "@services/ping/IPingService";
 import type { IScheduler } from "@services/scheduling/IScheduler";
+import type { IAccountRebindService } from "@services/tickets/IAccountRebindService";
 import type { ISupportTicketPresetService } from "@services/tickets/ISupportTicketPresetService";
 import type { ISupportTicketService } from "@services/tickets/ISupportTicketService";
 import type { Db } from "mongodb";
@@ -108,6 +111,15 @@ export const dependencyTokens = {
     supportTicketPresenter: Symbol.for(
         "SupportTicketPresenter",
     ) as InjectionToken<ISupportTicketPresenter>,
+    userBindRepository: Symbol.for(
+        "UserBindRepository",
+    ) as InjectionToken<IUserBindRepository>,
+    droidAccountLookupService: Symbol.for(
+        "DroidAccountLookupService",
+    ) as InjectionToken<IDroidAccountLookupService>,
+    accountRebindService: Symbol.for(
+        "AccountRebindService",
+    ) as InjectionToken<IAccountRebindService>,
     beatmapLookupService: Symbol.for(
         "BeatmapLookupService",
     ) as InjectionToken<IBeatmapLookupService>,
