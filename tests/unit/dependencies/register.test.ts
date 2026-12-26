@@ -1,3 +1,4 @@
+import { ResourceDisposer } from "@core/startup/ResourceDisposer";
 import {
     Injectable,
     injectableClassesKey,
@@ -5,6 +6,7 @@ import {
 } from "@dependencies/decorator";
 import { registerDependencies } from "@dependencies/register";
 import { dependencyTokens } from "@dependencies/tokens";
+import { CommandSettingsStore } from "@services/commands/CommandSettingsStore";
 import { createFakeMultiToken, createFakeSingleToken } from "@test/fakes";
 import { createTestContainer } from "@test/setup/createTestContainer";
 import { container as rootContainer, type InjectionToken } from "tsyringe";
@@ -100,6 +102,24 @@ describe("registerDependencies", () => {
 
         await expect(createTestContainer()).rejects.toThrow(
             `Classes ${First.name} and ${Second.name}`,
+        );
+    });
+
+    it("throws for a class under the token of a runtime instance", async () => {
+        @Injectable(dependencyTokens.resourceDisposer)
+        class Replacement extends ResourceDisposer {}
+
+        await expect(createTestContainer()).rejects.toThrow(
+            `Class ${Replacement.name} is registered under Symbol(ResourceDisposer), which registerDependencies already fills`,
+        );
+    });
+
+    it("throws for a class under the token of the legacy settings state", async () => {
+        @Injectable(dependencyTokens.legacyCommandSettingsState)
+        class Replacement extends CommandSettingsStore {}
+
+        await expect(createTestContainer()).rejects.toThrow(
+            `Class ${Replacement.name} is registered under Symbol(LegacyCommandSettingsState)`,
         );
     });
 

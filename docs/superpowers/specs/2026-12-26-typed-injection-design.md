@@ -114,3 +114,13 @@ then tried as well: it fires in migrated folders, elsewhere in `src` and in test
 
 - Names and wording of the types and the error message.
 - Whether the token types live in their own file or in `tokens.ts`.
+
+## Added after the final review
+
+Approved by the user on 2026-12-26. Both are checked at runtime, because types cannot see them.
+
+- `makeInjectable`, which `Injectable`, `MultiInjectable` and the handler decorators share, throws
+  when a constructor parameter has no `@inject` or `@injectAll`. Before, tsyringe passed
+  `undefined` if another parameter had one.
+- `registerDependencies` throws for a class under a token that it fills itself: the runtime
+  instances and the `legacyCommandSettingsState` alias. Before, one silently replaced the other.

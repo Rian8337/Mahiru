@@ -1,4 +1,4 @@
-import { injectable } from "tsyringe";
+import { makeInjectable } from "@dependencies/makeInjectable";
 import { InteractionKind } from "./InteractionKind";
 
 /**
@@ -14,7 +14,7 @@ function createHandlerDecorator(kind: InteractionKind): () => ClassDecorator {
         Reflect.defineMetadata(interactionKindMetadataKey, kind, target);
 
         // Makes constructor `@inject` parameters work for the class.
-        injectable()(target as never);
+        makeInjectable(target as never);
     };
 }
 

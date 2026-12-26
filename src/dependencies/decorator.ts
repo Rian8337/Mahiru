@@ -1,4 +1,4 @@
-import { injectable } from "tsyringe";
+import { makeInjectable } from "./makeInjectable";
 import type { MultiToken, SingleToken } from "./tokenTypes";
 
 /**
@@ -24,6 +24,9 @@ function createInjectable<T>(
     isMulti: boolean,
 ): ClassDecoratorOf<T> {
     return (target) => {
+        // First, so that a class that fails the check is not listed.
+        makeInjectable(target);
+
         const classes: unknown[] =
             Reflect.getMetadata(injectableClassesKey, globalThis) ?? [];
 
@@ -34,8 +37,6 @@ function createInjectable<T>(
             [...classes, target],
             globalThis,
         );
-
-        injectable()(target);
     };
 }
 

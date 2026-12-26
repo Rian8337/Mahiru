@@ -7,6 +7,7 @@ import {
 } from "./decorator";
 import type { RuntimeInstances } from "./RuntimeInstances";
 import { dependencyTokens } from "./tokens";
+import type { SingleToken } from "./tokenTypes";
 
 // Side-effect imports of each folder's barrel go here, so decorators run.
 import "@core/interactions/InteractionDispatcher";
@@ -25,47 +26,50 @@ import "@services/index";
  *
  * @param container The container to register into.
  * @param instances The dependencies created at runtime.
- * @throws If two classes share a single token, or a class has no token.
+ * @throws If two classes share a single token, a class has no token, or a class
+ * uses a token that is filled here.
  */
 export function registerDependencies(
     container: DependencyContainer,
     instances: RuntimeInstances,
 ) {
-    container.registerInstance(dependencyTokens.config, instances.config);
+    // The tokens that this function fills itself, which no class may use. The
+    // legacy state is an alias that is registered at the end.
+    const filledTokens = new Set<InjectionToken>([
+        dependencyTokens.legacyCommandSettingsState,
+    ]);
 
-    container.registerInstance(dependencyTokens.dependencyContainer, container);
-    container.registerInstance(
+    function registerInstance<T>(token: SingleToken<T>, instance: T) {
+        container.registerInstance(token, instance);
+        filledTokens.add(token);
+    }
+
+    registerInstance(dependencyTokens.config, instances.config);
+
+    registerInstance(dependencyTokens.dependencyContainer, container);
+    registerInstance(
         dependencyTokens.resourceDisposableStack,
         instances.resourceDisposableStack,
     );
 
-    container.registerInstance(
+    registerInstance(
         dependencyTokens.resourceDisposer,
         instances.resourceDisposer,
     );
 
-    container.registerInstance(
-        dependencyTokens.processExit,
-        instances.processExit,
-    );
+    registerInstance(dependencyTokens.processExit, instances.processExit);
 
-    container.registerInstance(
+    registerInstance(
         dependencyTokens.shutdownTimeoutMs,
         instances.shutdownTimeoutMs,
     );
 
-    container.registerInstance(
-        dependencyTokens.discordClient,
-        instances.discordClient,
-    );
+    registerInstance(dependencyTokens.discordClient, instances.discordClient);
 
-    container.registerInstance(dependencyTokens.aliceDb, instances.aliceDb);
-    container.registerInstance(dependencyTokens.elainaDb, instances.elainaDb);
+    registerInstance(dependencyTokens.aliceDb, instances.aliceDb);
+    registerInstance(dependencyTokens.elainaDb, instances.elainaDb);
 
-    container.registerInstance(
-        dependencyTokens.officialDb,
-        instances.officialDb,
-    );
+    registerInstance(dependencyTokens.officialDb, instances.officialDb);
 
     const classes: (new (...args: never[]) => unknown)[] =
         Reflect.getMetadata(injectableClassesKey, globalThis) ?? [];
@@ -80,6 +84,12 @@ export function registerDependencies(
 
         if (token === undefined) {
             throw new Error(`Class ${cls.name} has no registration token`);
+        }
+
+        if (filledTokens.has(token)) {
+            throw new Error(
+                `Class ${cls.name} is registered under ${String(token)}, which registerDependencies already fills`,
+            );
         }
 
         if (!Reflect.getMetadata(multiRegistrationKey, cls)) {
