@@ -16,6 +16,11 @@ export type {
 } from "./tickets/ISupportTicketPresenter";
 export { SupportTicketPresenter } from "./tickets/SupportTicketPresenter";
 export type {
+    ISupportTicketThreadGateway,
+    NewTicketMessages,
+} from "./tickets/ISupportTicketThreadGateway";
+export { SupportTicketThreadGateway } from "./tickets/SupportTicketThreadGateway";
+export type {
     ISupportTicketGuidePresenter,
     TicketGuidePageOptions,
 } from "./tickets/ISupportTicketGuidePresenter";

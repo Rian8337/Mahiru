@@ -8,6 +8,7 @@ import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type { IPromptService } from "@discord/IPromptService";
 import type { ISupportTicketGuidePresenter } from "@discord/tickets/ISupportTicketGuidePresenter";
 import type { ISupportTicketPresenter } from "@discord/tickets/ISupportTicketPresenter";
+import type { ISupportTicketThreadGateway } from "@discord/tickets/ISupportTicketThreadGateway";
 import type { ITicketPresetProcessor } from "@discord/tickets/presets/ITicketPresetProcessor";
 import type { ITicketPresetProcessorRegistry } from "@discord/tickets/presets/ITicketPresetProcessorRegistry";
 import type { IBotStarter } from "@core/startup/IBotStarter";
@@ -114,6 +115,9 @@ export const dependencyTokens = {
     supportTicketPresenter: Symbol.for(
         "SupportTicketPresenter",
     ) as InjectionToken<ISupportTicketPresenter>,
+    supportTicketThreadGateway: Symbol.for(
+        "SupportTicketThreadGateway",
+    ) as InjectionToken<ISupportTicketThreadGateway>,
     userBindRepository: Symbol.for(
         "UserBindRepository",
     ) as InjectionToken<IUserBindRepository>,
