@@ -4,9 +4,12 @@ import type { Snowflake } from "discord.js";
 import { inject } from "tsyringe";
 import type { IDiscordGateway } from "./IDiscordGateway";
 
-// The part of the Discord client that the gateway uses. It is narrow so that
-// tests can pass a plain object, while a real `Bot` is still assignable to it.
-interface GatewayClient {
+// It is narrow so that tests can pass a plain object. A type test checks that a
+// real `Bot` is assignable to it, as `@inject` does not.
+/**
+ * The part of the Discord client that the gateway uses.
+ */
+export interface GatewayClient {
     readonly ws: { readonly ping: number };
     emit(event: "error", error: Error): boolean;
     readonly guilds: {
