@@ -1,52 +1,77 @@
-import { SupportTicketGuideDosDontsLocalization } from "@localization/interactions/buttons/Support Ticket Guide/supportTicketGuideDosDonts/SupportTicketGuideDosDontsLocalization";
-import { ButtonCommand } from "@structures/core/ButtonCommand";
-import { EmbedCreator } from "@utils/creators/EmbedCreator";
-import { createSupportTicketGuideButton } from "@utils/creators/SupportTicketGuideButtonCreator";
-import { CommandHelper } from "@utils/helpers/CommandHelper";
-import { InteractionHelper } from "@utils/helpers/InteractionHelper";
-import { unorderedList } from "discord.js";
+import { ButtonInteractionHandler } from "@core/interactions/decorators";
+import type { IButtonInteractionHandler } from "@core/interactions/handlers";
+import type { InteractionHandlerContext } from "@core/interactions/InteractionHandlerContext";
+import type { ButtonMeta } from "@core/interactions/meta";
+import { dependencyTokens } from "@dependencies/tokens";
+import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import type { ISupportTicketGuidePresenter } from "@discord/tickets/ISupportTicketGuidePresenter";
+import type { IConfigService } from "@services/config/IConfigService";
+import type { II18nService } from "@services/i18n/II18nService";
+import { unorderedList, userMention, type ButtonInteraction } from "discord.js";
+import { inject } from "tsyringe";
 
-export const run: ButtonCommand["run"] = async (_, interaction) => {
-    if (!interaction.inCachedGuild()) {
-        return;
-    }
+@ButtonInteractionHandler()
+export class SupportTicketGuideDosDontsButton implements IButtonInteractionHandler {
+    readonly meta = {
+        replyEphemeral: true,
+        instantDeferInDebug: false,
+    } satisfies ButtonMeta;
 
-    const language = CommandHelper.getLocale(interaction);
-    const localization = new SupportTicketGuideDosDontsLocalization(language);
+    constructor(
+        @inject(dependencyTokens.supportTicketGuidePresenter)
+        private readonly presenter: ISupportTicketGuidePresenter,
+        @inject(dependencyTokens.interactionResponder)
+        private readonly responder: IInteractionResponder,
+        @inject(dependencyTokens.i18n)
+        private readonly i18n: II18nService,
+        @inject(dependencyTokens.config)
+        private readonly config: IConfigService,
+    ) {}
 
-    const embed = EmbedCreator.createNormalEmbed({
-        author: interaction.user,
-        color: interaction.member.displayColor,
-    });
+    async run({
+        interaction,
+        language,
+    }: InteractionHandlerContext<ButtonInteraction>): Promise<void> {
+        if (!interaction.inCachedGuild()) {
+            return;
+        }
 
-    embed
-        .setTitle(localization.getTranslation("embedTitle"))
-        .setDescription(
-            localization.getTranslation("createTicketDosHeader") +
-                "\n" +
-                unorderedList([
-                    localization.getTranslation("createTicketDos1"),
-                    localization.getTranslation("createTicketDos2"),
-                ]) +
-                "\n\n" +
-                localization.getTranslation("createTicketDontsHeader") +
-                "\n" +
-                unorderedList([
-                    localization.getTranslation("createTicketDonts1"),
-                    localization.getTranslation("createTicketDonts2"),
-                ]),
+        const translate = this.i18n.createTranslator(
+            "supportTicketGuide",
+            language,
         );
 
-    InteractionHelper.update(interaction, {
-        embeds: [embed],
-        components: createSupportTicketGuideButton(
-            interaction.customId,
-            language,
-        ),
-    });
-};
+        const [firstOwner, secondOwner] = this.config.botOwners.map((id) =>
+            userMention(id),
+        );
 
-export const config: ButtonCommand["config"] = {
-    replyEphemeral: true,
-    instantDeferInDebug: false,
-};
+        const description = [
+            translate("dosDonts.createTicketDosHeader"),
+            unorderedList([
+                translate("dosDonts.createTicketDos1"),
+                translate("dosDonts.createTicketDos2"),
+            ]),
+            "",
+            translate("dosDonts.createTicketDontsHeader"),
+            unorderedList([
+                translate("dosDonts.createTicketDonts1", {
+                    firstOwner,
+                    secondOwner,
+                }),
+                translate("dosDonts.createTicketDonts2"),
+            ]),
+        ].join("\n");
+
+        await this.responder.update(
+            interaction,
+            this.presenter.buildPage({
+                customId: interaction.customId,
+                title: translate("dosDonts.embedTitle"),
+                description,
+                author: interaction.user,
+                color: interaction.member.displayColor,
+                language,
+            }),
+        );
+    }
+}

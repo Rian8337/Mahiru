@@ -1,41 +1,56 @@
-import { SupportTicketGuidePresetsLocalization } from "@localization/interactions/buttons/Support Ticket Guide/supportTicketGuidePresets/SupportTicketGuidePresetsLocalization";
-import { ButtonCommand } from "@structures/core/ButtonCommand";
-import { EmbedCreator } from "@utils/creators/EmbedCreator";
-import { CommandHelper } from "@utils/helpers/CommandHelper";
-import { InteractionHelper } from "@utils/helpers/InteractionHelper";
-import { createSupportTicketGuideButton } from "@utils/creators/SupportTicketGuideButtonCreator";
+import { ButtonInteractionHandler } from "@core/interactions/decorators";
+import type { IButtonInteractionHandler } from "@core/interactions/handlers";
+import type { InteractionHandlerContext } from "@core/interactions/InteractionHandlerContext";
+import type { ButtonMeta } from "@core/interactions/meta";
+import { dependencyTokens } from "@dependencies/tokens";
+import type { IInteractionResponder } from "@discord/IInteractionResponder";
+import type { ISupportTicketGuidePresenter } from "@discord/tickets/ISupportTicketGuidePresenter";
+import type { II18nService } from "@services/i18n/II18nService";
+import type { ButtonInteraction } from "discord.js";
+import { inject } from "tsyringe";
 
-export const run: ButtonCommand["run"] = async (_, interaction) => {
-    if (!interaction.inCachedGuild()) {
-        return;
-    }
+@ButtonInteractionHandler()
+export class SupportTicketGuidePresetsButton implements IButtonInteractionHandler {
+    readonly meta = {
+        replyEphemeral: true,
+        instantDeferInDebug: false,
+    } satisfies ButtonMeta;
 
-    const language = CommandHelper.getLocale(interaction);
-    const localization = new SupportTicketGuidePresetsLocalization(language);
+    constructor(
+        @inject(dependencyTokens.supportTicketGuidePresenter)
+        private readonly presenter: ISupportTicketGuidePresenter,
+        @inject(dependencyTokens.interactionResponder)
+        private readonly responder: IInteractionResponder,
+        @inject(dependencyTokens.i18n)
+        private readonly i18n: II18nService,
+    ) {}
 
-    const embed = EmbedCreator.createNormalEmbed({
-        author: interaction.user,
-        color: interaction.member.displayColor,
-    });
+    async run({
+        interaction,
+        language,
+    }: InteractionHandlerContext<ButtonInteraction>): Promise<void> {
+        if (!interaction.inCachedGuild()) {
+            return;
+        }
 
-    embed
-        .setTitle(localization.getTranslation("embedTitle"))
-        .setDescription(
-            localization.getTranslation("aboutTicketPresets") +
-                "\n\n" +
-                localization.getTranslation("howToUse"),
+        const translate = this.i18n.createTranslator(
+            "supportTicketGuide",
+            language,
         );
 
-    InteractionHelper.update(interaction, {
-        embeds: [embed],
-        components: createSupportTicketGuideButton(
-            interaction.customId,
-            language,
-        ),
-    });
-};
-
-export const config: ButtonCommand["config"] = {
-    replyEphemeral: true,
-    instantDeferInDebug: false,
-};
+        await this.responder.update(
+            interaction,
+            this.presenter.buildPage({
+                customId: interaction.customId,
+                title: translate("presets.embedTitle"),
+                description: [
+                    translate("presets.aboutTicketPresets"),
+                    translate("presets.howToUse"),
+                ].join("\n\n"),
+                author: interaction.user,
+                color: interaction.member.displayColor,
+                language,
+            }),
+        );
+    }
+}

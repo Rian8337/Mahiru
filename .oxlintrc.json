@@ -47,6 +47,7 @@
         "src/interactions/commands/General/ticket/**",
         "src/interactions/autocomplete/General/ticket/**",
         "src/interactions/buttons/Support Ticket/**",
+        "src/interactions/buttons/Support Ticket Guide/**",
         "src/interactions/modals/Support Ticket/**",
         "src/interactions/contextmenus/message/viewBeatmapLeaderboard.ts"
       ],

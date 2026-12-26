@@ -6,6 +6,7 @@ import type { IDiscordGateway } from "@discord/IDiscordGateway";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type { IPromptService } from "@discord/IPromptService";
+import type { ISupportTicketGuidePresenter } from "@discord/tickets/ISupportTicketGuidePresenter";
 import type { ISupportTicketPresenter } from "@discord/tickets/ISupportTicketPresenter";
 import type { ITicketPresetProcessor } from "@discord/tickets/presets/ITicketPresetProcessor";
 import type { ITicketPresetProcessorRegistry } from "@discord/tickets/presets/ITicketPresetProcessorRegistry";
@@ -126,6 +127,9 @@ export const dependencyTokens = {
     ticketPresetProcessorRegistry: Symbol.for(
         "TicketPresetProcessorRegistry",
     ) as InjectionToken<ITicketPresetProcessorRegistry>,
+    supportTicketGuidePresenter: Symbol.for(
+        "SupportTicketGuidePresenter",
+    ) as InjectionToken<ISupportTicketGuidePresenter>,
     beatmapLookupService: Symbol.for(
         "BeatmapLookupService",
     ) as InjectionToken<IBeatmapLookupService>,
