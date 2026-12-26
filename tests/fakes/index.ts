@@ -25,6 +25,7 @@ export * from "./fakeErrorLogClient";
 export * from "./fakeSupportTicketPreset";
 export * from "./fakeSupportTicketPresetRepository";
 export * from "./fakeSupportTicketPresenter";
+export * from "./fakeSupportTicketPolicy";
 export * from "./fakeTicketMoveTarget";
 export * from "./fakeUserBindRepository";
 export * from "./fakeDroidAccountLookupService";

@@ -5,7 +5,7 @@ import { vi, type Mocked } from "vitest";
 /**
  * Creates a fake support ticket presenter whose methods are all mocks.
  *
- * By default the user embed carries only the ticket's title, a modal only its
+ * By default an embed carries only the ticket's title, there are no buttons, a modal only its
  * custom ID and title, and a list is a single page with only its title. The
  * defaults survive `mockReset`.
  *
@@ -16,6 +16,11 @@ export function createFakeSupportTicketPresenter(): Mocked<ISupportTicketPresent
         buildUserEmbed: vi.fn((ticket) =>
             new EmbedBuilder().setTitle(ticket.title),
         ),
+        buildStaffEmbed: vi.fn((ticket) =>
+            new EmbedBuilder().setTitle(ticket.title),
+        ),
+        buildControlPanelButtons: vi.fn(() => []),
+        buildTrackingButtons: vi.fn(() => []),
         buildModal: vi.fn(({ customId, modalTitle }) =>
             new ModalBuilder().setCustomId(customId).setTitle(modalTitle),
         ),

@@ -49,6 +49,8 @@ export type {
     IAccountRebindService,
     PreparedTicket,
 } from "./tickets/IAccountRebindService";
+export type { ISupportTicketPolicy } from "./tickets/ISupportTicketPolicy";
+export { SupportTicketPolicy } from "./tickets/SupportTicketPolicy";
 export type { ISupportTicketService } from "./tickets/ISupportTicketService";
 export { LegacySupportTicketService } from "./tickets/LegacySupportTicketService";
 export type { IBeatmapLookupService } from "./beatmaps/IBeatmapLookupService";
