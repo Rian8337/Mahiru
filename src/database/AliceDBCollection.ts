@@ -28,7 +28,6 @@ import { DanCourseCollectionManager } from "./managers/aliceDb/DanCourseCollecti
 import { DanCourseLeaderboardScoreCollectionManager } from "./managers/aliceDb/DanCourseLeaderboardScoreCollectionManager";
 import { DanCourseScoreCollectionManager } from "./managers/aliceDb/DanCourseScoreCollectionManager";
 import { RecentPlaysCollectionManager } from "./managers/aliceDb/RecentPlaysCollectionManager";
-import { SupportTicketCollectionManager } from "./managers/aliceDb/SupportTicketCollectionManager";
 import { AnniversaryTriviaPlayerCollectionManager } from "./managers/aliceDb/AnniversaryTriviaPlayerCollectionManager";
 import { AnniversaryTriviaQuestionCollectionManager } from "./managers/aliceDb/AnniversaryTriviaQuestionCollectionManager";
 import { AccountTransferCollectionManager } from "./managers/aliceDb/AccountTransferCollectionManager";
@@ -193,11 +192,6 @@ export class AliceDBCollection {
     readonly recentPlays: RecentPlaysCollectionManager;
 
     /**
-     * The database collection for support tickets.
-     */
-    readonly supportTicket: SupportTicketCollectionManager;
-
-    /**
      * The database collection for anniversary trivia questions.
      */
     readonly anniversaryTriviaQuestion: AnniversaryTriviaQuestionCollectionManager;
@@ -310,9 +304,6 @@ export class AliceDBCollection {
         );
         this.recentPlays = new RecentPlaysCollectionManager(
             aliceDb.collection("recentplays"),
-        );
-        this.supportTicket = new SupportTicketCollectionManager(
-            aliceDb.collection("supportticket"),
         );
         this.anniversaryTriviaQuestion =
             new AnniversaryTriviaQuestionCollectionManager(

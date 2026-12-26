@@ -28,7 +28,6 @@ export * from "./fakeSupportTicketPresenter";
 export * from "./fakeSupportTicketPolicy";
 export * from "./fakeTicketThreads";
 export * from "./fakeSupportTicketThreadGateway";
-export * from "./fakeTicketMoveTarget";
 export * from "./fakeUserBindRepository";
 export * from "./fakeDroidAccountLookupService";
 export * from "./fakeOfficialUser";
