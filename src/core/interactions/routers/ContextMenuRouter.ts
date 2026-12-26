@@ -7,7 +7,7 @@ import {
     type Collection,
     type RESTPostAPIApplicationCommandsJSONBody,
 } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type {
     IMessageContextMenuInteractionHandler,
     IUserContextMenuInteractionHandler,

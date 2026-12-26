@@ -17,7 +17,7 @@ import {
     channelMention,
     type ButtonInteraction,
 } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 
 @ButtonInteractionHandler()
 export class MoveSupportTicketButton implements IButtonInteractionHandler {

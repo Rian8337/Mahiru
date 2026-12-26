@@ -1,7 +1,7 @@
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { IMessageFormatter } from "@discord/IMessageFormatter";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { InteractionPipelineContext } from "../InteractionPipelineContext";
 import { PipelineStepResult } from "../IPipelineStep";
 import type { IPipelineStep } from "../IPipelineStep";

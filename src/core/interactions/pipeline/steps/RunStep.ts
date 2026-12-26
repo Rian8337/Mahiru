@@ -3,7 +3,7 @@ import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { InteractionPipelineContext } from "../InteractionPipelineContext";
 import { PipelineStepResult } from "../IPipelineStep";
 import type { IPipelineStep } from "../IPipelineStep";

@@ -8,7 +8,7 @@ import type { ISupportTicketGuidePresenter } from "@discord/tickets/ISupportTick
 import type { IConfigService } from "@services/config/IConfigService";
 import type { II18nService } from "@services/i18n/II18nService";
 import { unorderedList, userMention, type ButtonInteraction } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 
 @ButtonInteractionHandler()
 export class SupportTicketGuideDosDontsButton implements IButtonInteractionHandler {

@@ -2,7 +2,7 @@ import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { ICommandSettingsStore } from "@services/commands/ICommandSettingsStore";
 import type { IConfigService } from "@services/config/IConfigService";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import { InteractionKind } from "../../InteractionKind";
 import { narrowToChatInput } from "../../routers/routerSupport";
 import type { InteractionPipelineContext } from "../InteractionPipelineContext";

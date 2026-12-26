@@ -23,7 +23,7 @@ import {
     TimestampStyles,
     userMention,
 } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type {
     ISupportTicketPresenter,
     TicketListOptions,

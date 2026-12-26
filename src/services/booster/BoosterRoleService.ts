@@ -4,7 +4,7 @@ import { RoleColorType } from "@enums/interactions/RoleColorType";
 import type { IBoosterRoleRepository } from "@repositories/IBoosterRoleRepository";
 import { StringHelper } from "@utils/helpers/StringHelper";
 import { Constants, type HexColorString, type Snowflake } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import {
     BoosterClaimAvailability,
     BoosterColorRejection,

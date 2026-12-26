@@ -5,7 +5,7 @@ import type {
     ChannelCooldownKey,
     GlobalCooldownKey,
 } from "@services/cooldowns/CooldownKey";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { ICooldownStore } from "./ICooldownStore";
 
 /**

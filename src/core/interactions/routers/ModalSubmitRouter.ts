@@ -2,7 +2,7 @@ import type { Bot } from "@core/Bot";
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { BaseInteraction } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { IModalSubmitInteractionHandler } from "../handlers";
 import { InteractionKind } from "../InteractionKind";
 import type { ResolvedTarget } from "../ResolvedTarget";

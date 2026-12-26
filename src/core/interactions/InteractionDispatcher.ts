@@ -6,7 +6,7 @@ import type { II18nService } from "@services/i18n/II18nService";
 import type { ILocaleService } from "@services/locale/ILocaleService";
 import { CacheManager } from "@utils/managers/CacheManager";
 import type { AutocompleteInteraction, BaseInteraction } from "discord.js";
-import { inject, injectAll } from "tsyringe";
+import { inject, injectAll } from "@dependencies/inject";
 import type { IInteractionDispatcher } from "./IInteractionDispatcher";
 import type { IInteractionLookup } from "./IInteractionRegistry";
 import { InteractionKind } from "./InteractionKind";

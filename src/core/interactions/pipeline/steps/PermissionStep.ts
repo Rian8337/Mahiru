@@ -5,7 +5,7 @@ import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type { PermissionResolvable } from "discord.js";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { PermissionHelper } from "@utils/helpers/PermissionHelper";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { InteractionPipelineContext } from "../InteractionPipelineContext";
 import { PipelineStepResult } from "../IPipelineStep";
 import type { IPipelineStep } from "../IPipelineStep";

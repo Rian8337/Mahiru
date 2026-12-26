@@ -7,7 +7,7 @@ import type {
 } from "@services/cooldowns/CooldownKey";
 import type { ICommandSettingsStore } from "@services/commands/ICommandSettingsStore";
 import type { ICooldownStore } from "@services/cooldowns/ICooldownStore";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import { InteractionKind } from "../../InteractionKind";
 import type { InteractionPipelineContext } from "../InteractionPipelineContext";
 import { PipelineStepResult } from "../IPipelineStep";

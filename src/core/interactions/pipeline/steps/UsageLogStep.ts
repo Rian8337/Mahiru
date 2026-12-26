@@ -6,7 +6,7 @@ import type {
     ChatInputCommandInteraction,
     CommandInteractionOption,
 } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import { InteractionKind } from "../../InteractionKind";
 import { narrowToChatInput } from "../../routers/routerSupport";
 import type {

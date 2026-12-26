@@ -3,7 +3,7 @@ import { dependencyTokens } from "@dependencies/tokens";
 import type { DatabaseBoosterRole } from "@structures/database/aliceDb/DatabaseBoosterRole";
 import type { Snowflake } from "discord.js";
 import type { Db } from "mongodb";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { IBoosterRoleRepository } from "./IBoosterRoleRepository";
 
 /**

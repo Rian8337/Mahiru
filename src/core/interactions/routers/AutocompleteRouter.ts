@@ -6,7 +6,7 @@ import {
     type AutocompleteInteraction,
     type BaseInteraction,
 } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { IAutocompleteInteractionHandler } from "../handlers";
 import type { InteractionHandlerContext } from "../InteractionHandlerContext";
 import { InteractionKind } from "../InteractionKind";

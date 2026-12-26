@@ -26,7 +26,7 @@ import {
     type RESTPostAPIApplicationCommandsJSONBody,
     type RESTPostAPIChatInputApplicationCommandsJSONBody,
 } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type {
     IChatInputInteractionHandler,
     ISubcommandGroupInteractionHandler,

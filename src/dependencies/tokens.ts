@@ -46,149 +46,140 @@ import type { ISupportTicketPolicy } from "@services/tickets/ISupportTicketPolic
 import type { ISupportTicketService } from "@services/tickets/ISupportTicketService";
 import type { Db } from "mongodb";
 import type { Pool } from "mysql2/promise";
-import type { DependencyContainer, InjectionToken } from "tsyringe";
+import type { DependencyContainer } from "tsyringe";
+import type { MultiToken, SingleToken } from "./tokenTypes";
 
 /**
  * Tokens that dependencies are registered and resolved by.
  */
 export const dependencyTokens = {
-    config: Symbol.for("Config") as InjectionToken<IConfigService>,
-    discordClient: Symbol.for("DiscordClient") as InjectionToken<Bot>,
-    aliceDb: Symbol.for("AliceDb") as InjectionToken<Db>,
-    elainaDb: Symbol.for("ElainaDb") as InjectionToken<Db>,
-    logger: Symbol.for("Logger") as InjectionToken<ILogger>,
-    i18n: Symbol.for("I18n") as InjectionToken<II18nService>,
-    scheduler: Symbol.for("Scheduler") as InjectionToken<IScheduler>,
-    cooldownStore: Symbol.for(
-        "CooldownStore",
-    ) as InjectionToken<ICooldownStore>,
+    config: Symbol.for("Config") as SingleToken<IConfigService>,
+    discordClient: Symbol.for("DiscordClient") as SingleToken<Bot>,
+    aliceDb: Symbol.for("AliceDb") as SingleToken<Db>,
+    elainaDb: Symbol.for("ElainaDb") as SingleToken<Db>,
+    logger: Symbol.for("Logger") as SingleToken<ILogger>,
+    i18n: Symbol.for("I18n") as SingleToken<II18nService>,
+    scheduler: Symbol.for("Scheduler") as SingleToken<IScheduler>,
+    cooldownStore: Symbol.for("CooldownStore") as SingleToken<ICooldownStore>,
     commandSettingsStore: Symbol.for(
         "CommandSettingsStore",
-    ) as InjectionToken<ICommandSettingsStore>,
+    ) as SingleToken<ICommandSettingsStore>,
     legacyCommandSettingsState: Symbol.for(
         "LegacyCommandSettingsState",
-    ) as InjectionToken<ILegacyCommandSettingsState>,
+    ) as SingleToken<ILegacyCommandSettingsState>,
     localePreferences: Symbol.for(
         "LocalePreferences",
-    ) as InjectionToken<ILocalePreferences>,
-    localeService: Symbol.for(
-        "LocaleService",
-    ) as InjectionToken<ILocaleService>,
+    ) as SingleToken<ILocalePreferences>,
+    localeService: Symbol.for("LocaleService") as SingleToken<ILocaleService>,
     interactionResponder: Symbol.for(
         "InteractionResponder",
-    ) as InjectionToken<IInteractionResponder>,
+    ) as SingleToken<IInteractionResponder>,
     discordGateway: Symbol.for(
         "DiscordGateway",
-    ) as InjectionToken<IDiscordGateway>,
+    ) as SingleToken<IDiscordGateway>,
     messageFormatter: Symbol.for(
         "MessageFormatter",
-    ) as InjectionToken<IMessageFormatter>,
-    promptService: Symbol.for(
-        "PromptService",
-    ) as InjectionToken<IPromptService>,
-    officialDb: Symbol.for("OfficialDb") as InjectionToken<Pool>,
+    ) as SingleToken<IMessageFormatter>,
+    promptService: Symbol.for("PromptService") as SingleToken<IPromptService>,
+    officialDb: Symbol.for("OfficialDb") as SingleToken<Pool>,
     databaseHealthRepository: Symbol.for(
         "DatabaseHealthRepository",
-    ) as InjectionToken<IDatabaseHealthRepository>,
+    ) as SingleToken<IDatabaseHealthRepository>,
     droidServerHealthClient: Symbol.for(
         "DroidServerHealthClient",
-    ) as InjectionToken<IDroidServerHealthClient>,
-    pingService: Symbol.for("PingService") as InjectionToken<IPingService>,
+    ) as SingleToken<IDroidServerHealthClient>,
+    pingService: Symbol.for("PingService") as SingleToken<IPingService>,
     boosterRoleRepository: Symbol.for(
         "BoosterRoleRepository",
-    ) as InjectionToken<IBoosterRoleRepository>,
+    ) as SingleToken<IBoosterRoleRepository>,
     boosterRoleService: Symbol.for(
         "BoosterRoleService",
-    ) as InjectionToken<IBoosterRoleService>,
+    ) as SingleToken<IBoosterRoleService>,
     supportTicketRepository: Symbol.for(
         "SupportTicketRepository",
-    ) as InjectionToken<ISupportTicketRepository>,
+    ) as SingleToken<ISupportTicketRepository>,
     supportTicketPresetRepository: Symbol.for(
         "SupportTicketPresetRepository",
-    ) as InjectionToken<ISupportTicketPresetRepository>,
+    ) as SingleToken<ISupportTicketPresetRepository>,
     supportTicketService: Symbol.for(
         "SupportTicketService",
-    ) as InjectionToken<ISupportTicketService>,
+    ) as SingleToken<ISupportTicketService>,
     supportTicketPolicy: Symbol.for(
         "SupportTicketPolicy",
-    ) as InjectionToken<ISupportTicketPolicy>,
+    ) as SingleToken<ISupportTicketPolicy>,
     supportTicketPresenter: Symbol.for(
         "SupportTicketPresenter",
-    ) as InjectionToken<ISupportTicketPresenter>,
+    ) as SingleToken<ISupportTicketPresenter>,
     supportTicketThreadGateway: Symbol.for(
         "SupportTicketThreadGateway",
-    ) as InjectionToken<ISupportTicketThreadGateway>,
+    ) as SingleToken<ISupportTicketThreadGateway>,
     userBindRepository: Symbol.for(
         "UserBindRepository",
-    ) as InjectionToken<IUserBindRepository>,
+    ) as SingleToken<IUserBindRepository>,
     droidAccountLookupService: Symbol.for(
         "DroidAccountLookupService",
-    ) as InjectionToken<IDroidAccountLookupService>,
+    ) as SingleToken<IDroidAccountLookupService>,
     accountRebindService: Symbol.for(
         "AccountRebindService",
-    ) as InjectionToken<IAccountRebindService>,
+    ) as SingleToken<IAccountRebindService>,
     // Every preset processor registers under this one token, and the registry
     // resolves them all.
     ticketPresetProcessor: Symbol.for(
         "TicketPresetProcessor",
-    ) as InjectionToken<ITicketPresetProcessor>,
+    ) as MultiToken<ITicketPresetProcessor>,
     ticketPresetProcessorRegistry: Symbol.for(
         "TicketPresetProcessorRegistry",
-    ) as InjectionToken<ITicketPresetProcessorRegistry>,
+    ) as SingleToken<ITicketPresetProcessorRegistry>,
     supportTicketGuidePresenter: Symbol.for(
         "SupportTicketGuidePresenter",
-    ) as InjectionToken<ISupportTicketGuidePresenter>,
+    ) as SingleToken<ISupportTicketGuidePresenter>,
     beatmapLookupService: Symbol.for(
         "BeatmapLookupService",
-    ) as InjectionToken<IBeatmapLookupService>,
+    ) as SingleToken<IBeatmapLookupService>,
     beatmapLeaderboardPresenter: Symbol.for(
         "BeatmapLeaderboardPresenter",
-    ) as InjectionToken<IBeatmapLeaderboardPresenter>,
+    ) as SingleToken<IBeatmapLeaderboardPresenter>,
     // Every router registers under this one token, and the registry resolves them all.
     interactionRouter: Symbol.for(
         "InteractionRouter",
-    ) as InjectionToken<IInteractionRouter>,
+    ) as MultiToken<IInteractionRouter>,
     // Every pipeline step registers under this one token. The dispatcher runs
     // them in the order of `pipelineStepOrder`, not in registration order.
     interactionPipelineStep: Symbol.for(
         "InteractionPipelineStep",
-    ) as InjectionToken<IPipelineStep>,
+    ) as MultiToken<IPipelineStep>,
     interactionRegistry: Symbol.for(
         "InteractionRegistry",
-    ) as InjectionToken<IInteractionRegistry>,
+    ) as SingleToken<IInteractionRegistry>,
     interactionDispatcher: Symbol.for(
         "InteractionDispatcher",
-    ) as InjectionToken<IInteractionDispatcher>,
+    ) as SingleToken<IInteractionDispatcher>,
     // The container that the dependencies were registered into, for the code
     // that registers classes into it at runtime.
     dependencyContainer: Symbol.for(
         "DependencyContainer",
-    ) as InjectionToken<DependencyContainer>,
+    ) as SingleToken<DependencyContainer>,
     // The stack that owns what must be released on shutdown, in reverse order of acquisition.
     resourceDisposableStack: Symbol.for(
         "ResourceDisposableStack",
-    ) as InjectionToken<AsyncDisposableStack>,
+    ) as SingleToken<AsyncDisposableStack>,
     resourceDisposer: Symbol.for(
         "ResourceDisposer",
-    ) as InjectionToken<IResourceDisposer>,
-    processExit: Symbol.for("ProcessExit") as InjectionToken<
+    ) as SingleToken<IResourceDisposer>,
+    processExit: Symbol.for("ProcessExit") as SingleToken<
         (code: number) => void
     >,
-    shutdownTimeoutMs: Symbol.for(
-        "ShutdownTimeoutMs",
-    ) as InjectionToken<number>,
+    shutdownTimeoutMs: Symbol.for("ShutdownTimeoutMs") as SingleToken<number>,
     interactionLoader: Symbol.for(
         "InteractionLoader",
-    ) as InjectionToken<IInteractionLoader>,
-    eventLoader: Symbol.for("EventLoader") as InjectionToken<IEventLoader>,
-    legacyStartup: Symbol.for(
-        "LegacyStartup",
-    ) as InjectionToken<ILegacyStartup>,
-    botStarter: Symbol.for("BotStarter") as InjectionToken<IBotStarter>,
+    ) as SingleToken<IInteractionLoader>,
+    eventLoader: Symbol.for("EventLoader") as SingleToken<IEventLoader>,
+    legacyStartup: Symbol.for("LegacyStartup") as SingleToken<ILegacyStartup>,
+    botStarter: Symbol.for("BotStarter") as SingleToken<IBotStarter>,
     shutdownHandler: Symbol.for(
         "ShutdownHandler",
-    ) as InjectionToken<IShutdownHandler>,
+    ) as SingleToken<IShutdownHandler>,
     unhandledRejectionHandler: Symbol.for(
         "UnhandledRejectionHandler",
-    ) as InjectionToken<IUnhandledRejectionHandler>,
+    ) as SingleToken<IUnhandledRejectionHandler>,
 } as const;

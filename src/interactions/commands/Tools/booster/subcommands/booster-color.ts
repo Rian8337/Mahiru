@@ -15,7 +15,7 @@ import {
     SlashCommandSubcommandBuilder,
     type ChatInputCommandInteraction,
 } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 
 const rejectionMessages: Record<BoosterColorRejection, string> = {
     [BoosterColorRejection.MissingSolidColor]:

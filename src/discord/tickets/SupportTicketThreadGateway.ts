@@ -15,7 +15,7 @@ import {
     TextChannel,
     type Snowflake,
 } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { ISupportTicketPresenter } from "./ISupportTicketPresenter";
 import type {
     ISupportTicketThreadGateway,

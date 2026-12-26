@@ -7,7 +7,7 @@ import type {
     BaseInteraction,
     RESTPostAPIApplicationCommandsJSONBody,
 } from "discord.js";
-import { injectAll } from "tsyringe";
+import { injectAll } from "@dependencies/inject";
 import type { IInteractionRegistry } from "./IInteractionRegistry";
 import type { InteractionHandlerContext } from "./InteractionHandlerContext";
 import { InteractionKind } from "./InteractionKind";

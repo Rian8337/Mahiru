@@ -2,7 +2,7 @@ import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { DatabaseSupportTicketPreset } from "@structures/database/aliceDb/DatabaseSupportTicketPreset";
 import { MongoServerError, type Db } from "mongodb";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { ISupportTicketPresetRepository } from "./ISupportTicketPresetRepository";
 
 // The code of the MongoDB error for a regular expression that it cannot compile.

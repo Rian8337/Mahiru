@@ -7,7 +7,7 @@ import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { ISupportTicketGuidePresenter } from "@discord/tickets/ISupportTicketGuidePresenter";
 import type { II18nService } from "@services/i18n/II18nService";
 import type { ButtonInteraction } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 
 @ButtonInteractionHandler()
 export class SupportTicketGuideHomeButton implements IButtonInteractionHandler {

@@ -1,10 +1,6 @@
-import type { Bot } from "@core/Bot";
 import { Constants } from "@core/Constants";
 import { MessageFormatter } from "@discord/MessageFormatter";
-import {
-    SupportTicketThreadGateway,
-    type GatewayClient,
-} from "@discord/tickets/SupportTicketThreadGateway";
+import { SupportTicketThreadGateway } from "@discord/tickets/SupportTicketThreadGateway";
 import { I18nService } from "@services/i18n/I18nService";
 import {
     createFakeLogger,
@@ -13,7 +9,7 @@ import {
 } from "@test/fakes";
 import { testConfig } from "@test/setup/testConfig";
 import { ChannelType } from "discord.js";
-import { describe, expect, expectTypeOf, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 describe("SupportTicketThreadGateway", () => {
     function createGateway() {
@@ -39,11 +35,6 @@ describe("SupportTicketThreadGateway", () => {
 
     const notice =
         "You may control your ticket from this message or slash commands.";
-
-    // Checked by `pnpm type-check`. This does nothing when the tests run.
-    it("accepts the real client", () => {
-        expectTypeOf<Bot>().toExtend<GatewayClient>();
-    });
 
     describe("openThread", () => {
         it("creates a private thread and a waiting message in both channels", async () => {

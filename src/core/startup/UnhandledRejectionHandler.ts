@@ -2,7 +2,7 @@ import type { IDiscordGateway } from "@discord/IDiscordGateway";
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { ILogger } from "@services/logging/ILogger";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { IUnhandledRejectionHandler } from "./IUnhandledRejectionHandler";
 
 @Injectable(dependencyTokens.unhandledRejectionHandler)

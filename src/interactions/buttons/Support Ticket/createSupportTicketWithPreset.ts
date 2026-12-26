@@ -10,7 +10,7 @@ import type { ITicketPresetProcessorRegistry } from "@discord/tickets/presets/IT
 import type { ISupportTicketPresetRepository } from "@repositories/ISupportTicketPresetRepository";
 import type { II18nService } from "@services/i18n/II18nService";
 import type { ButtonInteraction } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 
 @ButtonInteractionHandler()
 export class CreateSupportTicketWithPresetButton implements IButtonInteractionHandler {

@@ -3,7 +3,7 @@ import { dependencyTokens } from "@dependencies/tokens";
 import type { IConfigService } from "@services/config/IConfigService";
 import { StringHelper } from "@utils/helpers/StringHelper";
 import { bold, formatEmoji } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { IMessageFormatter } from "./IMessageFormatter";
 import {
     debugMessagePrefixEmojis,

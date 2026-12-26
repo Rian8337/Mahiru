@@ -2,7 +2,7 @@ import type { Bot } from "@core/Bot";
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { ILogger } from "@services/logging/ILogger";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import { loadCommonJsModule } from "@core/loadCommonJsModule";
 import type { AutocompleteHandler } from "@structures/core/AutocompleteHandler";
 import type { AutocompleteSubhandler } from "@structures/core/AutocompleteSubhandler";

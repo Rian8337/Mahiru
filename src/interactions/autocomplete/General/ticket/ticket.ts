@@ -4,7 +4,7 @@ import type { InteractionHandlerContext } from "@core/interactions/InteractionHa
 import { dependencyTokens } from "@dependencies/tokens";
 import type { ISupportTicketPresetRepository } from "@repositories/ISupportTicketPresetRepository";
 import type { AutocompleteInteraction } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 
 @AutocompleteInteractionHandler()
 export class TicketAutocomplete implements IAutocompleteInteractionHandler {

@@ -10,7 +10,7 @@ import type { ISupportTicketRepository } from "@repositories/ISupportTicketRepos
 import type { II18nService } from "@services/i18n/II18nService";
 import type { ISupportTicketService } from "@services/tickets/ISupportTicketService";
 import type { ButtonInteraction } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 
 @ButtonInteractionHandler()
 export class ReopenSupportTicketButton implements IButtonInteractionHandler {

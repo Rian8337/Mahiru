@@ -8,7 +8,7 @@ import type { IConfigService } from "@services/config/IConfigService";
 import type { II18nService } from "@services/i18n/II18nService";
 import type { ILogger } from "@services/logging/ILogger";
 import type { IScheduler } from "@services/scheduling/IScheduler";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { IBotStarter } from "./IBotStarter";
 import type { IEventLoader } from "./IEventLoader";
 import type { ILegacyStartup } from "./ILegacyStartup";
