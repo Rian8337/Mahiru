@@ -175,21 +175,28 @@ up through the repository. `ISupportTicketService.findByThreadChannel` is remove
 
 ### Step 2: presets and the guide
 
+Changed with the user's approval on 2026-12-25, when this step was planned. The text below
+includes the changes:
+
+- The guide buttons share an injected presenter instead of a pure function.
+- `ISupportTicketPresetService` is removed instead of made real. A registry finds the processor
+  of a preset, and the handlers show its modal.
+- The account rebind checks are a service, apart from the processor that has the modal and texts.
+
 **Preset processors.**
 
 - They become injectable classes behind an `ITicketPresetProcessor` interface, one per preset ID.
-  How they are registered and looked up is left to the builder.
+  They build the modal and turn a submission into a ticket or a rejection text. An
+  `ITicketPresetProcessorRegistry` finds the one for a preset ID.
 - An unknown preset ID still throws, which ends in the generic error reply.
-- The account rebind processor gets its dependencies injected:
+- The account rebind checks move to an `IAccountRebindService`, which gets these injected:
   - player lookup: `DroidHelper.getPlayer`, behind a service
   - bind lookup: a new user bind repository over `userbind` in Elaina DB, with an intent-named
     method that finds the Discord ID bound to a UID
   - the staff role, read from the injected config (`verifyPerm[2]`)
-  - its strings, from i18next
 - Its checks get unit tests: player not found, wrong email, account not bound, and account
   already bound to the user. Its modal still echoes the reason back on rejection.
-- The preset start operation becomes the real implementation, and its `Legacy*` adapter is
-  deleted.
+- `ISupportTicketPresetService` and its `Legacy*` adapter are deleted.
 
 **Handlers.**
 
@@ -200,8 +207,8 @@ up through the repository. `ISupportTicketService.findByThreadChannel` is remove
 - The `ticket-create-with-preset` modal creates the ticket through `ISupportTicketService.create`,
   which gains optional assignees and a preset ID.
 - The six guide buttons become class handlers.
-- `createSupportTicketGuideButton` stays a pure function. It takes a translator in place of a
-  `Language`.
+- An injected `ISupportTicketGuidePresenter` replaces `createSupportTicketGuideButton`. It builds
+  the embed and the buttons of a guide page.
 
 **Strings.** They move to i18next, and the guide, preset and processor `Localization` classes are
 deleted. The live database holds only preset ID 1 (account rebind), because the recalc preset was
