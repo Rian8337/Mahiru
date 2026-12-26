@@ -5,7 +5,7 @@ import type { DatabaseSupportTicket } from "@structures/database/aliceDb/Databas
 import type { Nullish } from "@structures/utils/Nullish";
 import type { Snowflake } from "discord.js";
 import type { Db, Filter, UpdateFilter } from "mongodb";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type {
     ISupportTicketRepository,
     TicketFilter,

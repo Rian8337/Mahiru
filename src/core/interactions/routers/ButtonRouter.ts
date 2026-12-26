@@ -1,8 +1,8 @@
 import type { Bot } from "@core/Bot";
-import { Injectable } from "@dependencies/decorator";
+import { MultiInjectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { BaseInteraction } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { IButtonInteractionHandler } from "../handlers";
 import { InteractionKind } from "../InteractionKind";
 import type { ResolvedTarget } from "../ResolvedTarget";
@@ -25,7 +25,7 @@ function isButtonHandler(value: unknown): value is IButtonInteractionHandler {
 /**
  * The router of button presses.
  */
-@Injectable(dependencyTokens.interactionRouter)
+@MultiInjectable(dependencyTokens.interactionRouter)
 export class ButtonRouter implements IInteractionRouter, ITargetResolver {
     readonly kinds = [InteractionKind.Button];
 

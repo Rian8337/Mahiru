@@ -4,7 +4,7 @@ import { Symbols } from "@enums/utils/Symbols";
 import type { II18nService } from "@services/i18n/II18nService";
 import { EmbedCreator } from "@utils/creators/EmbedCreator";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type {
     ISupportTicketGuidePresenter,
     TicketGuidePageOptions,

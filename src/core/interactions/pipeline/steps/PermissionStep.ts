@@ -1,11 +1,11 @@
 import type { Permission } from "@core/interactions/Permission";
-import { Injectable } from "@dependencies/decorator";
+import { MultiInjectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type { PermissionResolvable } from "discord.js";
 import { CommandHelper } from "@utils/helpers/CommandHelper";
 import { PermissionHelper } from "@utils/helpers/PermissionHelper";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { InteractionPipelineContext } from "../InteractionPipelineContext";
 import { PipelineStepResult } from "../IPipelineStep";
 import type { IPipelineStep } from "../IPipelineStep";
@@ -17,7 +17,7 @@ import { sendGateRejection } from "./sendGateRejection";
  * requires. The permissions of its subcommand group and subcommand are checked
  * when the command runs.
  */
-@Injectable(dependencyTokens.interactionPipelineStep)
+@MultiInjectable(dependencyTokens.interactionPipelineStep)
 export class PermissionStep implements IPipelineStep {
     readonly kinds = chatInputPipelineKinds;
 

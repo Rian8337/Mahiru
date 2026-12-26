@@ -2,7 +2,7 @@ import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { Language } from "@localization/base/Language";
 import { ChannelType, Locale } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { ILocalePreferences } from "./ILocalePreferences";
 import type { ILocaleService, LocaleInteraction } from "./ILocaleService";
 

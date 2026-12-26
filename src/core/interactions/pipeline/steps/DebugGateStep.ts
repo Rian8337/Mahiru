@@ -1,8 +1,8 @@
-import { Injectable } from "@dependencies/decorator";
+import { MultiInjectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type { IConfigService } from "@services/config/IConfigService";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { InteractionPipelineContext } from "../InteractionPipelineContext";
 import { PipelineStepResult } from "../IPipelineStep";
 import type { IPipelineStep } from "../IPipelineStep";
@@ -12,7 +12,7 @@ import { sendGateRejection } from "./sendGateRejection";
 /**
  * Turns away everyone but bot owners while the bot runs in debug mode.
  */
-@Injectable(dependencyTokens.interactionPipelineStep)
+@MultiInjectable(dependencyTokens.interactionPipelineStep)
 export class DebugGateStep implements IPipelineStep {
     readonly kinds = allPipelineKinds;
 

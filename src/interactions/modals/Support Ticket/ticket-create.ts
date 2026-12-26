@@ -8,7 +8,7 @@ import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type { II18nService } from "@services/i18n/II18nService";
 import type { ISupportTicketService } from "@services/tickets/ISupportTicketService";
 import type { ModalSubmitInteraction } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 
 @ModalSubmitInteractionHandler()
 export class TicketCreateModal implements IModalSubmitInteractionHandler {

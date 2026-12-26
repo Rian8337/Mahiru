@@ -13,7 +13,7 @@ import {
     SlashCommandSubcommandBuilder,
     type ChatInputCommandInteraction,
 } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 
 @SubcommandInteractionHandler()
 export class TicketViewSubcommand implements ISubcommandInteractionHandler {

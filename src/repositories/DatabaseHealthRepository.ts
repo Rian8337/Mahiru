@@ -1,7 +1,7 @@
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { Db } from "mongodb";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { IDatabaseHealthRepository } from "./IDatabaseHealthRepository";
 
 /**

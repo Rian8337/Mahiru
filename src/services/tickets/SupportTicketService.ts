@@ -10,7 +10,7 @@ import type { OperationResult } from "@structures/core/OperationResult";
 import type { DatabaseSupportTicket } from "@structures/database/aliceDb/DatabaseSupportTicket";
 import type { ForumChannel, Snowflake, TextChannel } from "discord.js";
 import type { FlatNamespace, ParseKeys } from "i18next";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { ISupportTicketPolicy } from "./ISupportTicketPolicy";
 import type {
     ISupportTicketService,

@@ -3,7 +3,7 @@ import { dependencyTokens } from "@dependencies/tokens";
 import type { DatabaseUserBind } from "@structures/database/elainaDb/DatabaseUserBind";
 import type { Snowflake } from "discord.js";
 import type { Db } from "mongodb";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { IUserBindRepository } from "./IUserBindRepository";
 
 /**

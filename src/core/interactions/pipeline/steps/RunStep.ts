@@ -1,9 +1,9 @@
 import type { IDiscordGateway } from "@discord/IDiscordGateway";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { IMessageFormatter } from "@discord/IMessageFormatter";
-import { Injectable } from "@dependencies/decorator";
+import { MultiInjectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { InteractionPipelineContext } from "../InteractionPipelineContext";
 import { PipelineStepResult } from "../IPipelineStep";
 import type { IPipelineStep } from "../IPipelineStep";
@@ -13,7 +13,7 @@ import { allPipelineKinds } from "../pipelineKinds";
  * Runs the handler. If it throws, tells the user that the command failed and
  * reports the error to the Discord client's error handling.
  */
-@Injectable(dependencyTokens.interactionPipelineStep)
+@MultiInjectable(dependencyTokens.interactionPipelineStep)
 export class RunStep implements IPipelineStep {
     readonly kinds = allPipelineKinds;
 

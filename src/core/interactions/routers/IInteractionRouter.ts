@@ -16,7 +16,7 @@ import type { ClassHandlerEntry, LegacyHandlerEntry } from "./HandlerEntry";
 // `decorators.ts`, add its entry shapes to `HandlerEntry.ts`, write a router
 // class that implements `IInteractionRouter` (and `ITargetResolver` or
 // `IAutocompleteResolver`, plus the capabilities it needs) and is decorated
-// with `@Injectable(dependencyTokens.interactionRouter)`, export it from
+// with `@MultiInjectable(dependencyTokens.interactionRouter)`, export it from
 // `routers/index.ts`, and map its folder to its kind in `InteractionLoader`.
 // The registry finds routers through the multi-registered token, so it needs
 // no change.

@@ -5,7 +5,7 @@ import type { IDiscordGateway } from "@discord/IDiscordGateway";
 import type { IUserBindRepository } from "@repositories/IUserBindRepository";
 import type { IConfigService } from "@services/config/IConfigService";
 import type { IDroidAccountLookupService } from "@services/droid/IDroidAccountLookupService";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import {
     AccountRebindRejection,
     type AccountRebindRequest,

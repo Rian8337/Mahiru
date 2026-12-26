@@ -36,3 +36,4 @@ export * from "./fakeAccountRebindService";
 export * from "./fakeTicketPresetProcessor";
 export * from "./fakeTicketPresetProcessorRegistry";
 export * from "./fakeSupportTicketGuidePresenter";
+export * from "./fakeToken";

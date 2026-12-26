@@ -1,6 +1,13 @@
-import { Injectable, injectableClassesKey } from "@dependencies/decorator";
+import { ResourceDisposer } from "@core/startup/ResourceDisposer";
+import {
+    Injectable,
+    injectableClassesKey,
+    MultiInjectable,
+} from "@dependencies/decorator";
 import { registerDependencies } from "@dependencies/register";
 import { dependencyTokens } from "@dependencies/tokens";
+import { CommandSettingsStore } from "@services/commands/CommandSettingsStore";
+import { createFakeMultiToken, createFakeSingleToken } from "@test/fakes";
 import { createTestContainer } from "@test/setup/createTestContainer";
 import { container as rootContainer, type InjectionToken } from "tsyringe";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -71,7 +78,7 @@ describe("registerDependencies", () => {
     });
 
     it("registers an injectable class under its token", () => {
-        const token = Symbol.for("TestInjectable");
+        const token = createFakeSingleToken<TestInjectable>("TestInjectable");
 
         @Injectable(token)
         class TestInjectable {}
@@ -82,6 +89,58 @@ describe("registerDependencies", () => {
 
         expect(child.resolve(token)).toBeInstanceOf(TestInjectable);
         expect(child.resolve(token)).toBe(child.resolve(token));
+    });
+
+    it("throws for two classes under one single token", async () => {
+        const token = createFakeSingleToken<object>("Shared");
+
+        @Injectable(token)
+        class First {}
+
+        @Injectable(token)
+        class Second {}
+
+        await expect(createTestContainer()).rejects.toThrow(
+            `Classes ${First.name} and ${Second.name}`,
+        );
+    });
+
+    it("throws for a class under the token of a runtime instance", async () => {
+        @Injectable(dependencyTokens.resourceDisposer)
+        class Replacement extends ResourceDisposer {}
+
+        await expect(createTestContainer()).rejects.toThrow(
+            `Class ${Replacement.name} is registered under Symbol(ResourceDisposer), which registerDependencies already fills`,
+        );
+    });
+
+    it("throws for a class under the token of the legacy settings state", async () => {
+        @Injectable(dependencyTokens.legacyCommandSettingsState)
+        class Replacement extends CommandSettingsStore {}
+
+        await expect(createTestContainer()).rejects.toThrow(
+            `Class ${Replacement.name} is registered under Symbol(LegacyCommandSettingsState)`,
+        );
+    });
+
+    it("registers two classes under one multi token", async () => {
+        const token = createFakeMultiToken<object>("Many");
+
+        @MultiInjectable(token)
+        class First {}
+
+        @MultiInjectable(token)
+        class Second {}
+
+        await using container = await createTestContainer();
+
+        expect(container.resolveAll(token)).toEqual([
+            expect.any(First),
+            expect.any(Second),
+        ]);
+
+        // The duplicate check starts over with each registration.
+        await expect(createTestContainer()).resolves.toBeDefined();
     });
 
     it("throws for an injectable without a registration token", () => {

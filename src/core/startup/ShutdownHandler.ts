@@ -1,7 +1,7 @@
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import type { ILogger } from "@services/logging/ILogger";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import { DisposeOutcome, type IResourceDisposer } from "./IResourceDisposer";
 import type { IShutdownHandler } from "./IShutdownHandler";
 

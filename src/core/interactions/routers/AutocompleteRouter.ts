@@ -1,12 +1,12 @@
 import type { Bot } from "@core/Bot";
-import { Injectable } from "@dependencies/decorator";
+import { MultiInjectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
 import {
     Collection,
     type AutocompleteInteraction,
     type BaseInteraction,
 } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { IAutocompleteInteractionHandler } from "../handlers";
 import type { InteractionHandlerContext } from "../InteractionHandlerContext";
 import { InteractionKind } from "../InteractionKind";
@@ -50,7 +50,7 @@ function isAutocompleteHandler(
  * The handlers of a command form a tree that mirrors the command's own tree:
  * the command's handler, then its groups' and subcommands' handlers.
  */
-@Injectable(dependencyTokens.interactionRouter)
+@MultiInjectable(dependencyTokens.interactionRouter)
 export class AutocompleteRouter
     implements
         IInteractionRouter,

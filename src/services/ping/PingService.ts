@@ -4,7 +4,7 @@ import type { IDiscordGateway } from "@discord/IDiscordGateway";
 import type { IDatabaseHealthRepository } from "@repositories/IDatabaseHealthRepository";
 import type { IDroidServerHealthClient } from "@services/droid/IDroidServerHealthClient";
 import { HelperFunctions } from "@utils/helpers/HelperFunctions";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 import type { IPingService, PingLatencies } from "./IPingService";
 
 /**

@@ -13,7 +13,7 @@ import {
     SlashCommandBuilder,
     type ChatInputCommandInteraction,
 } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 
 @ChatInputInteractionHandler()
 export class PingCommand implements IChatInputInteractionHandler {

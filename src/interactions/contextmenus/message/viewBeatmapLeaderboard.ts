@@ -13,7 +13,7 @@ import {
     ContextMenuCommandBuilder,
     type MessageContextMenuCommandInteraction,
 } from "discord.js";
-import { inject } from "tsyringe";
+import { inject } from "@dependencies/inject";
 
 @MessageContextMenuInteractionHandler()
 export class ViewBeatmapLeaderboardContextMenu implements IMessageContextMenuInteractionHandler {

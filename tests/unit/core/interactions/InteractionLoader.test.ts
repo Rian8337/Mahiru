@@ -31,6 +31,7 @@ import {
     createFakeBot,
     createFakeButton,
     createFakeChatInput,
+    createFakeSingleToken,
     createFakeUser,
     createFakeUserContextMenu,
 } from "@test/fakes";
@@ -46,7 +47,8 @@ import {
 import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { inject, type DependencyContainer } from "tsyringe";
+import { inject } from "@dependencies/inject";
+import type { DependencyContainer } from "tsyringe";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
     createLegacyAutocomplete,
@@ -64,7 +66,7 @@ const fixtureExportsKey = "__interactionLoaderFixtures";
 
 const shim = `module.exports = globalThis.${fixtureExportsKey}.get(__filename);\n`;
 
-const poolServiceToken = Symbol.for("PoolService");
+const poolServiceToken = createFakeSingleToken<PoolService>("PoolService");
 
 class PoolService {
     readonly name = "pool service";

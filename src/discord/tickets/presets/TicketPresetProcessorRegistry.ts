@@ -1,6 +1,6 @@
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
-import { injectAll } from "tsyringe";
+import { injectAll } from "@dependencies/inject";
 import type { ITicketPresetProcessor } from "./ITicketPresetProcessor";
 import type { ITicketPresetProcessorRegistry } from "./ITicketPresetProcessorRegistry";
 
