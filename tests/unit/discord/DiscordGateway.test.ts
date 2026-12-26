@@ -1,11 +1,12 @@
-import { DiscordGateway } from "@discord/DiscordGateway";
+import type { Bot } from "@core/Bot";
+import { DiscordGateway, type GatewayClient } from "@discord/DiscordGateway";
 import {
     createFakeGuild,
     createFakeMember,
     createFakeRole,
     createFakeUser,
 } from "@test/fakes";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
 describe("DiscordGateway", () => {
     const guilds = {
@@ -24,6 +25,11 @@ describe("DiscordGateway", () => {
             }),
         };
     }
+
+    // Checked by `pnpm type-check`. This does nothing when the tests run.
+    it("accepts the real client", () => {
+        expectTypeOf<Bot>().toExtend<GatewayClient>();
+    });
 
     it("returns the absolute websocket ping", () => {
         const gateway = new DiscordGateway({

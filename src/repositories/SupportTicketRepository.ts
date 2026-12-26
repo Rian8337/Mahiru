@@ -1,14 +1,16 @@
 import { Injectable } from "@dependencies/decorator";
 import { dependencyTokens } from "@dependencies/tokens";
-import type { SupportTicketStatus } from "@enums/ticket/SupportTicketStatus";
+import { SupportTicketStatus } from "@enums/ticket/SupportTicketStatus";
 import type { DatabaseSupportTicket } from "@structures/database/aliceDb/DatabaseSupportTicket";
 import type { Nullish } from "@structures/utils/Nullish";
 import type { Snowflake } from "discord.js";
-import type { Db, Filter } from "mongodb";
+import type { Db, Filter, UpdateFilter } from "mongodb";
 import { inject } from "tsyringe";
 import type {
     ISupportTicketRepository,
     TicketFilter,
+    TicketKey,
+    TicketLocation,
 } from "./ISupportTicketRepository";
 
 /**
@@ -45,6 +47,75 @@ export class SupportTicketRepository implements ISupportTicketRepository {
         filter: TicketFilter = {},
     ): Promise<DatabaseSupportTicket[]> {
         return this.listNewestFirst({ assigneeIds: assigneeId }, filter);
+    }
+
+    async getNextTicketId(authorId: Snowflake): Promise<number> {
+        return (await this.collection.countDocuments({ authorId })) + 1;
+    }
+
+    async insertTicket(ticket: DatabaseSupportTicket): Promise<boolean> {
+        // The driver adds `_id` to the document that it is given.
+        const { acknowledged } = await this.collection.insertOne({ ...ticket });
+
+        return acknowledged;
+    }
+
+    markClosed(key: TicketKey, closedAt: Date): Promise<boolean> {
+        return this.updateTicket(key, {
+            $set: { status: SupportTicketStatus.closed, closedAt },
+        });
+    }
+
+    markOpen(key: TicketKey): Promise<boolean> {
+        return this.updateTicket(key, {
+            $set: { status: SupportTicketStatus.open },
+            $unset: { closedAt: 1 },
+        });
+    }
+
+    updateDetails(
+        key: TicketKey,
+        title: string,
+        description: string,
+    ): Promise<boolean> {
+        return this.updateTicket(key, { $set: { title, description } });
+    }
+
+    updateLocation(
+        key: TicketKey,
+        {
+            guildChannelId,
+            threadChannelId,
+            controlPanelMessageId,
+        }: TicketLocation,
+    ): Promise<boolean> {
+        return this.updateTicket(key, {
+            $set: { guildChannelId, threadChannelId, controlPanelMessageId },
+        });
+    }
+
+    addAssignee(key: TicketKey, userId: Snowflake): Promise<boolean> {
+        return this.updateTicket(key, {
+            $addToSet: { assigneeIds: userId },
+        });
+    }
+
+    removeAssignee(key: TicketKey, userId: Snowflake): Promise<boolean> {
+        return this.updateTicket(key, { $pull: { assigneeIds: userId } });
+    }
+
+    // Callers pass whole tickets as keys, so the filter takes only the two
+    // fields that identify one.
+    private async updateTicket(
+        { authorId, id }: TicketKey,
+        update: UpdateFilter<DatabaseSupportTicket>,
+    ): Promise<boolean> {
+        const { acknowledged, matchedCount } = await this.collection.updateOne(
+            { authorId, id },
+            update,
+        );
+
+        return acknowledged && matchedCount === 1;
     }
 
     // Missing filters are left out of the query. The open status is `0`, so they

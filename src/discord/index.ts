@@ -14,7 +14,12 @@ export type {
     TicketListOptions,
     TicketModalOptions,
 } from "./tickets/ISupportTicketPresenter";
-export { LegacySupportTicketPresenter } from "./tickets/LegacySupportTicketPresenter";
+export { SupportTicketPresenter } from "./tickets/SupportTicketPresenter";
+export type {
+    ISupportTicketThreadGateway,
+    NewTicketMessages,
+} from "./tickets/ISupportTicketThreadGateway";
+export { SupportTicketThreadGateway } from "./tickets/SupportTicketThreadGateway";
 export type {
     ISupportTicketGuidePresenter,
     TicketGuidePageOptions,

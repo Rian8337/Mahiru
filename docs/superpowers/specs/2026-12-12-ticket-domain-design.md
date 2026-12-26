@@ -229,6 +229,14 @@ deleted, with no processor added.
 
 ### Step 3: the split
 
+Changed with the user's approval on 2026-12-26, when this step was planned. The text below
+includes the changes:
+
+- Two fixes are added: archived threads, and threads left behind by a database failure.
+- `createFakeSupportTicket` stays, because it returns a plain document that many tests use.
+- The rule for reopening is an injected `ISupportTicketPolicy`, which the service and the
+  presenter share.
+
 **Service.** `SupportTicketService` replaces `LegacySupportTicketService`.
 
 - It implements create, close, reopen, move, assign, unassign, edit and `canModify`, with the
@@ -236,8 +244,7 @@ deleted, with no processor added.
 - `canModify` reads the bot owners from the injected config.
 - It writes through intent-named `ISupportTicketRepository` methods: the next ticket ID per
   author, insert, set status, set details, add or remove an assignee, set location.
-- It reaches Discord threads and messages through the injected bot client, or a small gateway
-  over it.
+- It reaches Discord threads and messages through an injected `ISupportTicketThreadGateway`.
 - It must be unit-testable with a fake repository and fake Discord objects, without a container
   scope.
 
@@ -255,7 +262,7 @@ Their strings move to a `supportTicket` namespace. The presenter's `Legacy*` ada
 - `SupportTicketCollectionManager` and its `AliceDBCollection` entry
 - `LegacySupportTicketService` and its tests
 - `SupportTicketLocalization`
-- `createFakeSupportTicket` and the other test fakes that only served them
+- The test fakes that only served them
 
 `DatabaseSupportTicket` stays as the document type.
 
@@ -286,6 +293,13 @@ Their strings move to a `supportTicket` namespace. The presenter's `Legacy*` ada
 - **A failure without a reason renders "undefined".** Database write failures come back without
   a reason. The fix gives them the reason "could not save the ticket", in the user's language
   where the operation has one. Builder's call, confirmed in the design review.
+
+- **Changes to a ticket with an archived thread fail** (added 2026-12-26). Discord archives
+  inactive threads by itself, and rejects locking them or editing their messages. Closing a
+  ticket whose staff thread is archived closes it, but ends in the generic error. The fix
+  unarchives a thread before changing it.
+- **A database failure leaves a thread behind** when a ticket is created or moved (added
+  2026-12-26). The fix deletes the new thread.
 
 ## Kept as is
 

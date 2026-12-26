@@ -1,5 +1,6 @@
 import { dependencyTokens } from "@dependencies/tokens";
 import { SupportTicketStatus } from "@enums/ticket/SupportTicketStatus";
+import type { ISupportTicketRepository } from "@repositories/ISupportTicketRepository";
 import type { DatabaseSupportTicket } from "@structures/database/aliceDb/DatabaseSupportTicket";
 import { createFakeSupportTicket } from "@test/fakes";
 import { createTestContainer } from "@test/setup/createTestContainer";
@@ -12,16 +13,21 @@ describe("SupportTicketRepository", () => {
 
     async function createRepository(tickets: DatabaseSupportTicket[]) {
         const databases = await createTestDatabases({ mongo: true });
+        const collection =
+            databases.instances.aliceDb.collection<DatabaseSupportTicket>(
+                "supportticket",
+            );
 
-        await databases.instances.aliceDb
-            .collection<DatabaseSupportTicket>("supportticket")
-            .insertMany(tickets);
+        if (tickets.length > 0) {
+            await collection.insertMany(tickets);
+        }
 
         const container = await createTestContainer({
             instances: databases.instances,
         });
 
         return {
+            collection,
             repository: container.resolve(
                 dependencyTokens.supportTicketRepository,
             ),
@@ -202,6 +208,182 @@ describe("SupportTicketRepository", () => {
             await expect(
                 harness.repository.listByAuthor("a", null),
             ).resolves.toHaveLength(1);
+        },
+        startTimeout,
+    );
+
+    const closedAt = new Date("2026-01-03T03:04:05Z");
+
+    const writes: {
+        readonly name: string;
+        readonly initial?: Partial<DatabaseSupportTicket>;
+        readonly write: (
+            repository: ISupportTicketRepository,
+            key: DatabaseSupportTicket,
+        ) => Promise<boolean>;
+        readonly expected: Partial<DatabaseSupportTicket>;
+    }[] = [
+        {
+            name: "markClosed",
+            write: (repository, key) => repository.markClosed(key, closedAt),
+            expected: { status: SupportTicketStatus.closed, closedAt },
+        },
+        {
+            name: "markOpen",
+            initial: { status: SupportTicketStatus.closed, closedAt },
+            write: (repository, key) => repository.markOpen(key),
+            expected: { status: SupportTicketStatus.open },
+        },
+        {
+            name: "updateDetails",
+            write: (repository, key) =>
+                repository.updateDetails(key, "New", "Text"),
+            expected: { title: "New", description: "Text" },
+        },
+        {
+            name: "updateLocation",
+            write: (repository, key) =>
+                repository.updateLocation(key, {
+                    guildChannelId: "forum",
+                    threadChannelId: "newThread",
+                    controlPanelMessageId: "newPanel",
+                }),
+            expected: {
+                guildChannelId: "forum",
+                threadChannelId: "newThread",
+                controlPanelMessageId: "newPanel",
+            },
+        },
+        {
+            name: "addAssignee",
+            write: (repository, key) => repository.addAssignee(key, "staff"),
+            expected: { assigneeIds: ["staff"] },
+        },
+        {
+            name: "removeAssignee",
+            initial: { assigneeIds: ["staff", "other"] },
+            write: (repository, key) => repository.removeAssignee(key, "staff"),
+            expected: { assigneeIds: ["other"] },
+        },
+    ];
+
+    it.each(writes)(
+        "$name changes only the ticket of its author when another has the same number",
+        async ({ initial, write, expected }) => {
+            // The other author's ticket comes first, so that a filter on the
+            // number alone finds it.
+            const other = createFakeSupportTicket({
+                ...initial,
+                authorId: "other",
+            });
+            const ticket = createFakeSupportTicket(initial);
+
+            await using harness = await createRepository([
+                { ...other },
+                { ...ticket },
+            ]);
+            const before = await harness.collection.findOne({
+                authorId: "other",
+            });
+
+            await expect(write(harness.repository, ticket)).resolves.toBe(true);
+
+            await expect(
+                harness.collection.findOne({ authorId: "other" }),
+            ).resolves.toEqual(before);
+            await expect(
+                harness.collection.findOne({ authorId: "author" }),
+            ).resolves.toMatchObject(expected);
+        },
+        startTimeout,
+    );
+
+    it.each(writes)(
+        "$name returns false for a ticket that does not exist",
+        async ({ write }) => {
+            await using harness = await createRepository([
+                createFakeSupportTicket({ authorId: "other" }),
+            ]);
+
+            await expect(
+                write(harness.repository, createFakeSupportTicket()),
+            ).resolves.toBe(false);
+        },
+        startTimeout,
+    );
+
+    it(
+        "leaves no close date on a reopened ticket",
+        async () => {
+            const ticket = createFakeSupportTicket({
+                status: SupportTicketStatus.closed,
+                closedAt,
+            });
+
+            await using harness = await createRepository([{ ...ticket }]);
+
+            await harness.repository.markOpen(ticket);
+
+            const stored = await harness.collection.findOne({});
+
+            expect(stored).not.toHaveProperty("closedAt");
+        },
+        startTimeout,
+    );
+
+    it(
+        "stores an assignee once, however often they are added",
+        async () => {
+            const ticket = createFakeSupportTicket();
+
+            await using harness = await createRepository([{ ...ticket }]);
+
+            await expect(
+                harness.repository.addAssignee(ticket, "staff"),
+            ).resolves.toBe(true);
+            await expect(
+                harness.repository.addAssignee(ticket, "staff"),
+            ).resolves.toBe(true);
+            await expect(harness.collection.findOne({})).resolves.toMatchObject(
+                { assigneeIds: ["staff"] },
+            );
+        },
+        startTimeout,
+    );
+
+    it(
+        "numbers the next ticket by the author's ticket count",
+        async () => {
+            await using harness = await createRepository([
+                createFakeSupportTicket({ id: 1 }),
+                createFakeSupportTicket({ id: 2 }),
+                createFakeSupportTicket({ authorId: "other", id: 9 }),
+            ]);
+
+            await expect(
+                harness.repository.getNextTicketId("author"),
+            ).resolves.toBe(3);
+            await expect(
+                harness.repository.getNextTicketId("new"),
+            ).resolves.toBe(1);
+        },
+        startTimeout,
+    );
+
+    it(
+        "inserts a ticket without changing the given one",
+        async () => {
+            await using harness = await createRepository([]);
+            const ticket = createFakeSupportTicket();
+
+            await expect(harness.repository.insertTicket(ticket)).resolves.toBe(
+                true,
+            );
+
+            expect(ticket).toEqual(createFakeSupportTicket());
+            await expect(
+                harness.repository.findByAuthor("author", 1),
+            ).resolves.toMatchObject(createFakeSupportTicket());
         },
         startTimeout,
     );

@@ -8,6 +8,7 @@ import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type { IPromptService } from "@discord/IPromptService";
 import type { ISupportTicketGuidePresenter } from "@discord/tickets/ISupportTicketGuidePresenter";
 import type { ISupportTicketPresenter } from "@discord/tickets/ISupportTicketPresenter";
+import type { ISupportTicketThreadGateway } from "@discord/tickets/ISupportTicketThreadGateway";
 import type { ITicketPresetProcessor } from "@discord/tickets/presets/ITicketPresetProcessor";
 import type { ITicketPresetProcessorRegistry } from "@discord/tickets/presets/ITicketPresetProcessorRegistry";
 import type { IBotStarter } from "@core/startup/IBotStarter";
@@ -41,6 +42,7 @@ import type { ILogger } from "@services/logging/ILogger";
 import type { IPingService } from "@services/ping/IPingService";
 import type { IScheduler } from "@services/scheduling/IScheduler";
 import type { IAccountRebindService } from "@services/tickets/IAccountRebindService";
+import type { ISupportTicketPolicy } from "@services/tickets/ISupportTicketPolicy";
 import type { ISupportTicketService } from "@services/tickets/ISupportTicketService";
 import type { Db } from "mongodb";
 import type { Pool } from "mysql2/promise";
@@ -107,9 +109,15 @@ export const dependencyTokens = {
     supportTicketService: Symbol.for(
         "SupportTicketService",
     ) as InjectionToken<ISupportTicketService>,
+    supportTicketPolicy: Symbol.for(
+        "SupportTicketPolicy",
+    ) as InjectionToken<ISupportTicketPolicy>,
     supportTicketPresenter: Symbol.for(
         "SupportTicketPresenter",
     ) as InjectionToken<ISupportTicketPresenter>,
+    supportTicketThreadGateway: Symbol.for(
+        "SupportTicketThreadGateway",
+    ) as InjectionToken<ISupportTicketThreadGateway>,
     userBindRepository: Symbol.for(
         "UserBindRepository",
     ) as InjectionToken<IUserBindRepository>,
