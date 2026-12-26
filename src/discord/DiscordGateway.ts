@@ -4,8 +4,8 @@ import type { Snowflake } from "discord.js";
 import { inject } from "@dependencies/inject";
 import type { IDiscordGateway } from "./IDiscordGateway";
 
-// It is narrow so that tests can pass a plain object. A type test checks that a
-// real `Bot` is assignable to it, as `@inject` does not.
+// It is narrow so that tests can pass a plain object. `@inject` checks that a
+// real `Bot` is assignable to it.
 /**
  * The part of the Discord client that the gateway uses.
  */
