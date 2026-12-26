@@ -114,6 +114,43 @@ describe("LegacySupportTicketService", () => {
         expect(service.canModify(ticket, "stranger")).toBe(false);
     });
 
+    it("creates through SupportTicket with the assignees and the preset", async () => {
+        const create = vi
+            .spyOn(SupportTicket, "create")
+            .mockResolvedValue(createFakeSuccessResult());
+
+        await createService().create("author", "Title", "Text", "kr", {
+            assigneeIds: ["staff"],
+            presetId: 1,
+        });
+
+        expect(create).toHaveBeenCalledExactlyOnceWith(
+            "author",
+            "Title",
+            "Text",
+            ["staff"],
+            1,
+            "kr",
+        );
+    });
+
+    it("creates without assignees or a preset by default", async () => {
+        const create = vi
+            .spyOn(SupportTicket, "create")
+            .mockResolvedValue(createFakeSuccessResult());
+
+        await createService().create("author", "Title", "Text", "kr");
+
+        expect(create).toHaveBeenCalledExactlyOnceWith(
+            "author",
+            "Title",
+            "Text",
+            undefined,
+            undefined,
+            "kr",
+        );
+    });
+
     describe("resolveTicket", () => {
         it("finds by author and number when both are given", async () => {
             const repository = createFakeSupportTicketRepository();

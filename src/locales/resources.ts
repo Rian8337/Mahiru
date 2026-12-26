@@ -1,13 +1,16 @@
 import type { Language } from "@localization/base/Language";
+import enAccountRebindPreset from "./en/accountRebindPreset.json";
 import enAssignSupportTicket from "./en/assignSupportTicket.json";
 import enCloseSupportTicket from "./en/closeSupportTicket.json";
 import enCommon from "./en/common.json";
 import enCreateSupportTicket from "./en/createSupportTicket.json";
+import enCreateSupportTicketWithPreset from "./en/createSupportTicketWithPreset.json";
 import enEditSupportTicket from "./en/editSupportTicket.json";
 import enInteractionPipeline from "./en/interactionPipeline.json";
 import enMoveSupportTicket from "./en/moveSupportTicket.json";
 import enPing from "./en/ping.json";
 import enReopenSupportTicket from "./en/reopenSupportTicket.json";
+import enSupportTicketGuide from "./en/supportTicketGuide.json";
 import enTicket from "./en/ticket.json";
 import enTicketCreate from "./en/ticketCreate.json";
 import enTicketEdit from "./en/ticketEdit.json";
@@ -35,13 +38,16 @@ export const resources = {
     en: {
         common: enCommon,
         interactionPipeline: enInteractionPipeline,
+        accountRebindPreset: enAccountRebindPreset,
         assignSupportTicket: enAssignSupportTicket,
         closeSupportTicket: enCloseSupportTicket,
         createSupportTicket: enCreateSupportTicket,
+        createSupportTicketWithPreset: enCreateSupportTicketWithPreset,
         editSupportTicket: enEditSupportTicket,
         moveSupportTicket: enMoveSupportTicket,
         ping: enPing,
         reopenSupportTicket: enReopenSupportTicket,
+        supportTicketGuide: enSupportTicketGuide,
         ticket: enTicket,
         ticketCreate: enTicketCreate,
         ticketEdit: enTicketEdit,

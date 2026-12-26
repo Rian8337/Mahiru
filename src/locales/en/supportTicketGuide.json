@@ -1,0 +1,42 @@
+{
+    "initial": {
+        "embedTitle": "Support Ticket Guide",
+        "welcomeToGuide": "Welcome to the support ticket guide!",
+        "beginGuide": "Begin the guide by pressing one of the buttons below."
+    },
+    "home": {
+        "embedTitle": "Support Ticket Guide",
+        "aboutGuide": "This is a guide on using support tickets.",
+        "beginGuide": "Begin the guide by pressing one of the buttons below."
+    },
+    "purpose": {
+        "embedTitle": "Support Ticket Purpose",
+        "supportTicketMainPurpose": "Support tickets are a media to contact staff members directly without having to go through Direct Messages.",
+        "supportTicketConstraint": "Support tickets are only intended for server-related matters (i.e., server offering questions, osu!droid account rebinding, dpp recalculation requests, etc.) If you have game-related matters, please create a post in <#1006369245577347082> instead. In some cases, staff members may move your ticket to another channel that is deemed more suitable."
+    },
+    "creation": {
+        "embedTitle": "Writing a Ticket",
+        "howToCreateTicket": "To create a ticket, use the \"Create Ticket\" button above. Alternatively, you can use the </ticket create:1204482021511135315> command."
+    },
+    "presets": {
+        "embedTitle": "Ticket Presets",
+        "aboutTicketPresets": "For commonly asked questions, ticket presets are provided. These are tickets that are prefilled, so that you do not have to write everything from scratch.",
+        "howToUse": "To create a ticket using a preset, press the \"Create Ticket with Preset\" button above or use the </ticket create:1204482021511135315> command using the `preset` option."
+    },
+    "dosDonts": {
+        "embedTitle": "DOs and DON'Ts",
+        "createTicketDosHeader": "DOs when creating a ticket:",
+        "createTicketDos1": "Include as much details as you can. It will help staff members in assisting you.",
+        "createTicketDos2": "Provide screenshots when necessary. This can be done after creating a ticket.",
+        "createTicketDontsHeader": "DON'Ts when creating a ticket:",
+        "createTicketDonts1": "Including your private information. Apart from {{secondOwner}}, {{firstOwner}}, and <@210769870848000001>, no one in the staff team has access to the private information of your osu!droid account (excluding your password). Some ticket presets will ask your private information such as email, but these information can only be seen by {{secondOwner}} and <@210769870848000001>. Should you require private information to be submitted, please move to the Direct Messages of one of those people instead.",
+        "createTicketDonts2": "Creating a ticket for game-related questions or bug reports. These matters should be posted in <#1006369245577347082> instead."
+    },
+    "buttons": {
+        "home": "Home",
+        "purpose": "Purpose",
+        "writingTicket": "Writing a Ticket",
+        "ticketPresets": "Ticket Presets",
+        "dosAndDonts": "DOs and DON'Ts"
+    }
+}

@@ -5,7 +5,7 @@ import {
     createFakeMember,
     createFakeRole,
     createFakeSupportTicketPresetRepository,
-    createFakeSupportTicketPresetService,
+    createFakeTicketPresetProcessorRegistry,
     createFakeUser,
     type FakeChatInputOptions,
 } from "@test/fakes";
@@ -21,25 +21,25 @@ import type { Mocked } from "vitest";
 
 /**
  * Builds the container of `createSupportTicketTestContainer`, with a fake
- * preset repository and preset service on top.
+ * preset repository and preset processor registry on top.
  */
 export async function createTicketTestContainer() {
     const harness = await createSupportTicketTestContainer();
     const presetRepository = createFakeSupportTicketPresetRepository();
-    const presetService = createFakeSupportTicketPresetService();
+    const registry = createFakeTicketPresetProcessorRegistry();
 
     harness.container.registerInstance(
         dependencyTokens.supportTicketPresetRepository,
         presetRepository,
     );
     harness.container.registerInstance(
-        dependencyTokens.supportTicketPresetService,
-        presetService,
+        dependencyTokens.ticketPresetProcessorRegistry,
+        registry,
     );
 
     return Object.assign(harness, {
         presetRepository,
-        presetService,
+        registry,
     });
 }
 

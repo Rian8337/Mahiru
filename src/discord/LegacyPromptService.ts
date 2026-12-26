@@ -9,7 +9,9 @@ import {
     type ChannelType,
     type InteractionReplyOptions,
     type RepliableInteraction,
+    type SelectMenuComponentOptionData,
     type Snowflake,
+    type StringSelectMenuInteraction,
 } from "discord.js";
 import type { IPromptService } from "./IPromptService";
 
@@ -45,6 +47,22 @@ export class LegacyPromptService implements IPromptService {
             interaction,
             options,
             channelTypes,
+            allowedUserIds,
+            durationSeconds,
+        );
+    }
+
+    askForString(
+        interaction: RepliableInteraction,
+        options: InteractionReplyOptions,
+        choices: SelectMenuComponentOptionData[],
+        allowedUserIds: Snowflake[],
+        durationSeconds: number,
+    ): Promise<StringSelectMenuInteraction | null> {
+        return SelectMenuCreator.createStringSelectMenu(
+            interaction,
+            options,
+            choices,
             allowedUserIds,
             durationSeconds,
         );

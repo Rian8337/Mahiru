@@ -1,10 +1,20 @@
-import type { Role, Snowflake } from "discord.js";
+import {
+    Collection,
+    type GuildMember,
+    type Role,
+    type Snowflake,
+} from "discord.js";
 import { vi } from "vitest";
 
 export interface FakeRoleOptions {
     readonly id?: Snowflake;
     readonly name?: string;
     readonly position?: number;
+
+    /**
+     * The members who have the role. Defaults to none.
+     */
+    readonly members?: readonly GuildMember[];
 }
 
 /**
@@ -20,9 +30,13 @@ export function createFakeRole({
     id = "role",
     name = "role name",
     position = 0,
+    members: roleMembers = [],
 }: FakeRoleOptions = {}): Role {
     const members = {
         id,
+        members: new Collection(
+            roleMembers.map((member) => [member.id, member]),
+        ),
         name,
         position,
         setName: vi.fn(async (_name?: unknown, _reason?: unknown) => members),

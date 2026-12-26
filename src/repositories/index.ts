@@ -9,3 +9,5 @@ export type {
 export { SupportTicketRepository } from "./SupportTicketRepository";
 export type { ISupportTicketPresetRepository } from "./ISupportTicketPresetRepository";
 export { SupportTicketPresetRepository } from "./SupportTicketPresetRepository";
+export type { IUserBindRepository } from "./IUserBindRepository";
+export { UserBindRepository } from "./UserBindRepository";

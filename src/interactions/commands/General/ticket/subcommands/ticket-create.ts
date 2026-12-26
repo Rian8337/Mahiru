@@ -6,9 +6,9 @@ import { dependencyTokens } from "@dependencies/tokens";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type { ISupportTicketPresenter } from "@discord/tickets/ISupportTicketPresenter";
+import type { ITicketPresetProcessorRegistry } from "@discord/tickets/presets/ITicketPresetProcessorRegistry";
 import type { ISupportTicketPresetRepository } from "@repositories/ISupportTicketPresetRepository";
 import type { II18nService } from "@services/i18n/II18nService";
-import type { ISupportTicketPresetService } from "@services/tickets/ISupportTicketPresetService";
 import {
     SlashCommandSubcommandBuilder,
     type ChatInputCommandInteraction,
@@ -35,8 +35,8 @@ export class TicketCreateSubcommand implements ISubcommandInteractionHandler {
     constructor(
         @inject(dependencyTokens.supportTicketPresetRepository)
         private readonly presetRepository: ISupportTicketPresetRepository,
-        @inject(dependencyTokens.supportTicketPresetService)
-        private readonly presetService: ISupportTicketPresetService,
+        @inject(dependencyTokens.ticketPresetProcessorRegistry)
+        private readonly processorRegistry: ITicketPresetProcessorRegistry,
         @inject(dependencyTokens.supportTicketPresenter)
         private readonly presenter: ISupportTicketPresenter,
         @inject(dependencyTokens.interactionResponder)
@@ -68,7 +68,12 @@ export class TicketCreateSubcommand implements ISubcommandInteractionHandler {
                 return;
             }
 
-            await this.presetService.startPreset(interaction, preset);
+            await this.responder.showModal(
+                interaction,
+                this.processorRegistry
+                    .getProcessor(preset.id)
+                    .buildModal(preset, language),
+            );
 
             return;
         }

@@ -6,7 +6,10 @@ import type { IDiscordGateway } from "@discord/IDiscordGateway";
 import type { IInteractionResponder } from "@discord/IInteractionResponder";
 import type { IMessageFormatter } from "@discord/IMessageFormatter";
 import type { IPromptService } from "@discord/IPromptService";
+import type { ISupportTicketGuidePresenter } from "@discord/tickets/ISupportTicketGuidePresenter";
 import type { ISupportTicketPresenter } from "@discord/tickets/ISupportTicketPresenter";
+import type { ITicketPresetProcessor } from "@discord/tickets/presets/ITicketPresetProcessor";
+import type { ITicketPresetProcessorRegistry } from "@discord/tickets/presets/ITicketPresetProcessorRegistry";
 import type { IBotStarter } from "@core/startup/IBotStarter";
 import type { IEventLoader } from "@core/startup/IEventLoader";
 import type { ILegacyStartup } from "@core/startup/ILegacyStartup";
@@ -22,11 +25,13 @@ import type { IBoosterRoleRepository } from "@repositories/IBoosterRoleRepositor
 import type { IDatabaseHealthRepository } from "@repositories/IDatabaseHealthRepository";
 import type { ISupportTicketPresetRepository } from "@repositories/ISupportTicketPresetRepository";
 import type { ISupportTicketRepository } from "@repositories/ISupportTicketRepository";
+import type { IUserBindRepository } from "@repositories/IUserBindRepository";
 import type { IBeatmapLookupService } from "@services/beatmaps/IBeatmapLookupService";
 import type { IBoosterRoleService } from "@services/booster/IBoosterRoleService";
 import type { ICommandSettingsStore } from "@services/commands/ICommandSettingsStore";
 import type { ILegacyCommandSettingsState } from "@services/commands/ILegacyCommandSettingsState";
 import type { ICooldownStore } from "@services/cooldowns/ICooldownStore";
+import type { IDroidAccountLookupService } from "@services/droid/IDroidAccountLookupService";
 import type { IDroidServerHealthClient } from "@services/droid/IDroidServerHealthClient";
 import type { IConfigService } from "@services/config/IConfigService";
 import type { II18nService } from "@services/i18n/II18nService";
@@ -35,7 +40,7 @@ import type { ILocaleService } from "@services/locale/ILocaleService";
 import type { ILogger } from "@services/logging/ILogger";
 import type { IPingService } from "@services/ping/IPingService";
 import type { IScheduler } from "@services/scheduling/IScheduler";
-import type { ISupportTicketPresetService } from "@services/tickets/ISupportTicketPresetService";
+import type { IAccountRebindService } from "@services/tickets/IAccountRebindService";
 import type { ISupportTicketService } from "@services/tickets/ISupportTicketService";
 import type { Db } from "mongodb";
 import type { Pool } from "mysql2/promise";
@@ -99,15 +104,32 @@ export const dependencyTokens = {
     supportTicketPresetRepository: Symbol.for(
         "SupportTicketPresetRepository",
     ) as InjectionToken<ISupportTicketPresetRepository>,
-    supportTicketPresetService: Symbol.for(
-        "SupportTicketPresetService",
-    ) as InjectionToken<ISupportTicketPresetService>,
     supportTicketService: Symbol.for(
         "SupportTicketService",
     ) as InjectionToken<ISupportTicketService>,
     supportTicketPresenter: Symbol.for(
         "SupportTicketPresenter",
     ) as InjectionToken<ISupportTicketPresenter>,
+    userBindRepository: Symbol.for(
+        "UserBindRepository",
+    ) as InjectionToken<IUserBindRepository>,
+    droidAccountLookupService: Symbol.for(
+        "DroidAccountLookupService",
+    ) as InjectionToken<IDroidAccountLookupService>,
+    accountRebindService: Symbol.for(
+        "AccountRebindService",
+    ) as InjectionToken<IAccountRebindService>,
+    // Every preset processor registers under this one token, and the registry
+    // resolves them all.
+    ticketPresetProcessor: Symbol.for(
+        "TicketPresetProcessor",
+    ) as InjectionToken<ITicketPresetProcessor>,
+    ticketPresetProcessorRegistry: Symbol.for(
+        "TicketPresetProcessorRegistry",
+    ) as InjectionToken<ITicketPresetProcessorRegistry>,
+    supportTicketGuidePresenter: Symbol.for(
+        "SupportTicketGuidePresenter",
+    ) as InjectionToken<ISupportTicketGuidePresenter>,
     beatmapLookupService: Symbol.for(
         "BeatmapLookupService",
     ) as InjectionToken<IBeatmapLookupService>,

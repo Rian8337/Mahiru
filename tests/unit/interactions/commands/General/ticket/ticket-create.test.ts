@@ -3,7 +3,8 @@ import {
     createFakeHandlerContext,
     createFakeSupportTicketPreset,
 } from "@test/fakes";
-import { describe, expect, it } from "vitest";
+import { ModalBuilder } from "discord.js";
+import { describe, expect, it, vi } from "vitest";
 import {
     createTicketCommand,
     createTicketTestContainer,
@@ -28,7 +29,7 @@ describe("TicketCreateSubcommand", () => {
         await handler.run(createFakeHandlerContext(interaction));
 
         expect(harness.responder.deferReply).not.toHaveBeenCalled();
-        expect(harness.presetService.startPreset).not.toHaveBeenCalled();
+        expect(harness.registry.getProcessor).not.toHaveBeenCalled();
         expect(harness.presenter.buildModal).toHaveBeenCalledExactlyOnceWith({
             customId: "ticket-create",
             modalTitle: "Create Ticket",
@@ -43,14 +44,18 @@ describe("TicketCreateSubcommand", () => {
         );
     });
 
-    it("starts the whole preset", async () => {
+    it("shows the modal of the whole preset", async () => {
         await using harness = await createTicketTestContainer();
         const handler = harness.container.resolve(TicketCreateSubcommand);
         const interaction = createTicketCommand({
             options: { preset: "Account Rebind" },
         });
         const preset = createFakeSupportTicketPreset();
+        const processor = harness.registry.getProcessor(preset.id);
+        const modal = new ModalBuilder().setTitle("Preset modal");
 
+        vi.mocked(processor.buildModal).mockReturnValue(modal);
+        harness.registry.getProcessor.mockClear();
         harness.presetRepository.findByName.mockResolvedValue(preset);
 
         await handler.run(createFakeHandlerContext(interaction));
@@ -58,10 +63,18 @@ describe("TicketCreateSubcommand", () => {
         expect(
             harness.presetRepository.findByName,
         ).toHaveBeenCalledExactlyOnceWith("Account Rebind");
-        expect(
-            harness.presetService.startPreset,
-        ).toHaveBeenCalledExactlyOnceWith(interaction, preset);
-        expect(harness.responder.showModal).not.toHaveBeenCalled();
+        expect(harness.registry.getProcessor).toHaveBeenCalledExactlyOnceWith(
+            preset.id,
+        );
+        expect(processor.buildModal).toHaveBeenCalledExactlyOnceWith(
+            preset,
+            "en",
+        );
+        expect(harness.responder.showModal).toHaveBeenCalledExactlyOnceWith(
+            interaction,
+            modal,
+        );
+        expect(harness.presenter.buildModal).not.toHaveBeenCalled();
     });
 
     it("rejects an unknown preset", async () => {
@@ -75,7 +88,7 @@ describe("TicketCreateSubcommand", () => {
 
         await handler.run(createFakeHandlerContext(interaction));
 
-        expect(harness.presetService.startPreset).not.toHaveBeenCalled();
+        expect(harness.registry.getProcessor).not.toHaveBeenCalled();
         expect(harness.responder.reply).toHaveBeenCalledExactlyOnceWith(
             interaction,
             {
